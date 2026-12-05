@@ -1,0 +1,22 @@
+# Supabase CLI settings for Green Crown: only what differs from the CLI's defaults.
+# Never run `supabase config push`: it would overwrite the dashboard's Auth settings (phone provider, sign-ups off…)
+# with the defaults of this file. The dashboard is where Auth is set (see README.md).
+project_id = "greencrown"
+
+# Each function checks who is calling in its own code (staff sign-in, webhook signature or secret).
+# The gateway's JWT check stays off: the new sb_publishable_ / sb_secret_ keys are not JWTs, and the
+# public sign-in step (auth-start) is called before anyone is signed in.
+[functions.auth-start]
+verify_jwt = false
+
+[functions.admin-account]
+verify_jwt = false
+
+[functions.notify]
+verify_jwt = false
+
+[functions.sms-hook]
+verify_jwt = false
+
+[functions.sms-balance]
+verify_jwt = false

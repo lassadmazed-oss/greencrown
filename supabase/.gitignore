@@ -1,0 +1,5 @@
+# written by the Supabase CLI after `supabase link` / `supabase start`: local state, not for the repo
+.temp/
+.branches/
+# function secrets for `supabase secrets set --env-file` (the root .gitignore also covers .env and .env.*)
+functions/.env

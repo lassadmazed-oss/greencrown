@@ -7,3 +7,9 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# internal study notes, not for the public site
+study/
+
+# scratch scripts (page audits), not part of the site
+_tmp/
