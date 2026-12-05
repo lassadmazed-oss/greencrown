@@ -1,10 +1,11 @@
 -- Green Crown · 4/4 · the plot and live updates
 
--- the plot as the order form draws it today (GC.PLOT): 5 rows of 12, numbers 000401–000460, the same
--- trees already taken. This is real configuration, not demo data: replace it when the plot is surveyed
--- (keep idx = the place the drawing uses, 0..59).
+-- the plot as the order form draws it (GC.PLOT): 5 rows of 12, numbers 000401–000460, keep idx = the place the
+-- drawing uses (0..59). Every place starts free: the site's "already taken" trees are demo data (seed.sql marks
+-- them on a local database). Staff mark the trees really taken, once known:
+--   update public.plot_trees set reserved = true where no in (401, 402);
 insert into public.plot_trees (no, idx, row_label, col, reserved)
-select 401 + i, i, substr('ABCDE', i / 12 + 1, 1), i % 12 + 1, (i * 37 + 11) % 100 < 27
+select 401 + i, i, substr('ABCDE', i / 12 + 1, 1), i % 12 + 1, false
   from generate_series(0, 59) as i
 on conflict (no) do nothing;
 

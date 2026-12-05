@@ -8,8 +8,11 @@
 //             updateUser({ password }). Once signed in, rpc('gc_me'): a profile with no name (no request on
 //             that phone) asks for it, then rpc('gc_set_my_name').
 //   blocked → the account is stopped        wait → too many tries; later
-// The SMS code: supabase.auth.signInWithOtp({ phone: '+216…', options: { shouldCreateUser: false } }) then
-// auth.verifyOtp({ phone, token, type: 'sms' }).
+// The SMS code, by state:
+//   signup        → supabase.auth.resend({ type: 'sms', phone: '+216…' })   (the user made here is unconfirmed;
+//                   with sign-ups off, Auth's signInWithOtp refuses an unconfirmed user: "Signups not allowed")
+//   login / claim → supabase.auth.signInWithOtp({ phone: '+216…', options: { shouldCreateUser: false } })
+// then, both: auth.verifyOtp({ phone, token, type: 'sms' }).
 // Supabase Auth sign-ups stay OFF: for 'signup' this function makes the (unconfirmed) user, so codes only go
 // to Tunisian mobiles that came through here: rate-limited, and behind Turnstile if TURNSTILE_SECRET_KEY is set.
 // The profile appears only once the code proves the phone (database trigger).

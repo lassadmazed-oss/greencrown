@@ -70,7 +70,11 @@ export const allow = async (client: SupabaseClient, key: string, max: number, wi
   return !error && data === true;
 };
 
-export const ip = (req: Request) => (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
+// the visitor's address, read like the database's private.client_ip(): Cloudflare's header first (a client cannot
+// set it), then x-real-ip, then the first x-forwarded-for entry (a client can forge that one: README §1)
+export const ip = (req: Request) =>
+  (req.headers.get('cf-connecting-ip') ?? req.headers.get('x-real-ip') ??
+   (req.headers.get('x-forwarded-for') ?? '').split(',')[0]).trim() || 'unknown';
 
 // ───────── SMS (WinSMS Pro, API manual V4.0) ─────────
 // SMS_ENABLED=true sends for real (every SMS is paid); anything else only logs 'skipped'.

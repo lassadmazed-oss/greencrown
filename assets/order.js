@@ -397,7 +397,8 @@
     const e = $('#sendErr');
     e.innerHTML = html;
     err(e, true);
-    e.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    // scrolled once the text is in its language: the page turns it into French right after this, and French runs longer
+    requestAnimationFrame(() => e.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }));
   };
   /* the request this form was opened on is not the visitor's to change (signed out meanwhile, or an account stands
      behind it now), or the phone's account is stopped: nothing is sent, and no new request is filed in its place */

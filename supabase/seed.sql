@@ -12,6 +12,9 @@ begin
   end if;
 end $$;
 
+-- ───────── 0. the demo plot's taken trees (the site's GC.PLOT pattern; the live plot starts all free) ─────────
+update public.plot_trees set reserved = true where idx is not null and (idx * 37 + 11) % 100 < 27;
+
 -- ───────── 1. Karim's account, opened by us 40 hours ago ─────────
 -- Made before his requests exist, so the account trigger writes nothing into their history (the history
 -- below says it, at the right time). The token columns must be '' (not null) for Supabase Auth.

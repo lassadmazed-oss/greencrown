@@ -9,7 +9,7 @@ supabase/
     …200000_gc_tables.sql          tables, keys, indexes, updated_at triggers
     …200100_gc_security.sql        helpers, column guards, auth user → profile, RLS on every table, grants
     …200200_gc_functions.sql       the actions (supabase.rpc): order popup (send), request view, plot, trees, steps, threads
-    …200300_gc_plot_realtime.sql   the 60-tree plot (real config) + Realtime publication
+    …200300_gc_plot_realtime.sql   the 60-place plot (all free: staff mark the trees really taken) + Realtime publication
   functions/         Edge Functions (Deno): only what needs the secret key or an SMS
     auth-start/  admin-account/  notify/  sms-hook/  sms-balance/  _shared/gc.ts
   seed.sql           the site's demo data (9 requests, Karim's account to claim, 3 news, 3 SMS), LOCAL or staging only
@@ -105,13 +105,14 @@ How it holds:
 | `store.all()` / `get` / `ofPhone` | `from('requests').select('*, request_steps(*), request_history(*), tree_assignments(tree_no, place)')` (RLS trims for clients), then the cache |
 | a request in the space, signed out (`request/?id=` now redirects to `account/#home/GC-…`) | `rpc('gc_request_view', {p_id, p_token})` with the token from `gc-mine`: the request while no account stands behind it (`store.theirs`), else `{id, sign_in: true}` (send them to sign in) |
 | admin opens a request (`select`: clears `clientEdit`) | new → `rpc('gc_set_status', {p_id, p_to: 'review'})`; otherwise, if `seen` is false or `client_edit` is set, `rpc('gc_mark_seen', {p_id})` |
-| `store.move(id, to, entry)` / `canMove` | `rpc('gc_set_status', {p_id, p_to, p_reason, p_note, p_version})`; `canMove` as today from the cache (the server refuses the same: `gc:bad_move`, `gc:undo_steps_first`); `lost` = the history line with reason «توفّر الشجر» it may add |
+| `store.move(id, to, entry)` / `canMove` | `rpc('gc_set_status', {p_id, p_to, p_reason, p_note, p_text, p_version})` → the request row (`p_text` = the history line's words, else the default ones). `canMove` as today from the cache (the server refuses the same: `gc:bad_move`, `gc:undo_steps_first`, `gc:bad_status` for `new`); `lost` = the history line with reason «توفّر الشجر» it may add (read it in `request_history`) |
 | `store.update(id, fn)` | by the history entry's `kind`: `edit` → `gc_edit_request(p_id, p_client, p_order, p_reason, p_note, p_changes, p_version)`; `note` → `gc_add_note`. `p_version` = `version` of the row the admin saw (`gc:stale` → reload, say it changed) |
-| `store.step(id, k, {note, at, pay, sms})` | `rpc('gc_mark_step', {p_id, p_step, p_title, p_body, p_note, p_at, p_pay_method, p_pay_amount, p_version})` (words from `GC.stepNews`); with `sms`, then `notify` `{request_id, kind: k, text: SMS_TEXT[k](r)}` |
-| `store.unstep(id)` | `rpc('gc_unstep', {p_id, p_version})` (reopens the message the step had answered) |
+| `store.step(id, k, {note, at, pay, sms})` | `rpc('gc_mark_step', {p_id, p_step, p_title, p_body, p_note, p_at, p_pay_method, p_pay_amount, p_done, p_version})` → `{news_id, thread_id, at}` (`thread_id` = the client's message it answered and closed, or null). Words from `GC.stepNews`; `p_done` = the history line (else the default «…»). With `sms`, then `notify` `{request_id, kind: k, text: SMS_TEXT[k](r)}` |
+| `store.unstep(id)` | `rpc('gc_unstep', {p_id, p_version})` → the step taken back, or null if none; it reopens the message the step had answered |
+| the trees of a request | `tree_assignments(tree_no, place)` in the request select (a request holds numbers only while `confirmed`); staff can redo them with `rpc('gc_assign_trees', {p_id})` → the request's `trees` |
 | `store.reset()` | not ported (local: `supabase db reset`) |
 | `accounts.check(phone)` | `functions.invoke('auth-start', {body: {phone, captcha?}})` → `{state}` only: `login` / `claim` / `signup` / `blocked` / `wait` (/ `captcha` when Turnstile is on and the token is missing or bad). No name, no request, nothing about the account before the phone is proven, so the page cannot greet by name at this step |
-| `sms.send(phone, 'code')` | `auth.signInWithOtp({phone: '+216…', options: {shouldCreateUser: false}})` (after `auth-start`) |
+| `sms.send(phone, 'code')` | after `auth-start`, by its state. `signup`: `auth.resend({type: 'sms', phone: '+216…'})` (the user `auth-start` made is unconfirmed, and with sign-ups off Auth's `/otp` refuses an unconfirmed user: "Signups not allowed for this instance"; `/resend` does not). `login` / `claim` / forgotten password: `auth.signInWithOtp({phone: '+216…', options: {shouldCreateUser: false}})`. `resend` answers 200 and sends nothing for a phone already confirmed, so never use it for those |
 | `sms.verifyCode(phone, code)` → `proof` | `auth.verifyOtp({phone: '+216…', token: code, type: 'sms'})`: the session it returns is the proof |
 | `accounts.login(phone, pw)` | `auth.signInWithPassword({phone: '+216…', password})` |
 | `accounts.signup(phone, pw, proof, {name})` | in the verifyOtp session: `auth.updateUser({password})`, then `rpc('gc_me')`: `profile.name` is empty, so ask the name, the box pre-filled with `name_hint` (the request's name, only now that the phone is proven), and `rpc('gc_set_my_name', {p_name})` with what they typed |
@@ -135,7 +136,7 @@ How it holds:
 | `PLOT[i].taken` | `rpc('gc_plot')` at load (`taken` = reserved or a tree given; `held` = chosen by hand in a live request: neither may be chosen) |
 | events `gc:requests`, `gc:data` | `supabase.channel('gc').on('postgres_changes', {schema: 'public', …})`, then reload and fire the same events |
 
-Errors come back as `gc:<code>` in `error.message` (some with a detail in `error.details`): `phone`, `name`, `name_set`, `email`, `gov`, `qty`, `pick`, `picked`, `order`, `type`, `term`, `mode`, `bad_input`; `denied`, `blocked`, `closed` (status), `tree_taken` (places), `too_many_open`, `too_many_today`, `busy` (`ip` or empty); `bad_status`, `bad_move` (status now), `undo_steps_first`, `stale` (version now), `step_order`, `step_done`, `not_confirmed`, `bad_step`; `already_open` (thread id, from reopen), `wrong_step` (next step), `thread_closed`, `no_thread`, `bad_kind`, `no_request`; `staff_only`, `not_signed_in`, `no_account`.
+Errors come back as `gc:<code>` in `error.message` (some with a detail in `error.details`): `phone`, `name`, `name_set`, `email`, `gov`, `qty`, `pick`, `picked`, `order`, `type`, `term`, `mode`, `bad_input`; `denied`, `blocked`, `closed` (status), `tree_taken` (places), `too_many_open`, `too_many_today`, `busy` (`ip` or empty); `bad_status`, `bad_move` (status now), `undo_steps_first`, `stale` (version now), `step_order`, `step_done`, `not_confirmed`, `bad_step`; `already_open` (thread id, from reopen), `wrong_step` (next step), `thread_closed`, `no_thread`, `bad_kind`, `no_request`; `staff_only`, `not_signed_in`, `no_account`, `empty` (a note with no words).
 
 Only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` ever go in browser code. The secret key, DB password, DB URL and access token stay in `.env`, used by the CLI and the functions only.
 
@@ -144,6 +145,9 @@ Only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` ever go in browser code. The 
 1. **Check locally** (no Docker needed): `bash supabase/checks/run.sh` against any local Postgres. With Docker: `supabase start` then `supabase db reset` (migrations + seed). (Importing old requests later? First the old-data note in section 1.)
 2. `supabase link --project-ref <SUPABASE_PROJECT_REF>` (asks for the DB password from `.env`).
 3. `supabase db push`: the 4 migrations. **No `--include-seed`** on the live project: the seed makes a demo account.
+   - Postgres 17 (the live project): the checks run on a local 18, and a scan of the SQL finds none of the features added in 15–18 (`merge`, `nulls not distinct`, `any_value`, `json_table`, `uuidv7`, virtual columns…). No extension to enable (`gen_random_uuid`, `md5` are built in; Database Webhooks turn on `pg_net` themselves).
+   - Migration 4 adds the 8 live tables to the `supabase_realtime` publication itself. Realtime filters inserts and updates by RLS; a delete reaches every subscriber of that table with only its key (a news id, a message id), never its content.
+   - The plot starts with every place free. Trees really taken already: `update public.plot_trees set reserved = true where no in (…);` in the SQL editor.
 4. Function secrets: write them in `supabase/functions/.env` (git-ignored), then `supabase secrets set --env-file supabase/functions/.env`:
    `SITE_URL`, `ALLOWED_ORIGINS` (optional, comma list), `SMS_ENABLED` (`false` until ready, every SMS is paid), `SMS_PROVIDER=winsms`, `WINSMS_API_URL`, `WINSMS_API_KEY`, `WINSMS_SENDER`, `SMS_LOW_BALANCE` (optional, default 500), `SEND_SMS_HOOK_SECRET` (step 6), `NOTIFY_HOOK_SECRET` (any long random string), `TURNSTILE_SECRET_KEY` (optional: `auth-start` then requires the widget's token as `captcha`), and `GC_SECRET_KEY` = the `sb_secret_…` key **only if** the project's legacy keys are off (Supabase reserves names starting `SUPABASE_`).
    Use that small file, **not** the root `.env`: `secrets set --env-file .env` would also upload the DB password, DB URL, access token and SMTP/payment keys as function secrets (names starting `SUPABASE_` are skipped, the others are not). Copy only the names above.
@@ -166,8 +170,8 @@ Only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` ever go in browser code. The 
 - The reply is HTTP 200 either way. Only `{"code":"ok", …, "reference"}` counts as sent, and only `reference` is kept. A failure is `{"code":"<n>", "message"}`, logged as `code: message`: 102 wrong API key, 105 bad number, 106 balance or coverage, 108 bad sender, 429 rate limit, 555 licence ended. The raw reply is never stored: it holds the account holder's name and the balance.
 - Balance: `…/sms/sms/api?action=check-balance&api_key=…&response=json`, at most once per 30 s. `sms-balance` (staff only) asks the database for the one try per 30 s, so other calls get the last known balance. Each sent SMS's reply also updates the balance at no extra call.
 - Delivery status (`…/api/verifSms?api_key=…&ref=<reference>`, also once per 30 s) is not used yet. `provider_ref` keeps the reference it needs.
-- **Allow new users to sign up: OFF.** Anyone may still open an account: `auth-start` makes the (unconfirmed) auth user, and `admin-account` makes the ones staff open. So a code only ever goes to a Tunisian mobile (`[2-9]` + 7 digits) that came through `auth-start`, which is rate-limited and can sit behind Turnstile. That blocks paid-SMS abuse. Unproven users never get a profile; to tidy them, run now and then: `delete from auth.users where phone_confirmed_at is null and created_at < now() - interval '1 day';`
-- **Phone:** OTP length 6, **expiry 600 s** (the SMS says «صالح 10 دقايق»). **Test phone numbers** (fixed code, no SMS sent) for testing while `SMS_ENABLED=false`.
+- **Allow new users to sign up: OFF.** Anyone may still open an account: `auth-start` makes the (unconfirmed) auth user, and `admin-account` makes the ones staff open. Its code then goes with `auth.resend({type: 'sms'})`, not `signInWithOtp` (section 3): with sign-ups off, `/otp` treats an unconfirmed phone as a new sign-up and refuses it, while `/resend` and `/verify` have no sign-up check. So a code only ever goes to a Tunisian mobile (`[2-9]` + 7 digits) that came through `auth-start`, which is rate-limited and can sit behind Turnstile. That blocks paid-SMS abuse. Unproven users never get a profile; to tidy them, run now and then: `delete from auth.users where phone_confirmed_at is null and created_at < now() - interval '1 day';`
+- **Phone:** OTP length 6, **expiry 600 s** (the SMS says «صالح 10 دقايق»). **Test phone numbers** (fixed code, no SMS sent) for testing while `SMS_ENABLED=false`: `21620111222=123456`, comma-separated, Tunisian mobiles (`216` + `[2-9]` + 7 digits, or `auth-start` refuses them), with an end date. Auth sends nothing to them, neither through the hook nor a provider, and skips its SMS rate limit; but the phone provider still needs a sender set up (the Send SMS hook to `sms-hook` is enough, deployed with `SMS_ENABLED=false`: it then refuses every other number with 503, so a real phone gets an error, not a silent nothing).
 - **Passwords:** minimum length 8 (as the page). Keep "Secure password change" at its default: `updateUser({password})` right after the code is a fresh sign-in.
 - **Email provider: on**, for staff only (password). Turn off "Confirm email" or create staff with auto-confirm.
 - **Authentication → URL Configuration:** Site URL = `SITE_URL` (e.g. `https://greencrown.tn`). Redirect URLs: `SITE_URL/**` and `http://localhost:3450/**`.
@@ -178,13 +182,34 @@ Only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` ever go in browser code. The 
 - **The guests' IP limit:** see section 1: check which header carries the visitor's address before relying on it.
 - Never run `supabase config push`: `config.toml` holds only the function settings and would reset Auth to its defaults.
 
+**The same Auth settings through the Management API** (`PATCH https://api.supabase.com/v1/projects/<ref>/config/auth`, token with `auth:write`). `GET` it first and send only what changes; read it back after.
+
+| setting | field (type) | value |
+|---|---|---|
+| phone provider | `external_phone_enabled` (bool) | `true` |
+| sign-ups | `disable_signup` (bool) | `true` |
+| staff e-mail sign-in | `external_email_enabled` / `mailer_autoconfirm` (bool) | `true` / `true` (or create staff auto-confirmed) |
+| phone auto-confirm | `sms_autoconfirm` (bool) | `false` |
+| code | `sms_otp_length` / `sms_otp_exp` (int, seconds) | `6` / `600` |
+| between two codes | `sms_max_frequency` (int, seconds) | `60` |
+| test phones | `sms_test_otp` (string) / `sms_test_otp_valid_until` (string, a date-time) | `21620111222=123456` / a date a few weeks ahead; clear both before going live |
+| Send SMS hook | `hook_send_sms_enabled` (bool), `hook_send_sms_uri`, `hook_send_sms_secrets` (string) | `true`, `https://<ref>.supabase.co/functions/v1/sms-hook`, `v1,whsec_<base64 of 32 random bytes>` (the same value in the function secret `SEND_SMS_HOOK_SECRET`) |
+| passwords | `password_min_length` (int) / `security_update_password_require_reauthentication` (bool) | `8` / leave as it is |
+| URLs | `site_url` / `uri_allow_list` (string, comma list) | `SITE_URL` / `SITE_URL/**,http://localhost:3450/**` |
+| sessions | `jwt_exp` (int, seconds) / `refresh_token_rotation_enabled` (bool) / `security_refresh_token_reuse_interval` (int, seconds) | `3600` / `true` / `10` |
+| session cap (paid plans) | `sessions_timebox` / `sessions_inactivity_timeout` (number) | 30 days, if the plan allows (the unit is not documented: set it once in the dashboard, then `GET` to see how it is stored) |
+| rate limits | `rate_limit_sms_sent`, `rate_limit_otp`, `rate_limit_verify`, `rate_limit_token_refresh` (int) | to the SMS budget; the others as they are |
+| Auth's own captcha | `security_captcha_enabled` (bool) | `false`: Turnstile is checked by `auth-start`, not by Auth (Auth's would ask a token on every sign-in call) |
+
+Only in the dashboard (or SQL): **Database → Webhooks** (the `news` → `notify` hook), and creating the staff users (Authentication → Users, or the Auth admin API with the secret key). The Data API's exposed schemas are already right (`public`, `graphql_public`).
+
 ## 6. Migration plan for `gc-core.js` (same `GC` API, the pages barely change)
 
 1. **Split** `gc-core.js` into the pure part (prices, words, plot drawing, `STEPS`, `stepNews`…, unchanged) and a storage backend chosen at load: today's `localStorage` code, or a Supabase backend when `assets/gc-config.js` sets `SUPABASE_URL` + `SUPABASE_PUBLISHABLE_KEY` (both public by design). Load supabase-js from a pinned CDN URL.
 2. **Cache + `GC.ready`.** The Supabase backend loads what the visitor may read: staff everything, a client their rows, anon only `gc_plot()`. The getters (`store.all`, `asks.forPhone`, `clients()`…) stay synchronous and read that cache. Each page wraps its first render in `GC.ready.then(…)`: one line per page.
 3. **Writes** keep their names. Each one updates the cache, fires `gc:requests` / `gc:data` as today, and calls the RPC or table from section 3. On an error it reloads and fires `gc:error` with the `gc:` code. `store.update(id, fn)` runs `fn` on a copy and sends by the returned entry's `kind`, so `admin.js` and `admin-hub.js` keep their calls. Only `store.send` must become async (the popup awaits `{id, token, edited, changes}`, then `mine.add({id, token})`; `gc:denied` → `denied`, `gc:blocked` → `denied` + `blocked`, `gc:closed` → `closed` (reload that request), `gc:tree_taken` → `clash` with the detail's places (reload the plot), `gc:too_many_open` → `full`). Staff writes pass `p_version`; on `gc:stale` the page reloads and says the request changed meanwhile.
 4. **Live:** one Realtime channel; any change reloads the affected store and fires the same events. A second admin tab or the client's space updates as it does today through `storage` events.
-5. **Sign-in:** the `GC.sms` layer maps one to one: `send(phone, 'code')` → `signInWithOtp`, `verifyCode` → `verifyOtp` (the session is the `proof`), other kinds → `notify` / `admin-account`. `accounts.signup` / `resetPassword` → `updateUser({password})` in that session, and `login` → `signInWithPassword`. `GC.session` reads the Supabase session plus `gc_me()`, and "remember me" picks localStorage or sessionStorage for supabase-js. The admin pages get a small staff sign-in (e-mail + password) and show nothing unless `gc_me().admin`.
+5. **Sign-in:** the `GC.sms` layer maps one to one: `send(phone, 'code')` → `resend({type: 'sms'})` when `auth-start` said `signup`, else `signInWithOtp`; `verifyCode` → `verifyOtp` (the session is the `proof`), other kinds → `notify` / `admin-account`. `accounts.signup` / `resetPassword` → `updateUser({password})` in that session, and `login` → `signInWithPassword`. `GC.session` reads the Supabase session plus `gc_me()`, and "remember me" picks localStorage or sessionStorage for supabase-js. The admin pages get a small staff sign-in (e-mail + password) and show nothing unless `gc_me().admin`.
 6. **Switch page by page** against a local or staging database with `seed.sql`, then point `gc-config.js` at the live project.
 
 Changing the SQL later: add a new migration file (`supabase migration new <name>`) rather than editing these once they are applied, then run `bash supabase/checks/run.sh` again.
