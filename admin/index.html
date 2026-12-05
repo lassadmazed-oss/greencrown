@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الطلبات · إدارة التاج الأخضر</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b2818">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css?v=27">
+<link rel="stylesheet" href="../assets/admin.css?v=10">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="adm">
+
+<!-- the logo, the olive tree, and small UI glyphs; the illustrated icons live in assets/icons/ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lgD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb548"/><stop offset="1" stop-color="#1f6b31"/></linearGradient>
+    <linearGradient id="lgL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9bd162"/><stop offset="1" stop-color="#3f9a3a"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 100 70">
+      <path d="M50 2 L60 24 L50 46 L40 24 Z" fill="url(#lgD)"/>
+      <path d="M2 24 L37 31 Q45 46 50 66 Q30 60 18 46 Q8 35 2 24 Z" fill="url(#lgL)"/>
+      <path d="M18 46 Q30 60 50 66 L35 51 Q25 49 18 46 Z" fill="#1f6b31"/>
+      <path d="M98 24 L63 31 Q55 46 50 66 Q70 60 82 46 Q92 35 98 24 Z" fill="url(#lgL)"/>
+      <path d="M82 46 Q70 60 50 66 L65 51 Q75 49 82 46 Z" fill="#1f6b31"/>
+    </symbol>
+    <linearGradient id="olC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3d58c"/><stop offset="1" stop-color="#4f8a3c"/></linearGradient>
+    <linearGradient id="olD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb35e"/><stop offset="1" stop-color="#2f6a2e"/></linearGradient>
+    <linearGradient id="olT" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e5843"/><stop offset=".5" stop-color="#9a8263"/><stop offset="1" stop-color="#5a4634"/></linearGradient>
+    <!-- the olive tree: one faceted illustration (assets/img/olive-tree.webp), its trunk on the bottom centre -->
+    <symbol id="olv" viewBox="-180 -345 360 345"><image href="../assets/img/olive-tree.webp?v=1" x="-180" y="-345" width="360" height="345"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.8 8.9 3.4a1.4 1.4 0 0 1 1.5.9l1.1 2.9a1.4 1.4 0 0 1-.4 1.6L9.6 10c.9 1.9 2.5 3.5 4.4 4.4l1.2-1.5a1.4 1.4 0 0 1 1.6-.4l2.9 1.1a1.4 1.4 0 0 1 .9 1.5l-.4 2.3a1.6 1.6 0 0 1-1.6 1.3C11 18.6 5.4 13 5.3 5.4a1.6 1.6 0 0 1 1.3-1.6Z" fill="currentColor"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5h4l10-10a2.8 2.8 0 0 0-4-4l-10 10v4ZM13.5 7.5l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 5.5A1.5 1.5 0 0 1 6.5 4h11A1.5 1.5 0 0 1 19 5.5v9a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 4v-4h0A1.5 1.5 0 0 1 5 14.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13.5 6.5 5h11l2.5 8.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 13.5h4.5l1 2h5l1-2H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M17 14v4a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 18V8.5A1.5 1.5 0 0 1 6.5 7H10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.3 12.2 19.5 4M16.5 7l2.6 2.6M14.2 9.3l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M3.5 12 20 4.5 16.5 20l-4.8-5.4ZM11.7 14.6 20 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l1 12.2a1.5 1.5 0 0 0 1.5 1.3h6a1.5 1.5 0 0 0 1.5-1.3l1-12.2M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.34-5.66M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="ad">
+  <aside class="ad-side" aria-label="الإدارة">
+    <a class="ad-brand" href="./" aria-label="الإدارة · التاج الأخضر">
+      <svg viewBox="0 0 100 70" aria-hidden="true"><use href="#logo"/></svg>
+      <span><b>التاج الأخضر</b><small>الإدارة</small></span>
+    </a>
+    <nav class="ad-nav">
+      <p>الخدمة</p>
+      <a class="nv on" href="./" aria-current="page"><span class="nv-ic"><img src="../assets/icons/contract.png" alt="" width="24" height="24"></span><span class="nv-t">الطلبات</span><b id="navNew" hidden></b></a>
+      <a class="nv" href="clients.html#inbox" data-v="inbox"><span class="nv-ic"><img src="../assets/icons/hand.png" alt="" width="24" height="24"></span><span class="nv-t">الرسايل</span><b id="navAsk" hidden></b></a>
+      <a class="nv" href="clients.html#clients" data-v="clients"><span class="nv-ic"><img src="../assets/icons/family.png" alt="" width="24" height="24"></span><span class="nv-t">الحرفاء</span></a>
+      <a class="nv" href="clients.html#news" data-v="news"><span class="nv-ic"><img src="../assets/icons/sun.png" alt="" width="24" height="24"></span><span class="nv-t">الأخبار</span></a>
+      <p class="nv-sep">قريب</p>
+      <span class="nv soon" aria-disabled="true"><span class="nv-ic"><img src="../assets/icons/trees.png" alt="" width="24" height="24"></span><span class="nv-t">الضيعات والشجر</span></span>
+      <span class="nv soon" aria-disabled="true"><span class="nv-ic"><img src="../assets/icons/report.png" alt="" width="24" height="24"></span><span class="nv-t">التقارير</span></span>
+    </nav>
+    <div class="ad-foot">
+      <a href="../" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-out"/></svg><span>شوف الموقع</span></a>
+      <button type="button" data-reset><svg aria-hidden="true"><use href="#i-reset"/></svg><span>رجّع البيانات النموذجية</span></button>
+      <div class="ad-me"><i><svg aria-hidden="true"><use href="#i-user"/></svg></i><div><b>الإدارة</b><small>Green Crown</small></div></div>
+    </div>
+  </aside>
+
+  <main class="ad-main">
+    <header class="ad-top">
+      <svg class="ad-mlogo" viewBox="0 0 100 70" aria-hidden="true"><use href="#logo"/></svg>
+      <div class="ad-ttl">
+        <h1>الطلبات</h1>
+        <p>كل طلب يوصل من الموقع، من أوّل ما يوصل حتى يتأكّد.</p>
+      </div>
+      <nav class="hub-tabs" aria-label="الأقسام">
+        <a href="./" aria-current="page">الطلبات</a>
+        <a href="clients.html#inbox">الرسايل<b class="tabAsk" hidden></b></a>
+        <a href="clients.html#clients">الحرفاء</a>
+        <a href="clients.html#news">الأخبار</a>
+      </nav>
+      <div class="kpis" id="kpis"></div>
+      <label class="ad-search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="لوّج باسم، تليفون، ولا رقم طلب" autocomplete="off" aria-label="لوّج في الطلبات"></label>
+    </header>
+
+    <div class="ad-work">
+      <section class="ad-list" aria-label="ليستة الطلبات">
+        <div class="ad-lhead">
+          <div class="tabs" id="tabs" role="tablist" aria-label="الحالة"></div>
+          <p class="ad-count" id="listCount" aria-live="polite"></p>
+        </div>
+        <ul class="rows" id="rows"></ul>
+      </section>
+      <section class="ad-det" id="det" aria-label="تفاصيل الطلب" aria-live="polite"></section>
+    </div>
+  </main>
+</div>
+
+<dialog class="ad-dlg" id="dlg" aria-labelledby="dlgT"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/gc-core.js?v=12"></script>
+<script src="../assets/admin.js?v=17" defer></script>
+</body>
+</html>

@@ -1,0 +1,478 @@
+/* Green Crown · the order popup (order.js): one question at a time on the right, a live receipt on the left.
+   Same tokens as the page: cream, forest, leaf, the logo's soft shapes.
+   Sized so that every step fits a laptop screen without scrolling. */
+
+html.modal-open{overflow:hidden}
+
+.order{width:min(1080px,calc(100vw - 40px));height:min(780px,calc(100dvh - 32px));max-width:none;max-height:none;margin:auto;padding:0;border:0;border-radius:var(--r);background:var(--cream);color:var(--ink);overflow:hidden;box-shadow:0 60px 120px -40px rgba(4,20,11,.7)}
+.order::backdrop{background:rgba(7,28,17,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.order[open]{animation:owIn .55s var(--ease-out)}
+.order[open]::backdrop{animation:owFade .4s ease}
+.order.closing{animation:owOut .28s ease forwards}
+.order.closing::backdrop{animation:owFadeOut .28s ease forwards}
+@keyframes owIn{from{opacity:0;transform:translateY(28px) scale(.97)}}
+@keyframes owOut{to{opacity:0;transform:translateY(18px) scale(.98)}}
+@keyframes owFade{from{opacity:0}}
+@keyframes owFadeOut{to{opacity:0}}
+
+.ow{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:100%}
+.ow-main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;min-width:0;min-height:0;container:owm/inline-size}
+
+/* ───────── head and progress ───────── */
+.ow-head{display:flex;align-items:center;gap:12px;padding:16px clamp(20px,3vw,32px) 0}
+.ow-logo{flex:none;width:40px;height:auto;aspect-ratio:100/70}
+.ow-ttl{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-width:0}
+.ow-ttl h2{margin:0;font:800 20px/1.3 var(--font-d);color:var(--forest)}
+.ow-badge{display:inline-flex;align-items:center;gap:8px;padding:3px 11px;border-radius:99px;background:rgba(124,188,79,.16);color:var(--forest-3);font:600 12px/1.5 var(--font-d);white-space:nowrap}
+.ow-badge i{width:7px;height:7px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 3px rgba(78,154,46,.2)}
+.ow-x{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--card);color:var(--ink);cursor:pointer;transition:background .25s,color .25s,rotate .4s var(--ease)}
+.ow-x:hover{background:var(--forest);color:#fff;rotate:90deg}
+.ow-x svg{width:18px;height:18px}
+
+.ow-prog{padding:14px clamp(20px,3vw,32px) 0}
+.ow-prog ol{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.ow-prog li{flex:1;min-width:0}
+.ow-dot{display:flex;flex-direction:column;gap:7px;width:100%;padding:0;border:0;background:none;color:var(--muted);font:600 12px var(--font-d);text-align:start;cursor:pointer;transition:color .3s}
+.ow-dot:disabled{cursor:default}
+.ow-dot i{position:relative;height:5px;overflow:hidden;border-radius:5px;background:var(--line)}
+.ow-dot i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--leaf-2);transform-origin:right;scale:0 1;transition:scale .55s var(--ease),background .3s}
+.ow-dot.ok i::after{scale:1 1}
+.ow-dot.on i::after{scale:1 1;background:var(--forest)}
+.ow-dot.on{color:var(--forest)}
+.ow-dot.ok{color:var(--forest-3)}
+.ow-dot:not(:disabled):hover{color:var(--leaf)}
+.ow-dot span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ow-count{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* changing a request that still waits for our confirmation: said once, under the steps */
+.ow-edit{display:flex;align-items:center;gap:9px;margin:12px 0 0;padding:8px 13px;border-radius:14px;background:rgba(240,181,74,.2);color:#6b4500;font:600 13px/1.55 var(--font-d)}
+.ow-edit[hidden]{display:none}
+.ow-edit svg{flex:none;width:18px;height:18px}
+.ow-edit b{color:var(--forest);font-weight:800}
+.ow-edit span{flex:1;min-width:0}
+.ow-edit button{flex:none;padding:5px 12px;border:1.5px solid rgba(107,69,0,.3);border-radius:999px;background:rgba(255,255,255,.55);color:var(--forest);font:700 12.5px/1.5 var(--font-d);white-space:nowrap;cursor:pointer;transition:background .2s,border-color .2s}
+.ow-edit button:hover{background:#fff;border-color:var(--forest)}
+@media (max-width:560px){.ow-edit{flex-wrap:wrap}.ow-edit span{flex:1 1 calc(100% - 30px)}.ow-edit button{margin-inline-start:27px}}
+
+/* ───────── the steps ───────── */
+.ow-body{position:relative;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:22px clamp(20px,3vw,32px);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.ow-step{animation:stIn .5s var(--ease-out) both}
+.ow-step.back{animation-name:stBack}
+@keyframes stIn{from{opacity:0;transform:translateX(-30px)}}
+@keyframes stBack{from{opacity:0;transform:translateX(30px)}}
+.ow-q{margin:0;font:800 clamp(22px,2.1vw,27px)/1.3 var(--font-d);color:var(--forest);outline:none}
+.ow-hint{max-width:640px;margin:5px 0 18px;font-size:15px;line-height:1.6;color:var(--muted)}
+.order .nw{white-space:nowrap}
+.of-err{display:none;margin:10px 0 0;color:#b5452c;font:600 13.5px/1.6 var(--font-d)}
+.of-err.on{display:block;animation:errIn .35s var(--ease-out)}
+.of-err a{color:var(--forest);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@keyframes errIn{from{opacity:0;transform:translateY(-4px)}}
+
+/* how many */
+.oq{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,20px);padding:12px 16px;border-radius:26px;background:#fff;box-shadow:0 24px 50px -36px rgba(11,40,24,.5)}
+.oq-b{flex:none;display:grid;place-items:center;width:54px;height:54px;padding:0;border:1.5px solid var(--line);border-radius:50%;background:var(--cream);color:var(--forest);cursor:pointer;transition:scale .3s var(--ease),background .25s,opacity .25s}
+.oq-b.plus{border-color:var(--leaf-2);background:var(--leaf-2);box-shadow:0 14px 26px -14px rgba(124,188,79,.9)}
+.oq-b:hover:not(:disabled){scale:1.07}
+.oq-b:active:not(:disabled){scale:.94}
+.oq-b:disabled{opacity:.35;cursor:not-allowed}
+.oq-b svg{width:22px;height:22px}
+.oq-n{display:flex;flex-direction:column;align-items:center;min-width:150px}
+.oq-n input{width:4.4ch;max-width:100%;padding:0;border:0;border-bottom:3px solid transparent;background:none;color:var(--forest);font:800 54px/1.05 var(--font-d);text-align:center;font-variant-numeric:tabular-nums;outline:none;-moz-appearance:textfield;appearance:textfield;transition:border-color .25s}
+.oq-n input::-webkit-inner-spin-button,.oq-n input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.oq-n input:focus{border-bottom-color:var(--leaf-2)}
+.oq-n span{font:600 14px var(--font-d);color:var(--muted)}
+.oq-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
+.oq-chips button{min-width:52px;height:38px;padding:0 14px;border:1.5px solid var(--line);border-radius:99px;background:transparent;color:var(--ink);font:700 14.5px var(--font-d);cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.oq-chips button:hover{border-color:var(--leaf-2)}
+.oq-chips button.on{border-color:var(--forest);background:var(--forest);color:#fff}
+.og{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:2px;min-height:96px;margin-top:16px;padding:16px 14px 14px;border-radius:24px;background:linear-gradient(180deg,rgba(124,188,79,.06),rgba(124,188,79,.2))}
+.og::after{content:"";position:absolute;inset:auto 18px 11px;height:3px;border-radius:3px;background:rgba(26,74,45,.14)}
+.og-t{width:32px;margin-inline:-2px}
+.og-t:nth-child(3n){width:28px}
+.og-t:nth-child(4n+2){width:36px}
+.og-t svg{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 3px rgba(26,74,45,.18))}
+.og-t.new{transform-origin:50% 100%;animation:ogPop .55s var(--ease-out) calc(var(--i) * .025s) both}
+@keyframes ogPop{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.12)}100%{transform:none}}
+.og-more{align-self:center;margin-inline-start:8px;padding:5px 13px;border-radius:99px;background:var(--forest);color:#fff;font:700 13.5px var(--font-d)}
+
+/* choice cards */
+.ocs{display:grid;gap:14px}
+.ocs.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ocs.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.oc{position:relative;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.oc input{position:absolute;opacity:0;pointer-events:none}
+.oc-in{display:flex;flex-direction:column;align-items:flex-start;gap:6px;height:100%;padding:16px 18px;border:2px solid transparent;border-radius:22px;background:#fff;box-shadow:0 20px 40px -30px rgba(11,40,24,.5);transition:border-color .3s,box-shadow .35s,translate .35s var(--ease),opacity .3s}
+.oc:hover .oc-in{translate:0 -3px;box-shadow:0 30px 50px -30px rgba(11,40,24,.55)}
+.oc:has(input:checked) .oc-in{border-color:var(--leaf-2);box-shadow:0 0 0 5px rgba(124,188,79,.16),0 30px 50px -30px rgba(11,40,24,.55)}
+.oc:has(input:focus-visible) .oc-in{outline:3px solid var(--forest);outline-offset:3px}
+.oc-ck{position:absolute;top:14px;inset-inline-end:14px;display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--line);border-radius:50%;background:#fff;color:var(--forest);transition:background .3s,border-color .3s}
+.oc-ck svg{width:14px;height:14px;scale:0;transition:scale .35s var(--ease-out)}
+.oc:has(input:checked) .oc-ck{border-color:var(--leaf-2);background:var(--leaf-2)}
+.oc:has(input:checked) .oc-ck svg{scale:1}
+.oc-t{font:700 17.5px/1.35 var(--font-d);color:var(--forest)}
+.oc-s{font-size:13.5px;line-height:1.55;color:var(--muted)}
+.oc-tile{flex:none;display:grid;place-items:center;width:52px;height:52px;margin-bottom:2px;border-radius:30%;background:linear-gradient(160deg,#fff,#f1ede2);box-shadow:0 10px 20px -14px rgba(11,40,24,.5)}
+.oc-tile img{width:74%;height:74%}
+.oc-tile.sm{width:40px;height:40px;margin:0}
+.oc-tag{position:absolute;top:15px;inset-inline-end:50px;padding:2px 10px;border-radius:99px;background:var(--forest);color:#fff;font:600 11.5px/1.6 var(--font-d)}
+.oc-lim{font:600 12.5px var(--font-d);color:var(--leaf)}
+.oc.off{cursor:not-allowed}
+.oc.off .oc-in{opacity:.62;box-shadow:none;translate:none}
+.oc.off .oc-lim{color:#b5452c}
+.oc-dens{width:100%;max-width:150px;height:auto;margin-bottom:2px;color:var(--forest)}
+.oc-facts{display:grid;gap:3px;width:100%;margin:2px 0;padding:8px 12px;border-radius:14px;background:var(--cream)}
+.oc-facts span{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.oc-facts small{font-size:12.5px;color:var(--muted)}
+.oc-facts b{font:700 13px var(--font-d);color:var(--forest);white-space:nowrap}
+.oc-price{display:flex;flex-direction:column;margin-top:auto;padding-top:2px}
+.oc-price b{font:800 22px/1.25 var(--font-d);color:var(--leaf)}
+.oc-price small{font-size:12px;line-height:1.5;color:var(--muted)}
+
+/* cards laid flat: the icon beside the words (the "pick" step, and "mode" on narrower screens) */
+.ocs.row .oc-in{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:2px 14px;padding:14px 16px;padding-inline-end:46px}
+.ocs.row .oc-tile{grid-row:1 / span 3;margin:0}
+.ocs.row .oc-s,.ocs.row .oc-lim{grid-column:2}
+.ocs.row .oc-tag{position:static;grid-column:2;justify-self:start;margin-top:4px}   /* under the text, like the other card's limit: in the corner it sat on the title */
+
+/* how long */
+.ot-n{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+.ot-n b{font:800 48px/1 var(--font-d);color:var(--forest)}
+.ot-n span{font:600 15px var(--font-d);color:var(--muted)}
+.ot-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;padding:8px 0;border-top:1.5px dashed var(--line)}
+.ot-row small{font-size:13.5px;color:var(--muted)}
+.ot-row b{font:700 16px var(--font-d);color:var(--forest);white-space:nowrap}
+.ot-row b[data-yx]{font-size:21px;color:var(--leaf)}
+.ot-per{margin-top:2px;padding:4px 12px;border-radius:99px;background:rgba(124,188,79,.14);color:var(--forest-3);font:600 12.5px/1.6 var(--font-d)}
+
+/* the plot */
+.op{margin-top:14px;padding:12px 14px;border-radius:22px;background:#fff;box-shadow:0 20px 40px -30px rgba(11,40,24,.5);animation:errIn .4s var(--ease-out)}
+.op-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.op-head b{display:block;font:700 14px/1.4 var(--font-d);color:var(--forest)}
+.op-head span{font:600 13px var(--font-d);color:var(--leaf)}
+.op-fill{flex:none;height:34px;padding:0 14px;border:1.5px solid var(--forest);border-radius:99px;background:none;color:var(--forest);font:600 13px var(--font-d);cursor:pointer;transition:background .25s,color .25s,opacity .25s}
+.op-fill:hover:not(:disabled){background:var(--forest);color:#fff}
+.op-fill:disabled{opacity:.35;cursor:default}
+.op-grid{display:grid;grid-template-columns:18px repeat(12,minmax(0,1fr));grid-auto-rows:34px;align-items:stretch;gap:3px;padding:8px 10px;border-radius:16px;background:linear-gradient(180deg,#f6f1e4,#ece4cf)}
+.op-r{align-self:center;font:700 12px var(--font-d);color:var(--muted);text-align:center}
+.op-t{display:grid;place-items:center;min-width:0;padding:3px;border:0;border-radius:9px;background:transparent;cursor:pointer;transition:background .2s,scale .25s var(--ease),opacity .25s,filter .25s}
+.op-t svg{width:100%;height:100%}
+.op-t:hover:not(:disabled){background:rgba(124,188,79,.22);scale:1.12}
+.op-t:focus-visible{outline:2px solid var(--forest);outline-offset:1px}
+.op-t.mine{background:var(--forest);box-shadow:0 0 0 2px var(--leaf-2)}
+.op-t:disabled{filter:grayscale(1) opacity(.42);cursor:not-allowed}
+.op.full .op-t:not(.mine):not(:disabled){opacity:.45}
+.op-t.nope{animation:nope .4s}
+@keyframes nope{25%{translate:3px 0}75%{translate:-3px 0}}
+.op-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.op-leg{display:inline-flex;align-items:center;gap:6px}
+.op-leg i{width:11px;height:11px;border-radius:4px}
+.op-leg .free{background:var(--leaf-2)}
+.op-leg .mine{background:var(--forest)}
+.op-leg .taken{background:#cbc1aa}
+.op-tip{margin-inline-start:auto;color:var(--ink)}
+.op-tip b{font-family:var(--font-d);color:var(--forest)}
+
+/* your details */
+.ofs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.of{display:flex;flex-direction:column;gap:6px}
+.of-l{font:600 14px var(--font-d);color:var(--forest)}
+.of-l small{margin-inline-start:6px;font-weight:500;color:var(--muted)}
+.of input,.of select{width:100%;height:50px;padding:0 16px;border:1.5px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font:500 15.5px var(--font-b);outline:none;transition:border-color .25s,box-shadow .25s}
+.of input:focus,.of select:focus{border-color:var(--leaf-2);box-shadow:0 0 0 4px rgba(124,188,79,.2)}
+.of-tel{display:flex;align-items:stretch;height:50px;overflow:hidden;border:1.5px solid var(--line);border-radius:16px;background:#fff;direction:ltr;transition:border-color .25s,box-shadow .25s}
+.of-tel>span{display:grid;place-items:center;padding:0 13px;border-right:1.5px solid var(--line);background:var(--cream);color:var(--forest);font:600 14.5px var(--font-d)}
+.of-tel input{height:100%;border:0;border-radius:0;letter-spacing:.06em;box-shadow:none!important}
+.of-tel:focus-within{border-color:var(--leaf-2);box-shadow:0 0 0 4px rgba(124,188,79,.2)}
+.of-sel{position:relative;display:block}
+.of-sel select{appearance:none;-webkit-appearance:none;padding-inline-end:44px;cursor:pointer}
+.of-sel svg{position:absolute;top:50%;inset-inline-end:15px;width:18px;height:18px;margin-top:-9px;color:var(--muted);pointer-events:none}
+.of-e{display:none;font:normal 600 12.5px var(--font-d);color:#b5452c}
+.of.bad input,.of.bad .of-tel{border-color:#d0664c}
+.of.bad .of-tel input{border:0}
+.of.bad .of-e{display:block;animation:errIn .3s var(--ease-out)}
+.ow-pay{display:flex;align-items:center;gap:12px;margin-top:16px;padding:11px 16px;border:1.5px dashed var(--line);border-radius:18px}
+.ow-pay p{display:flex;flex-direction:column;margin:0}
+.ow-pay b{font:700 15px var(--font-d);color:var(--forest)}
+.ow-pay span{font-size:13.5px;line-height:1.55;color:var(--muted)}
+.ow-note{display:flex;align-items:center;gap:9px;margin:10px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.ow-note svg{flex:none;width:18px;height:18px;color:var(--leaf)}
+
+/* review: short rows in two columns; the receipt beside it already holds the costs */
+.rv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rv-i{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 10px;border-radius:16px;background:#fff;box-shadow:0 16px 34px -30px rgba(11,40,24,.5)}
+.rv-i .oc-tile.sm{width:38px;height:38px;box-shadow:none;background:var(--cream)}
+.rv-i p{flex:1;display:flex;flex-direction:column;min-width:0;margin:0}
+.rv-i small{font-size:12px;line-height:1.4;color:var(--muted)}
+.rv-i b{font:700 14.5px/1.4 var(--font-d);color:var(--forest)}
+.rv-ed{flex:none;height:30px;padding:0 12px;border:0;border-radius:99px;background:var(--cream);color:var(--forest);font:600 12.5px var(--font-d);cursor:pointer;transition:background .25s,color .25s}
+.rv-ed:hover{background:var(--forest);color:#fff}
+.rv-cost{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+.rv-cost .rv-sum{display:none}
+.rv-sum{padding:12px 18px;border-radius:20px;background:var(--forest);color:var(--on-dark)}
+.rv-sum p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;padding:5px 0}
+.rv-sum span{display:flex;flex-direction:column;font:600 14.5px var(--font-d)}
+.rv-sum small{font:500 12px var(--font-b);color:var(--on-dark-mut)}
+.rv-sum b{font:700 16px var(--font-d);color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rv-sum .tot{margin-top:4px;padding-top:10px;border-top:1px solid rgba(232,239,228,.18)}
+.rv-sum .tot b{font-size:23px;color:var(--leaf-3)}
+.rv-prod{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rv-prod p{display:flex;align-items:center;gap:10px;margin:0;padding:9px 12px;border-radius:16px;background:rgba(124,188,79,.14)}
+.rv-prod img{flex:none;width:34px;height:34px}
+.rv-prod span{display:flex;flex-direction:column;min-width:0}
+.rv-prod small{font-size:12px;line-height:1.4;color:var(--muted)}
+.rv-prod em{margin-inline-start:4px;font-style:normal;color:var(--leaf)}
+.rv-prod b{font:700 14.5px/1.4 var(--font-d);color:var(--forest)}
+.rv-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;margin:10px 0 0;padding:11px 16px;border-radius:18px;background:var(--card);list-style:none}
+.rv-rules li{position:relative;padding-inline-start:18px;font-size:13px;line-height:1.6}
+.rv-rules li::before{content:"";position:absolute;top:.66em;inset-inline-start:2px;width:7px;height:7px;border-radius:2px;background:var(--leaf-2);rotate:45deg}
+.ack{position:relative;display:flex;align-items:center;gap:11px;margin-top:12px;color:var(--forest);font:600 14.5px/1.55 var(--font-d);cursor:pointer}
+.ack input{position:absolute;opacity:0}
+.ack-b{flex:none;display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--forest);transition:background .25s,border-color .25s}
+.ack-b svg{width:15px;height:15px;scale:0;transition:scale .3s var(--ease-out)}
+.ack input:checked+.ack-b{border-color:var(--leaf-2);background:var(--leaf-2)}
+.ack input:checked+.ack-b svg{scale:1}
+.ack input:focus-visible+.ack-b{outline:3px solid var(--forest);outline-offset:2px}
+/* the «I have read» box is what lets the request go: it is a tinted card that stays pinned at the foot of the
+   review while the client scrolls, so it is never lost under the fold (the strip of cream below it covers the body's
+   bottom padding); it turns green when ticked, and red when «send» is pressed without it */
+.ack{position:sticky;bottom:0;z-index:3;margin-top:16px;padding:14px 16px;border:1.5px solid rgba(78,154,46,.45);border-radius:16px;background:linear-gradient(rgba(124,188,79,.16),rgba(124,188,79,.16)),#f5f2ea;box-shadow:0 -14px 26px -16px rgba(11,40,24,.35),0 22px 0 #f5f2ea;transition:background .25s,border-color .25s}
+.ack .ack-b{border-color:var(--leaf)}
+.ack:has(input:checked){border-color:var(--leaf-2);background:linear-gradient(rgba(124,188,79,.3),rgba(124,188,79,.3)),#f5f2ea}
+.ack:has(+ .of-err.on){border-color:#c0533a;background:linear-gradient(rgba(192,83,58,.1),rgba(192,83,58,.1)),#f5f2ea;box-shadow:0 -14px 26px -16px rgba(11,40,24,.35)}
+#ackErr{margin-top:6px}
+.ack:has(~ #sendErr.on){box-shadow:0 -14px 26px -16px rgba(11,40,24,.35)}   /* what stopped the send is written right under it: no band over its first line */
+
+/* ───────── the foot ───────── */
+.ow-foot{display:flex;align-items:center;gap:12px;padding:12px clamp(20px,3vw,32px);border-top:1px solid var(--line)}
+.ow-back{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 16px;border:0;border-radius:99px;background:transparent;color:var(--ink);font:600 15px var(--font-d);cursor:pointer;transition:background .25s}
+.ow-back[hidden]{display:none}
+.ow-back:hover{background:var(--card)}
+.ow-back svg{width:19px;height:19px;scale:-1 1}
+.ow-mini{display:none}
+.ow-next{margin-inline-start:auto;height:50px;padding-inline:28px;font-size:15.5px}
+.ow-next svg{width:20px;height:20px}
+.ow-next.send{background:var(--forest);color:#fff;box-shadow:0 16px 34px -16px rgba(11,40,24,.7)}
+.ow-next.send:hover{background:var(--forest-3)}
+/* after a choice, the button glows once to show the way on */
+.ow-next.nudge{animation:nudge 1s var(--ease-out)}
+.ow-next.nudge::before{animation:shine 1s var(--ease)}
+.ow-next.nudge svg{animation:nudgeA 1s var(--ease-out)}
+@keyframes nudge{0%{box-shadow:0 0 0 0 rgba(124,188,79,.6),0 16px 34px -16px rgba(124,188,79,.8)}100%{box-shadow:0 0 0 16px rgba(124,188,79,0),0 16px 34px -16px rgba(124,188,79,.8)}}
+@keyframes shine{from{translate:120% 0}to{translate:-120% 0}}
+@keyframes nudgeA{30%{translate:-6px 0}}
+
+/* ───────── the live receipt ───────── */
+/* the two glows are drawn in the background, so nothing sticks out of the panel: the summary is centred while it fits,
+   and on a very short screen the panel scrolls rather than cutting its top and bottom */
+.ow-side{position:relative;display:flex;flex-direction:column;min-height:0;padding:24px 24px;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:rgba(232,239,228,.3) transparent;
+  background:radial-gradient(circle 202px at calc(220px - 40%) calc(220px - 30%),rgba(124,188,79,.26),transparent),radial-gradient(circle 101px at calc(100% - 50px) calc(100% - 50px),rgba(240,181,74,.16),transparent),var(--forest)}
+.rc{flex:none;margin-block:auto;position:relative;z-index:1;padding:18px 20px 22px;border-radius:24px 24px 6px 6px;background:#fffdf8;color:var(--ink);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.rc::after{content:"";position:absolute;inset:auto 0 -7px;height:14px;background:radial-gradient(circle at 8px 14px,var(--forest) 7px,transparent 7.5px) 0 0/16px 14px repeat-x}
+.rc-top{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1.5px dashed var(--line)}
+.rc-top svg{width:38px;height:auto;aspect-ratio:100/70}
+.rc-top p{display:flex;flex-direction:column;margin:0;line-height:1.35}
+.rc-top small{font:600 12.5px var(--font-d);color:var(--muted)}
+.rc-top b{font:800 13px var(--font-d);letter-spacing:.12em;color:var(--forest)}
+.rc-grove{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:0;min-height:44px;padding:10px 0 8px;border-bottom:1.5px dashed var(--line)}
+.rc-grove span{width:24px}
+.rc-grove span:nth-child(3n){width:21px}
+.rc-grove svg{display:block;width:100%;height:auto}
+.rc-grove b{align-self:center;margin-inline-start:6px;font:700 12px var(--font-d);color:var(--forest)}
+.rc-rows{display:grid;gap:0;margin:8px 0}
+.rc-rows div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13.5px;transition:opacity .35s}
+.rc-rows dt{color:var(--muted)}
+.rc-rows dd{margin:0;color:var(--forest);font:600 13.5px var(--font-d);text-align:end}
+.rc-rows dd::before{content:"";display:inline-block;width:7px;height:7px;margin-inline-end:8px;border-radius:2px;background:var(--leaf-2);rotate:45deg;vertical-align:.12em;transition:scale .35s var(--ease-out)}
+.rc-rows .pend dd{color:var(--muted);font-weight:500}          /* not chosen yet: the default, still easy to read */
+.rc-rows .pend dd::before{scale:0}
+.rc-tot{padding:8px 0 2px;border-top:1.5px dashed var(--line)}
+.rc-tot p{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0;padding:4px 0}
+.rc-tot span{font:600 14px var(--font-d)}
+.rc-tot small{margin-inline-start:4px;font:500 12px var(--font-b);color:var(--muted)}
+.rc-tot b{color:var(--forest);font:700 15px var(--font-d);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc-tot .big{flex-wrap:wrap;margin-top:6px;padding-top:9px;border-top:1.5px solid var(--forest)}   /* a big total goes under its label */
+.rc-tot .big b{margin-inline-start:auto;font-size:23px;color:var(--leaf)}
+.rc-oil{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:9px 12px;border-radius:16px;background:var(--cream);font-size:12.5px;color:var(--muted)}
+.rc-oil img{flex:none;width:32px;height:32px}
+.rc-oil span{display:flex;flex-direction:column;line-height:1.5}
+.rc-oil b{color:var(--forest);font:700 14px var(--font-d)}
+.rc-foot{margin:12px 0 0;color:var(--muted);font:600 12px var(--font-d);text-align:center}
+
+/* the journey's own way in */
+.jr-cta{display:flex;width:max-content;max-width:100%;margin:36px auto 0}
+
+/* ───────── smaller screens ───────── */
+/* the question column itself is narrow (a tablet, with the receipt beside it): one card per row */
+@container owm (max-width:560px){
+  .ocs.two{grid-template-columns:1fr}
+  /* the two kinds of planting: the drawing beside the name, so both cards fit on one screen */
+  [data-step="type"] .oc-in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding-inline-end:48px}
+  [data-step="type"] .oc-dens{grid-column:2;grid-row:1 / span 2;width:96px;margin:0}
+  [data-step="type"] .oc-t{grid-column:1;grid-row:1}
+  [data-step="type"] .oc-s{grid-column:1;grid-row:2;font-size:13px}
+  [data-step="type"] .oc-facts,[data-step="type"] .oc-price{grid-column:1 / -1}
+  [data-step="type"] .oc-price{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+  .ofs{grid-template-columns:1fr}
+  .rv,.rv-prod,.rv-rules{grid-template-columns:1fr}
+  .rv{gap:6px}
+  .rv-i{padding-block:6px}
+}
+@media (max-width:980px){
+  .order{height:min(980px,calc(100dvh - 32px))}       /* an upright tablet has the height to spare */
+  .ow{grid-template-columns:minmax(0,1fr) 280px}
+  .ocs.three{grid-template-columns:1fr;gap:10px}
+  .ocs.three .oc-in{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:2px 14px;padding:12px 16px;padding-inline-end:46px}
+  .ocs.three .oc-tile{grid-row:1 / span 2;margin:0}
+  .ocs.three .oc-s{grid-column:2}
+}
+/* a short laptop screen: a little tighter still */
+@media (min-width:761px) and (max-height:720px){
+  .ow-head{padding-top:12px}
+  .ow-prog{padding-top:11px}
+  .ow-body{padding-block:16px}
+  .ow-hint{margin-bottom:14px;font-size:14.5px}
+  .ow-foot{padding-block:10px}
+  .ow-next{height:46px}
+  .og{min-height:80px;margin-top:12px}
+  .oq-n input{font-size:48px}
+  .op-grid{grid-auto-rows:29px}
+  .rv-i{padding-block:6px}
+  [data-step="review"] .ow-hint{display:none}
+  [data-step="review"] .ow-q{margin-bottom:12px}
+  .ow-side{padding-block:14px}
+  .rc{padding:14px 18px 18px}
+  .rc-top{padding-bottom:9px}
+  .rc-grove{min-height:0;padding:7px 0 5px}
+  .rc-rows{margin:5px 0}
+  .rc-rows div{padding-block:3px}
+  .rc-tot .big{margin-top:4px;padding-top:6px}
+  .rc-oil{margin-top:8px;padding-block:7px}
+  .rc-foot{margin-top:9px}
+}
+@media (min-width:761px) and (max-height:620px){
+  .rc-grove{display:none}                              /* the row «الزيتونات» says the number already */
+}
+@media (max-width:760px){
+  .order{width:100vw;height:100dvh;margin:0;border-radius:0;box-shadow:none}
+  .order[open]{animation:owSheet .5s var(--ease-out)}
+  .order.closing{animation:owSheetOut .28s ease forwards}
+  @keyframes owSheet{from{opacity:0;transform:translateY(48px)}}
+  @keyframes owSheetOut{to{opacity:0;transform:translateY(36px)}}
+  .ow{grid-template-columns:1fr}
+  .ow-side{display:none}
+  .ow-head{gap:10px;padding:12px 16px 0}
+  .ow-logo{width:36px}
+  .ow-ttl{gap:2px 10px}
+  .ow-ttl h2{font-size:17px}
+  .ow-badge{padding:2px 9px;font-size:11px}
+  .ow-x{width:38px;height:38px}
+  .ow-prog{padding:12px 16px 0}
+  .ow-prog ol{gap:4px}
+  .ow-dot{gap:0}
+  .ow-dot span{display:none}
+  .ow-count{position:static;width:auto;height:auto;overflow:visible;clip:auto;margin:8px 0 0;color:var(--forest);font:600 12.5px var(--font-d)}
+  .ow-body{padding:16px 16px 22px}
+  .ow-q{font-size:22px}
+  .ow-hint{margin:4px 0 14px;font-size:14px;line-height:1.55}
+  .ocs{gap:10px}
+  .ocs.two,.ocs.three{grid-template-columns:1fr}
+  .oc-in{padding:14px 16px}
+  .oc-price b{font-size:20px}
+  .oc-facts{padding:7px 11px}
+  .oq{gap:10px;padding:10px 12px}
+  .oq-b{width:50px;height:50px}
+  .oq-n{min-width:0}
+  .oq-n input{font-size:48px}
+  .oq-chips button{min-width:46px;height:36px;padding:0 12px}
+  .og{min-height:84px}
+  .og-t{width:26px}
+  .og-t:nth-child(3n){width:23px}
+  .og-t:nth-child(4n+2){width:29px}
+  .ot-n b{font-size:42px}
+  .op{padding:10px}
+  .op-head{flex-wrap:wrap}
+  .op-grid{grid-template-columns:14px repeat(12,minmax(0,1fr));grid-auto-rows:30px;gap:2px;padding:6px}
+  .op-t{padding:1px;border-radius:7px}
+  .op-tip{flex-basis:100%;margin:0}
+  .ofs{grid-template-columns:1fr;gap:12px}
+  .ow-pay{margin-top:14px}
+  .rv,.rv-prod,.rv-rules{grid-template-columns:1fr}
+  .rv-cost .rv-sum{display:block}
+  .ow-foot{gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  .ow-back{padding:0 10px}
+  .ow-mini{display:flex;flex-direction:column;margin:0;margin-inline-start:auto;line-height:1.3}
+  .ow-mini small{font:500 12px var(--font-d);color:var(--muted)}
+  .ow-mini b{color:var(--forest);font:800 17px var(--font-d);white-space:nowrap}
+  .ow-next{margin-inline-start:0;height:48px;padding-inline:20px;font-size:15px}
+  .ow-next.send span{font-size:14px}
+}
+@media (max-width:400px){
+  .ow-ttl h2{font-size:16px}
+  .ow-next.send{padding-inline:16px}
+}
+/* a narrow phone, last step: the total is in the summary just above, so the footer keeps the way back and the send
+   button, whole, across the row (its label is the longest of the popup). The agreement takes less of the screen */
+.ow-next{flex-shrink:0}
+/* a narrow column (an upright tablet): the step names don't fit under their bars, so one line names the step, as on a phone */
+@container owm (max-width:520px){
+  .ow-dot{gap:0}
+  .ow-dot span{display:none}
+  .ow-count{position:static;width:auto;height:auto;overflow:visible;clip:auto;margin:8px 0 0;color:var(--forest);font:600 12.5px var(--font-d)}
+}
+@container owm (max-width:420px){
+  .ow-foot:has(.ow-next.send) .ow-mini{display:none}
+  .ow-foot .ow-next.send{flex:1 0 auto}
+  .ack{gap:10px;padding:10px 12px;font-size:13.5px;line-height:1.5}
+  .ow-badge{white-space:normal;align-items:baseline;padding-block:4px;border-radius:12px;text-wrap:balance}   /* two lines rather than under the close button */
+  .ow-badge i{flex:none;translate:0 -1px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .order,.order::backdrop,.ow-step,.og-t,.op,.ow-next,.ow-next::before,.ow-next svg,.ow-next.sending i{animation:none!important}
+}
+
+
+/* ───────── sent: the arrow flies off, and the client moves to their space, on that request ───────── */
+.ow-next.sending{pointer-events:none}
+.ow-next.sending svg{animation:fly .65s var(--ease) forwards}
+@keyframes fly{35%{translate:8px 0}100%{translate:-70px 0;opacity:0}}
+@view-transition{navigation:auto}
+
+/* ───────── the header's way back to the client's last request ───────── */
+.my-req{display:inline-flex;align-items:center;gap:9px;height:46px;padding-inline:16px 7px;border-radius:999px;background:var(--leaf-2);color:var(--forest);font:700 14.5px var(--font-d);text-decoration:none;white-space:nowrap;box-shadow:0 10px 22px -12px rgba(124,188,79,.85);animation:myIn .8s var(--ease-out) both;transition:translate .3s var(--ease),box-shadow .3s,background .3s}
+.my-req:hover{translate:0 -2px;background:var(--leaf-3);box-shadow:0 16px 28px -14px rgba(124,188,79,.95)}
+.my-req i{position:relative;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.my-req i::after{content:"";position:absolute;inset:-5px;border:2px solid var(--gold);border-radius:50%;animation:myPing 2.2s ease-out infinite}
+.my-req.ok i{background:var(--forest)}
+.my-req.ok i::after{border-color:var(--forest)}
+.my-req.off i{background:#c0563f}
+.my-req.off i::after{display:none}
+.my-req b{padding:5px 11px;border-radius:999px;background:var(--forest);color:var(--leaf-3);font:700 12.5px/1.2 var(--font-d);letter-spacing:.03em}
+@keyframes myIn{from{opacity:0;scale:.7}}
+@keyframes myPing{0%{opacity:.8;scale:.5}100%{opacity:0;scale:1.6}}
+@media (max-width:760px){
+  .my-req{height:42px;padding-inline:14px 6px}
+  .my-req b{display:none}
+  .my-req span{padding-inline-end:8px}
+}
+/* the chip's person icon, shown where the header has no room for the word (below) */
+.my-req::before{content:"";display:none;flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.2'/%3E%3Cpath d='M3.8 20.5c.9-4.1 4.2-6.6 8.2-6.6s7.3 2.5 8.2 6.6c.1.6-.3 1-.9 1H4.7c-.6 0-1-.4-.9-1z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.2'/%3E%3Cpath d='M3.8 20.5c.9-4.1 4.2-6.6 8.2-6.6s7.3 2.5 8.2 6.6c.1.6-.3 1-.9 1H4.7c-.6 0-1-.4-.9-1z'/%3E%3C/svg%3E") center/contain no-repeat}
+/* on a narrow phone the header has no room for the word (the logo was pushed off the screen):
+   the chip becomes a round person icon, its dot on the corner, and the word stays for screen readers */
+@media (max-width:440px){
+  .my-req{position:relative;width:42px;padding:0;justify-content:center;gap:0}
+  .my-req span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .my-req::before{display:block}
+  .my-req i{position:absolute;top:3px;inset-inline-end:3px;width:8px;height:8px;box-shadow:0 0 0 2px var(--leaf-2)}
+}
+@media (max-width:390px){
+  .site-head:has(.my-req){gap:12px}
+  .site-head:has(.my-req) .head-tools{gap:6px}
+}
+/* the same icon on a laptop whose header is short of room (French is longer): assets/main.js sets fit-2 on it */
+.site-head.fit-2 .my-req{position:relative;width:46px;padding:0;justify-content:center;gap:0}
+.site-head.fit-2 .my-req span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.site-head.fit-2 .my-req::before{display:block}
+.site-head.fit-2 .my-req i{position:absolute;top:4px;inset-inline-end:4px;width:8px;height:8px;box-shadow:0 0 0 2px var(--leaf-2)}
+@media (prefers-reduced-motion:reduce){
+  .my-req,.my-req i::after{animation:none}
+}

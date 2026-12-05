@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>طلبك · التاج الأخضر</title>
+<meta name="description" content="طلبك وصل للتاج الأخضر: شنوّة الجاي، وين تلقانا، وكيفاش تتبّعنا.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b2818">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css?v=22">
+<link rel="stylesheet" href="../assets/request.css?v=5">
+<script>
+(() => {
+  /* hold the opening until our own fonts are in, so no stand-in font ever shows (2.5 s at most) */
+  const r = document.documentElement;
+  r.classList.add('js', 'wf');
+  const want = ['800 1em Alexandria', '600 1em Alexandria', '400 1em "IBM Plex Sans Arabic"'];
+  const fonts = document.fonts ? Promise.all(want.map(f => document.fonts.load(f, 'زيتونة GC'))) : Promise.resolve();
+  window.gcFonts = Promise.race([fonts, new Promise(ok => setTimeout(ok, 2500))]).catch(() => {}).then(() => r.classList.remove('wf'));
+})();
+</script>
+<script src="../assets/gc-core.js?v=4"></script>
+<script src="../assets/request.js?v=5" defer></script>
+</head>
+<body class="rp">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lgD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb548"/><stop offset="1" stop-color="#1f6b31"/></linearGradient>
+    <linearGradient id="lgL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9bd162"/><stop offset="1" stop-color="#3f9a3a"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 100 70">
+      <path d="M50 2 L60 24 L50 46 L40 24 Z" fill="url(#lgD)"/>
+      <path d="M2 24 L37 31 Q45 46 50 66 Q30 60 18 46 Q8 35 2 24 Z" fill="url(#lgL)"/>
+      <path d="M18 46 Q30 60 50 66 L35 51 Q25 49 18 46 Z" fill="#1f6b31"/>
+      <path d="M98 24 L63 31 Q55 46 50 66 Q70 60 82 46 Q92 35 98 24 Z" fill="url(#lgL)"/>
+      <path d="M82 46 Q70 60 50 66 L65 51 Q75 49 82 46 Z" fill="#1f6b31"/>
+    </symbol>
+    <linearGradient id="olC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3d58c"/><stop offset="1" stop-color="#4f8a3c"/></linearGradient>
+    <linearGradient id="olD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb35e"/><stop offset="1" stop-color="#2f6a2e"/></linearGradient>
+    <linearGradient id="olT" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e5843"/><stop offset=".5" stop-color="#9a8263"/><stop offset="1" stop-color="#5a4634"/></linearGradient>
+    <!-- the olive tree: one faceted illustration (assets/img/olive-tree.webp), its trunk on the bottom centre -->
+    <symbol id="olv" viewBox="-180 -345 360 345"><image href="../assets/img/olive-tree.webp?v=1" x="-180" y="-345" width="360" height="345"/></symbol>
+    <symbol id="leaf-f" viewBox="0 0 40 20"><path d="M1 10C9 1 25 0 39 10 25 20 9 19 1 10Z" fill="currentColor"/><path d="M3 10h33" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.8 8.9 3.4a1.4 1.4 0 0 1 1.5.9l1.1 2.9a1.4 1.4 0 0 1-.4 1.6L9.6 10c.9 1.9 2.5 3.5 4.4 4.4l1.2-1.5a1.4 1.4 0 0 1 1.6-.4l2.9 1.1a1.4 1.4 0 0 1 .9 1.5l-.4 2.3a1.6 1.6 0 0 1-1.6 1.3C11 18.6 5.4 13 5.3 5.4a1.6 1.6 0 0 1 1.3-1.6Z" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s-7-6.3-7-11.8a7 7 0 0 1 14 0c0 5.5-7 11.8-7 11.8Z" fill="currentColor"/><circle cx="12" cy="9.6" r="2.7" style="fill:var(--pin-in,#fff)"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24"><path d="M20.6 3.4 3.6 10.3c-.8.3-.7 1.4.1 1.6l6.6 1.8 1.8 6.6c.2.8 1.3.9 1.6.1Z" fill="currentColor"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.2V12l3.4 2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="17.5" cy="5.5" r="2.8"/><circle cx="6.5" cy="12" r="2.8"/><circle cx="17.5" cy="18.5" r="2.8"/></g><path d="m8.9 10.6 6.2-3.7M8.9 13.4l6.2 3.7" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <!-- the social networks: simple glyphs, drawn for this page -->
+    <symbol id="s-fb" viewBox="0 0 24 24"><path d="M13.6 21.5v-8h2.7l.4-3.2h-3.1V8.4c0-.9.3-1.6 1.6-1.6h1.6V4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.4H7.7v3.2h2.7v8Z" fill="currentColor"/></symbol>
+    <symbol id="s-ig" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="5.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="s-tt" viewBox="0 0 24 24"><path d="M14.2 2.8h3.1c.2 2.1 1.6 3.7 3.6 3.9v3.2c-1.4 0-2.6-.4-3.6-1.1v6.4a6 6 0 1 1-6-6h.5v3.3h-.5a2.7 2.7 0 1 0 2.9 2.7Z" fill="currentColor"/></symbol>
+    <symbol id="s-yt" viewBox="0 0 24 24"><path d="M21.6 7.3a2.7 2.7 0 0 0-1.9-1.9C18 5 12 5 12 5s-6 0-7.7.4a2.7 2.7 0 0 0-1.9 1.9A28 28 0 0 0 2 12a28 28 0 0 0 .4 4.7 2.7 2.7 0 0 0 1.9 1.9C6 19 12 19 12 19s6 0 7.7-.4a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.7ZM10 15V9l5.2 3Z" fill="currentColor" fill-rule="evenodd"/></symbol>
+    <symbol id="s-wa" viewBox="0 0 24 24"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 7.9c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5a6.5 6.5 0 0 0 2.8 2.6c.2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.2.3.4 0 .5-.2 1.3-.9 1.7-.6.4-1.6.5-3-.1a9.4 9.4 0 0 1-4.4-4.2C8.3 10.3 8.6 8.7 9 7.9Z" fill="currentColor"/></symbol>
+    <symbol id="s-in" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.8 10.4v6.2M7.8 7.4v.1M11.4 16.6v-6.2m0 3c0-1.8 1-3.1 2.5-3.1s2.3 1.1 2.3 2.9v3.4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">فوّت للمحتوى</a>
+
+<header class="rp-head" id="head">
+  <a class="rp-brand" href="../" aria-label="Green Crown · التاج الأخضر، الصفحة الرئيسية">
+    <svg viewBox="0 0 100 70" aria-hidden="true"><use href="#logo"/></svg>
+    <span lang="en">GREEN<br>CROWN</span>
+  </a>
+  <nav class="rp-nav" aria-label="أقسام الصفحة">
+    <a href="#next">شنوّة الجاي</a>
+    <a href="#details">طلبك</a>
+    <a href="#offices">وين تلقانا</a>
+    <a href="#social">تبّعنا</a>
+  </nav>
+  <a class="rp-home" href="../"><span>ارجع للموقع</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</header>
+
+<main id="main">
+  <div id="top"></div>
+  <div id="flow"></div>
+
+  <section class="sec ofs-sec" id="offices" aria-labelledby="ofT">
+    <div class="wrap">
+      <div class="sec-t rv">
+        <p class="kick"><svg aria-hidden="true"><use href="#i-pin"/></svg>وين تلقانا؟</p>
+        <h2 id="ofT">تعدّى علينا، <em>ولا نجيوك إحنا</em></h2>
+        <p>عندنا مكاتب في ثلاثة ولايات، وتنجم تزور الضيعة بموعد. اختار الأقرب ليك، واضغط «وجّهني».</p>
+      </div>
+      <div class="ofs">
+        <div class="map rv" id="map" aria-hidden="true"></div>
+        <ul class="ofl" id="offList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="so-sec" id="social" aria-labelledby="soT">
+    <div class="so">
+      <div class="so-bg" aria-hidden="true"><i></i><i></i></div>
+      <div class="so-head rv">
+        <p class="kick">تبّعنا</p>
+        <h2 id="soT">شوف زيتوناتك تكبر، <em>أسبوع بأسبوع</em></h2>
+        <p>فيديوهات من الضيعة، أخبار الغراسة، وأجوبة على أسئلة الناس. كل شي في صفحاتنا.</p>
+      </div>
+      <div class="so-grid" id="soGrid"></div>
+      <div class="so-foot rv">
+        <button type="button" class="btn btn-leaf" data-share><svg aria-hidden="true"><use href="#i-share"/></svg><span>قول لصحابك</span></button>
+        <div class="so-tags" aria-hidden="true"><div><span>#عشرة_ملايين_زيتونة</span><span>#التاج_الأخضر</span><span>#زيتونة_وحدة_ثلاثة_رابحين</span><span>#صنع_في_تونس</span><span>#عشرة_ملايين_زيتونة</span><span>#التاج_الأخضر</span><span>#زيتونة_وحدة_ثلاثة_رابحين</span><span>#صنع_في_تونس</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rp-end wrap" id="end"></section>
+</main>
+
+<footer class="rp-foot wrap">
+  <svg viewBox="0 0 100 70" aria-hidden="true"><use href="#logo"/></svg>
+  <p>© 2026 التاج الأخضر · Green Crown · مشروع تونسي 100%</p>
+  <a href="../">الصفحة الرئيسية</a>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

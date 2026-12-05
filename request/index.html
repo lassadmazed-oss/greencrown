@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طلبك · التاج الأخضر</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b2818">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<script>
+/* A request no longer has a page of its own: it lives in the client's space (account/), where it is followed and
+   changed. An old link to request/?id=GC-… lands there, on that request (the page it used to be is in archive/). */
+(() => {
+  const id = new URLSearchParams(location.search).get('id') || '';
+  location.replace(`../account/${/^GC-\d+$/.test(id) ? `#home/${id}` : ''}`);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=../account/"></noscript>
+<style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#0b2818;color:#e8efe4;font:16px/1.7 system-ui,sans-serif}a{color:#a8d77a}</style>
+</head>
+<body>
+<p>طلبك توّا في <a href="../account/">فضاءك</a>.</p>
+</body>
+</html>
