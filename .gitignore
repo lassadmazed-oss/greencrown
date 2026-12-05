@@ -1,0 +1,9 @@
+# secrets never go to the repo
+.env
+.env.*
+!.env.example
+
+# system files
+.DS_Store
+Thumbs.db
+desktop.ini
