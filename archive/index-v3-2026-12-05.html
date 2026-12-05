@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Green Crown 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a national programme's public site: calm, confident, honest about what is not yet done
+   IDEA the olive registry: every tree numbered, ruled ledgers of figures, a wreath seal
+   PICTURE the 10 million trees drawn as 1,000 marks, coloured by planned planting year
+   COLOUR white ground, deep olive bands, oil-gold accent, leaf green for figures
+   TYPE Readex Pro for titles and figures, IBM Plex Sans Arabic for text (Arabic and Latin)
+   LAYOUT laptop: title beside a ledger of facts, the field of trees full width beneath; phone: title, field, facts */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1712);--ink:light-dark(#15241b,#e7eee6);--mut:light-dark(#55655a,#a3b1a6);--line:light-dark(#dbe3d8,#28392d);--soft:light-dark(#f1f5ee,#152119);--band:light-dark(#1a3424,#11221a);--on:#eef3ea;--onm:#c4d2c1;--leaf:light-dark(#3d6a2b,#a6c785);--gold:#e3ae1e;--btn:light-dark(#1a3424,#a6c785);--btnink:light-dark(#fff,#0f1712);--warn:light-dark(#a2392a,#f2a08f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.fv,.lv,.m .v,.brand{font-family:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif}
+h1{font-size:clamp(34px,5.2vw,60px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,38px);line-height:1.2;letter-spacing:-.01em;margin:0 0 14px;font-weight:700;text-wrap:balance}
+[dir=rtl] h1{line-height:1.35;letter-spacing:0}
+[dir=rtl] h2{line-height:1.45;letter-spacing:0}
+h3{font-size:19px;line-height:1.4;margin:0 0 8px;font-weight:600}
+p{margin:0 0 12px}
+a{color:var(--leaf)}
+figure{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+.wrap{max-width:1240px;margin-inline:auto}
+.band{padding-block:clamp(40px,5vw,76px);padding-inline:max(5vw,16px)}
+.soft{background:var(--soft)}
+.dark{background:var(--band);color:var(--on)}
+.mut{color:var(--mut)}
+.sm{font-size:14px;color:var(--mut)}
+.note{background:var(--soft);border-radius:12px;padding:12px 16px;font-size:15px;margin:18px 0 0}
+.soft .note,.soft .card{background:var(--bg)}
+button,select,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:10px 20px;background:var(--btn);color:var(--btnink);font-weight:600}
+button:hover{filter:brightness(1.08)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.gold{background:var(--gold);color:#1a2410}
+button.line{background:transparent;color:var(--on);border:1px solid #ffffff59}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+label,.lbl{display:block;font-weight:600;margin:16px 0 6px}
+input,select{width:100%;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px}
+input[type=range]{accent-color:var(--leaf);padding:0;border:0;background:transparent}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:calc(1240px + 10vw);margin-inline:auto;display:flex;align-items:center;gap:6px 16px;padding:8px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;background:none;color:var(--ink);padding:0;font-size:17px;font-weight:700;line-height:1.2;text-align:start}
+.brand small{display:block;font:500 13px/1.3 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--mut)}
+.logo{width:38px;height:38px;color:var(--leaf);display:block}
+nav{display:flex;gap:2px;overflow-x:auto;flex:1 1 auto;scrollbar-width:none}
+nav button{background:transparent;color:var(--ink);font-weight:500;padding:8px 12px;white-space:nowrap}
+nav button[aria-current=page]{background:var(--soft);color:var(--leaf)}
+.langs{display:flex;gap:2px;border:1px solid var(--line);border-radius:12px;padding:2px}
+.langs button{background:transparent;color:var(--mut);min-height:40px;padding:4px 10px;font-size:14px;border-radius:9px}
+.langs button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+#top .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"t f" "p p";gap:30px 56px;align-items:end}
+.ht{grid-area:t}
+.hf{grid-area:f}
+.hp{grid-area:p}
+.lead{font-size:18px;color:var(--onm);max-width:60ch}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.facts>div{border-top:1px solid #ffffff2e;padding:12px 0}
+.fv{font-size:clamp(22px,2.5vw,30px);font-weight:700;color:var(--gold);line-height:1.3;white-space:nowrap}
+.fl{color:var(--onm);font-size:14px}
+#field{display:block;width:100%;height:240px}
+.yr{animation:rise .8s ease-out both}
+@keyframes rise{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.yr{animation:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;font-size:14px;color:var(--onm)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
+.legend b{color:var(--on);font-weight:600;margin-inline-end:4px}
+.cap{font-size:14px;color:var(--onm);margin:8px 0 0}
+.hk{margin:18px 0 0;padding:14px 18px;border-radius:12px;background:#ffffff14;color:var(--on)}
+.sec-h{max-width:800px;margin-bottom:26px}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 56px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px}
+.ledger{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.ledger>div{border-top:1px solid var(--line);padding:14px 0}
+.lv{font-size:clamp(22px,2.4vw,28px);font-weight:700;color:var(--leaf);line-height:1.3;white-space:nowrap}
+.status li{display:flex;justify-content:space-between;gap:14px;align-items:center;border-top:1px solid var(--line);padding:13px 0}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:3px 11px;border-radius:20px;white-space:nowrap;background:var(--soft);color:var(--mut)}
+.chip.ok{background:var(--leaf);color:var(--btnink)}
+.chip.go{background:color-mix(in srgb,var(--gold) 28%,transparent);color:var(--ink)}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:28px 52px;align-items:start}
+.panel{background:var(--soft);border-radius:18px;padding:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500;padding:8px 14px}
+.chips button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500;padding:8px 10px}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent}
+.big{font-size:clamp(30px,3.4vw,44px);font-weight:700;line-height:1.2;color:var(--leaf);margin:22px 0 4px}
+.ledger2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.m{border-top:1px solid var(--line);padding:14px 0 16px}
+.m .k{font-size:14px;color:var(--mut)}
+.m .v{font-size:clamp(18px,1.8vw,23px);font-weight:700;line-height:1.35;margin:2px 0}
+.m .n{font-size:14px;color:var(--mut)}
+.meter{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--gold)}
+details.as{margin-top:20px;border-top:1px solid var(--line)}
+details.as summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.as li{margin:0 0 8px;padding-inline-start:16px;position:relative}
+details.as li::before{content:"";position:absolute;inset-inline-start:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.ben h3{font-size:clamp(22px,2.4vw,28px);color:var(--leaf)}
+.ben>div{border-top:2px solid var(--leaf);padding-top:16px}
+.closing{font-size:clamp(18px,1.8vw,21px);font-weight:500;max-width:62ch;margin:34px 0 0}
+.tick li{padding-inline-start:30px;position:relative;margin:0 0 10px}
+.tick li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--leaf);font-weight:700}
+.tick.no li::before{content:"✕";color:var(--warn)}
+.how>div{border-top:1px solid var(--line);padding-top:16px}
+.how h3{color:var(--leaf)}
+.orch{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px}
+.kv>div{display:flex;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:9px 0;font-size:15px}
+.kv dt{color:var(--mut)}
+.kv dd{margin:0;font-weight:600;text-align:end}
+.rm .r{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;font-size:15px}
+.rm .r span{white-space:nowrap}
+.bar2{height:12px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--leaf)}
+.vis{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px 56px;align-items:start}
+.vis p{color:var(--onm);font-size:17px}
+.vis .facts{grid-template-columns:minmax(0,1fr)}
+.src{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 40px;counter-reset:s}
+.src li{counter-increment:s;padding-inline-start:28px;position:relative;font-size:14px;color:var(--mut)}
+.src li::before{content:counter(s);position:absolute;inset-inline-start:0;font-weight:700;color:var(--leaf)}
+.cta{background:light-dark(#e3ae1e,#c89a17);color:#1a2410}
+.cta button{background:#1a3424;color:#fff}
+.ctaw{display:flex;justify-content:space-between;align-items:center;gap:20px 40px;flex-wrap:wrap}
+.ctaw h2{margin:0 0 6px}
+.ctaw p{margin:0;font-size:17px}
+footer{border-top:1px solid var(--line)}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.foot .brand{margin-bottom:8px}
+.foot p{max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin:20px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:8px}
+.steps{display:flex;gap:6px;margin:12px 0 18px}
+.steps span{flex:1;height:6px;border-radius:6px;background:var(--line)}
+.steps span.on{background:var(--leaf)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--bg);color:var(--ink);border:1px solid var(--line);text-align:start;padding:14px 16px;font-weight:500}
+.opt[aria-pressed=true]{border-color:var(--leaf);box-shadow:inset 0 0 0 1px var(--leaf)}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500}
+.chk input{width:22px;height:22px;min-height:0;flex:none}
+.warn{color:var(--warn);margin:6px 0 0;min-height:1.2em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+td.num{text-align:end;white-space:nowrap}
+.trees{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tree{background:var(--soft);border-radius:10px;text-align:center;padding:10px 4px;font-size:13px}
+.tree svg{display:block;margin:0 auto 4px}
+.more{grid-column:1/-1;margin:4px 0 0}
+.ledger4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11em,100%),1fr));gap:0 28px;margin:10px 0 24px}
+.ledger4 .v{color:var(--leaf)}
+.mt{margin-top:34px}
+dialog{max-width:680px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:18px;padding:26px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+@media (max-width:900px){.sim,.orch,.vis{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+header{position:static}
+#top .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "p" "f"}
+.brand{flex:1 1 auto}
+nav{order:3;flex-basis:100%}
+.cols2,.cols3,.two,.src{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){.ledger,.ledger2{grid-template-columns:minmax(0,1fr)}.trees{grid-template-columns:repeat(3,minmax(0,1fr))}.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}table{font-size:13px}td,th{padding:7px 4px}}
+</style>
+</head>
+<body>
+<header>
+<div class="bar">
+<button type="button" class="brand" data-go="home"><span data-logo></span><span>GREEN CROWN<small data-t="brand_sub">التاج الأخضر · مشروع تونسي</small></span></button>
+<nav aria-label="Green Crown">
+<button type="button" data-go="home" data-t="n_home">المشروع</button>
+<button type="button" data-go="impact" data-t="n_impact">الأثر</button>
+<button type="button" data-go="orchards" data-t="n_orch">الغراسات</button>
+<button type="button" data-go="join" data-t="n_join">شارك</button>
+<button type="button" data-go="partners" data-t="n_partners">الشركاء</button>
+<button type="button" data-go="space" data-t="n_space">فضائي</button>
+</nav>
+<div class="langs" role="group" aria-label="Langue · Language · اللغة">
+<button type="button" data-lang="ar" lang="ar">عربي</button><button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="de" lang="de">DE</button><button type="button" data-lang="it" lang="it">IT</button>
+</div>
+</div>
+</header>
+<main>
+<div class="page" id="home">
+<section class="band dark" id="top"><div class="wrap">
+<div class="ht">
+<h1 data-t="h1">عشرة ملايين زيتونة،<br>نغرسها معًا.</h1>
+<p class="lead" data-t="lead">مشروع تونسي مئة بالمئة: تختار عدد زيتوناتك، نغرسها ونرعاها، وتنتفع بإنتاجها وفق عقد واضح.</p>
+<div class="acts"><button type="button" class="gold" data-go="join" data-t="cta_join">ابدأ مشاركتك</button><button type="button" class="line" data-go="partners" data-t="cta_partner">كن شريكًا</button></div>
+</div>
+<div class="hf facts">
+<div><div class="fv" data-t="hf1v">10 ملايين</div><div class="fl" data-t="hf1l">زيتونة بين 2027 و2031</div></div>
+<div><div class="fv" data-t="hf2v">100 ألف</div><div class="fl" data-t="hf2l">زيتونة في المشروع النموذجي سنة 2027</div></div>
+<div><div class="fv" data-t="hf3v">زيتونة واحدة</div><div class="fl" data-t="hf3l">تكفي للمشاركة</div></div>
+<div><div class="fv">100 %</div><div class="fl" data-t="hf4l">تونسي، من المشتل إلى القارورة</div></div>
+</div>
+<figure class="hp" id="fieldBox">
+<svg id="field" role="img" aria-labelledby="figcap"></svg>
+<figcaption><div class="legend" id="legend"></div><p class="cap" id="figcap" data-t="fig_cap">كل نقطة تمثّل 10 آلاف زيتونة، بلون سنة غراستها المقترحة.</p></figcaption>
+<p class="hk" data-t="hundredk">مشروع مئة ألف تونسي: إذا شارك 100 ألف تونسي بمعدّل 100 زيتونة، أو 50 ألفًا بمعدّل 200، نبلغ العشرة ملايين.</p>
+</figure>
+</div></section>
+
+<section class="band" id="today"><div class="wrap">
+<h2 data-t="today_h">تونس بلد الزيتون، ونحن في أوّل الطريق.</h2>
+<div class="cols2">
+<div>
+<h3 data-t="tn_h">تونس اليوم</h3>
+<div class="ledger">
+<div><div class="lv" data-t="s1v">أكثر من 100 مليون</div><div data-t="s1l">زيتونة على حوالي 2 مليون هكتار</div></div>
+<div><div class="lv" data-t="s2v">340 ألف طن</div><div data-t="s2l">زيت في موسم 2024/2025 القياسي، حوالي 10 % من إنتاج العالم</div></div>
+<div><div class="lv" data-t="s3v">310 آلاف</div><div data-t="s3l">فلاح زيتون تقريبًا</div></div>
+<div><div class="lv" data-t="s4v">34 إلى 50 مليون</div><div data-t="s4l">يوم عمل في العام في القطاع</div></div>
+<div><div class="lv">88 %</div><div data-t="s5l">من الزيت المصدَّر خرج سائبًا (أول ستة أشهر من 2024/2025)</div></div>
+<div><div class="lv">3 %</div><div data-t="s6l">فقط من مساحة الزيتون مرويّة، حوالي 66 ألف هكتار</div></div>
+</div>
+</div>
+<div>
+<h3 data-t="gc_h">Green Crown اليوم</h3>
+<ul class="status">
+<li><span data-t="gs1">النموذج التفاعلي ومسودة العقد</span><span class="chip ok" data-t="c_ready">جاهز</span></li>
+<li><span data-t="gs2">الدراسة الفنية والمالية</span><span class="chip go" data-t="c_prog">قيد الإعداد</span></li>
+<li><span data-t="gs3">الأرض والماء والتراخيص</span><span class="chip" data-t="c_open">لم يُحسم بعد</span></li>
+<li><span data-t="gs4">الإطار القانوني للعرض</span><span class="chip" data-t="c_open">لم يُحسم بعد</span></li>
+<li><span data-t="gs5">المشروع النموذجي: 100 ألف زيتونة</span><span class="chip go" data-t="c_plan">مقترح لسنة 2027</span></li>
+</ul>
+<p class="note" data-t="gc_note">لا توجد اليوم زيتونات مغروسة ولا مبالغ مدفوعة. كل الأرقام في هذه الصفحة أهداف وتقديرات.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="impact"><div class="wrap">
+<div class="sec-h"><h2 data-t="imp_h">ماذا نبني معًا؟</h2><p class="mut" data-t="imp_p">اختر عدد الزيتونات ونوع الغراسة، وشاهد ما يعنيه ذلك في الأرض والعمل والماء والزيت. تقديرات مبنية على دراسات منشورة، وليست وعودًا.</p></div>
+<div class="sim">
+<div class="panel">
+<div class="chips" id="simPresets" role="group"></div>
+<label for="simR" data-t="lbl_trees">عدد الزيتونات</label>
+<input type="range" id="simR" min="0" max="1000" step="1" value="667">
+<div class="lbl" data-t="lbl_sys">نوع الغراسة</div>
+<div class="seg" role="group"><button type="button" data-sim-t="int">مكثف سقوي</button><button type="button" data-sim-t="super">فائق الكثافة</button></div>
+<div class="big" id="simBig" aria-live="polite">10 000 000 زيتونة</div>
+<p id="simHa"></p>
+<p class="sm" id="simTree"></p>
+<p class="sm" data-t="sim_note">تقديرات لأشجار ناضجة، غير مضمونة.</p>
+</div>
+<div>
+<div class="ledger2" id="simOut"></div>
+<details class="as"><summary data-t="as_h">الفرضيات والمصادر</summary>
+<ul class="sm">
+<li data-t="a1">المردود وماء السقي حسب النظام: المكثف 9,5 طن زيتون و3240 م³ للهكتار، وفائق الكثافة 10,6 طن و3600 م³ (دراسة مقارنة للأنظمة التونسية، 2024).</li>
+<li data-t="a2">نسبة الزيت: فرضية بين 15 و20 % من وزن الزيتون، تتغيّر حسب الصنف والموسم.</li>
+<li data-t="a3">أيام العمل: المعدّل الوطني للقطاع (34 إلى 50 مليون يوم لأكثر من 100 مليون زيتونة، أغلبها تقليدية). الغراسات الممكننة تحتاج أقلّ في الحقل، والمعاصر والتعليب تضيف شغلًا. 250 يومًا تعادل موطن شغل كاملًا.</li>
+<li data-t="a4">الكربون: تقدير متحفّظ من 0,6 إلى 2,6 طن CO₂ للهكتار في العام تخزّنها الأشجار (مشروع C-Olivar، إسبانيا). دراسات أخرى تذكر أرقامًا أعلى في الغراسات المكثفة.</li>
+<li data-t="a5">القيمة: بين 9,28 د.ت للكغ (معدّل سعر التصدير في سبتمبر 2025) و17,9 د.ت للكغ (قبلها بعام). الأسعار تتقلّب بقوّة.</li>
+<li data-t="a6">الأرقام لزيتونات في سنّ النضج. أول جني بعد 3 إلى 4 سنوات تقريبًا في المكثف، و2 إلى 3 في فائق الكثافة.</li>
+</ul>
+</details>
+</div>
+</div>
+</div></section>
+
+<section class="band soft" id="benefits"><div class="wrap">
+<h2 data-t="ben_h">زيتونة واحدة، ثلاثة رابحين</h2>
+<div class="cols3 ben">
+<div><h3 data-t="b1h">لك</h3><p data-t="b1p">زيتونات معروفة برقمها ومكانها، حصّة من إنتاجها الفعلي تستلمها زيتًا أو تفوّض بيعها، وتقرير عن كل موسم.</p></div>
+<div><h3 data-t="b2h">للشركة وشركائها</h3><p data-t="b2p">غراسة يموّلها آلاف المشاركين، أراضٍ تُستغلّ، وعمل للمشاتل والمعاصر والمزوّدين والناقلين.</p></div>
+<div><h3 data-t="b3h">لتونس</h3><p data-t="b3p">شغل في الأرياف، صادرات بالعملة الصعبة، زيت يُعلَّب في تونس ويحمل اسمها، وأشجار تحمي التربة وتخزّن الكربون.</p></div>
+</div>
+<p class="closing" data-t="vi_p3">كل مشارك يغرس لنفسه وللشركة ولبلاده: زيتونة اليوم شغل وزيت وظلّ لعقود.</p>
+</div></section>
+
+<section class="band" id="promise"><div class="wrap">
+<h2 data-t="pr_h">ما نلتزم به، وما لا يملكه أحد</h2>
+<div class="cols2">
+<div><h3 data-t="pr_yes_h">يلتزم به العقد</h3><ul class="tick">
+<li data-t="y1">الغراسة والسقي والرعاية طوال المدّة</li>
+<li data-t="y2">رقم لكل زيتونة وتقرير عن كل موسم</li>
+<li data-t="y3">حصّتك من الإنتاج الفعلي، كاملة</li>
+<li data-t="y4">حسابات واضحة لمعلوم الرعاية</li>
+</ul></div>
+<div><h3 data-t="pr_no_h">لا يضمنه أحد</h3><ul class="tick no">
+<li data-t="n1">كمية المحصول: يقرّرها المطر والحرارة والجفاف</li>
+<li data-t="n2">أسعار الزيت في السوق</li>
+<li data-t="n3">أيّ مردود مالي</li>
+</ul></div>
+</div>
+<p class="note" data-t="pr_note">ما نعرضه هو الإنتاج والإنتاجية: أرقام مبنية على المعطيات، تُقاس كل موسم وتُنشر.</p>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+<h2 data-t="how_h">كيف تشارك؟</h2>
+<div class="cols3 how">
+<div><h3 data-t="st1h">اختر زيتوناتك</h3><p data-t="st1p">العدد ونوع الغراسة ومدّة الانتفاع: 10 أو 20 سنة إنتاجية.</p></div>
+<div><h3 data-t="st2h">تابع الغراسة</h3><p data-t="st2p">الشركة تتولّى الأرض والسقي والرعاية، وأنت ترى زيتوناتك في فضائك.</p></div>
+<div><h3 data-t="st3h">انتفع بالإنتاج</h3><p data-t="st3p">استلم زيتك أو فوّض بيعه، حسب اختيارك في كل موسم.</p></div>
+</div>
+</div></section>
+
+<section class="band soft" id="orchards"><div class="wrap">
+<h2 data-t="pj_h">نوعان من الغراسة</h2>
+<div class="orch">
+<div class="cols2" id="orchCards"></div>
+<div class="card rm"><h3 data-t="rm_h">برنامج الغراسة المقترح</h3><div id="roadmap"></div><p class="sm" data-t="rm_total">المجموع: 10 ملايين زيتونة في خمس سنوات.</p></div>
+</div>
+<p id="priceRule" style="margin:18px 0 0;font-weight:500"></p>
+<p class="sm" style="margin-top:8px" data-t="pj_note">اختيار الأرض والماء والصنف رهين الدراسات والتراخيص.</p>
+</div></section>
+
+<section class="band dark" id="vision"><div class="wrap vis">
+<div>
+<h2 data-t="vi_h">ولماذا لا 100 مليون زيتونة غدًا؟</h2>
+<p data-t="vi_p1">غرس أجدادنا أكثر من 100 مليون زيتونة على مدى أجيال. أن نغرس مثلها من جديد يعني أن نضاعف إرث تونس من الزيتون.</p>
+<p data-t="vi_p2">الطريق إلى ذلك يمرّ بالماء: 100 مليون زيتونة مرويّة تحتاج حوالي 200 ألف هكتار وأكثر من 600 مليون م³ في العام، أي ثلاثة أضعاف مساحة الزيتون المرويّ اليوم. لذلك تتطلّب الرؤية غراسات بعلية في الشمال، ومياهًا معالجة أو محلّاة، وشركاء كثيرين.</p>
+<div class="acts"><button type="button" class="gold" data-act="v100" data-t="vi_btn">شاهد أرقام 100 مليون</button></div>
+</div>
+<div class="facts" id="visionRows"></div>
+</div></section>
+
+<section class="band" id="sources"><div class="wrap">
+<h3 data-t="src_h">المصادر</h3>
+<ol class="src">
+<li><a href="https://www.zawya.com/en/economy/north-africa/olive-oil-the-vital-pillar-for-tunisian-economy-rsa3cxvu">ONH, Office National de l'Huile, via Zawya</a></li>
+<li><a href="https://www.tresor.economie.gouv.fr/PagesInternationales/Pages/1c8f0b55-ddbc-4eb4-972d-c395b0855b07/files/b5ee64fd-8619-4575-97ee-b80dbbe01484">Direction générale du Trésor : la filière oléicole tunisienne</a></li>
+<li><a href="https://www.apia.com.tn/medias/files/Etudes/Indicateurs-huile-olive-Tunisie-2021.pdf">APIA : Indicateurs huile d'olive Tunisie 2021</a></li>
+<li><a href="https://www.oliveoiltimes.com/features/bumper-harvest-boosts-tunisian-olive-oil-exports-amid-market-volatility/136911">Olive Oil Times : Tunisian exports 2024/25</a></li>
+<li><a href="https://www.webmanagercenter.com/2025/10/28/554664/tunisie-hausse-des-volumes-mais-baisse-des-revenus-de-lhuile-dolive/">WebManagerCenter : volumes et prix à l'export, octobre 2025</a></li>
+<li><a href="https://sciforum.net/paper/20534">Étude comparative des systèmes oléicoles tunisiens (IECAG 2024)</a></li>
+<li><a href="https://www.oliveoiltimes.com/business/carbon-capturing-power-of-olive-groves-measured/140495">Projet C-Olivar : carbone des oliveraies</a></li>
+<li>INRAT / Institut de l'Olivier : efficience de l'eau en oléiculture</li>
+</ol>
+</div></section>
+
+<section class="band cta"><div class="wrap ctaw">
+<div><h2 data-t="cta_h">زيتونتك الأولى تبدأ من هنا.</h2><p data-t="cta_p">سجّل طلبًا تجريبيًا اليوم، دون دفع ودون التزام.</p></div>
+<button type="button" data-go="join" data-t="cta_join">ابدأ مشاركتك</button>
+</div></section>
+</div>
+
+<div class="page band" id="join" hidden><div class="wrap">
+<h2 data-t="join_h">ابدأ مشاركتك</h2>
+<div class="two">
+<div class="card">
+<div id="stepLabel" class="mut"></div>
+<div class="steps" id="steps"></div>
+<div id="wizard"></div>
+<div class="acts"><button type="button" class="ghost" id="back" data-act="back">رجوع</button><button type="button" id="next" data-act="next">واصل</button></div>
+</div>
+<aside class="card"><h3 data-t="sum_h">ملخّص مشاركتك</h3><div id="summary"></div><p class="note" data-t="join_note">الأسعار فرضيات قابلة للتغيير. لا دفع ولا توقيع قانوني في هذه النسخة.</p></aside>
+</div>
+</div></div>
+
+<div class="page band" id="partners" hidden><div class="wrap">
+<h2 data-t="pa_h">معًا نكبّر المشروع</h2>
+<p class="mut" data-t="pa_p">مسارات تعاون حسب دور كل شريك.</p>
+<div class="grid">
+<div class="card"><h3 data-t="pa1h">أصحاب الأراضي</h3><p data-t="pa1p">كراء طويل المدّة أو شراكة استغلال.</p></div>
+<div class="card"><h3 data-t="pa2h">الشركات والمؤسسات</h3><p data-t="pa2p">برامج المسؤولية المجتمعية، تمويل الغراسة أو إهداء حقوق الإنتاج.</p></div>
+<div class="card"><h3 data-t="pa3h">البنوك والممولون</h3><p data-t="pa3p">تمويل البنية التحتية والتجهيزات.</p></div>
+<div class="card"><h3 data-t="pa4h">المؤسسات العلمية والعمومية</h3><p data-t="pa4p">دراسات فنية ومرافقة إدارية وبيئية.</p></div>
+</div>
+<div class="two">
+<div class="card">
+<h3 data-t="pf_h">طلب شراكة تجريبي</h3>
+<label for="partnerType" data-t="pf_type">نوع الشريك</label><select id="partnerType"></select>
+<label for="partnerName" data-t="pf_name">اسم المؤسسة</label><input id="partnerName" autocomplete="organization">
+<label for="partnerContact" data-t="pf_contact">وسيلة الاتصال</label><input id="partnerContact">
+<label for="partnerOffer" data-t="pf_offer">عرض التعاون</label><input id="partnerOffer" data-tp="ph_offer" placeholder="المساحة، التمويل، الخبرة…">
+<div class="acts"><button type="button" data-act="psave" data-t="pf_btn">احفظ الطلب التجريبي</button></div>
+<p id="partnerMsg" role="status" class="sm"></p>
+</div>
+<div class="card">
+<h3 data-t="tg_h">جهات محتملة للتواصل</h3>
+<p data-t="tg_l1">APIA · معهد الزيتونة · وزارة الفلاحة · CRDA · ONH · BNA · UTAP · CEPEX</p>
+<p data-t="tg_l2">FAO · IFAD · GCF · BERD · GIZ</p>
+<p class="note" data-t="tg_note">قائمة استهداف فقط؛ لا توجد شراكات أو منح مؤكّدة.</p>
+</div>
+</div>
+</div></div>
+
+<div class="page band" id="space" hidden><div class="wrap">
+<h2 data-t="sp_h">فضائي</h2>
+<p class="note" id="dashnote"></p>
+<div class="ledger4" id="dashstats"></div>
+<div class="two">
+<div class="card"><h3 data-t="sp_trees_h">زيتوناتك</h3><div class="trees" id="trees"></div><p class="sm" style="margin-top:12px" data-t="sp_trees_p">الموقع والتخصيص الحقيقيان بعد اعتماد الضيعة والغراسة.</p></div>
+<div class="card"><h3 data-t="sp_contract_h">العقد والرعاية</h3><div id="dashcontract"></div><div class="acts"><button type="button" data-act="contract" data-t="sp_btn_contract">اطّلع على العقد</button><button type="button" class="ghost" data-go="join" data-t="sp_btn_new">مشاركة جديدة</button></div></div>
+</div>
+<h3 class="mt" data-t="sp_follow_h">المتابعة الفلاحية والمالية</h3>
+<div class="grid">
+<div class="card"><h3 data-t="f1h">الغراسة والسقي</h3><p class="mut" data-t="f1p">لا عمليات ميدانية مسجّلة.</p></div>
+<div class="card"><h3 data-t="f2h">المحصول</h3><p class="mut" data-t="f2p">لا إنتاج فعلي مسجّل.</p></div>
+<div class="card"><h3 data-t="f3h">الدفوعات</h3><p class="mut" data-t="f3p">لا دفوعات حقيقية.</p></div>
+</div>
+<div class="card"><label for="harvestChoice" style="margin-top:0" data-t="hc_h">طريقة الانتفاع</label><select id="harvestChoice"></select><p class="sm" style="margin-top:8px" data-t="hc_note">اختيار تجريبي؛ التنفيذ مرتبط بالعقد النهائي.</p></div>
+</div></div>
+
+<div class="page band" id="admin" hidden><div class="wrap">
+<span class="chip" data-t="ad_pill">معاينة داخلية، دون صلاحيات حقيقية</span>
+<h2 style="margin-top:12px" data-t="ad_h">لوحة قيادة Green Crown</h2>
+<div class="ledger4" id="adminstats"></div>
+<div class="grid">
+<div class="card"><h3 data-t="ad1h">الأراضي والمياه</h3><p class="mut" data-t="ad1p">سندات الاستغلال، المساحات، تراخيص المياه.</p></div>
+<div class="card"><h3 data-t="ad2h">الإدارة الفلاحية</h3><p class="mut" data-t="ad2p">المشاتل والغراسة والسقي والجني.</p></div>
+<div class="card"><h3 data-t="ad3h">العقود والمالية</h3><p class="mut" data-t="ad3p">مراجعة التعريفات والعقود والتحصيل.</p></div>
+<div class="card"><h3 data-t="ad4h">الإنتاج والتسويق</h3><p class="mut" data-t="ad4p">المحصول والتوزيع والمبيعات والتصدير.</p></div>
+<div class="card"><h3 data-t="ad5h">الرقابة والأثر</h3><p class="mut" data-t="ad5p">التدقيق والمياه وبقاء الأشجار ومواطن الشغل.</p></div>
+<div class="card"><h3 data-t="ad6h">الشركاء</h3><p class="mut" data-t="ad6p">طلبات التعاون ومراجعة الملفات.</p></div>
+</div>
+<h3 class="mt" data-t="ad_req_h">الطلبات التجريبية</h3>
+<div class="card" id="requests"></div>
+<div class="acts"><button type="button" class="ghost" id="resetBtn" data-act="reset">مسح البيانات التجريبية</button></div>
+<h3 class="mt" data-t="ad_gates_h">بوّابات اعتماد المشروع</h3>
+<ul class="status" id="approvals"></ul>
+</div></div>
+</main>
+
+<footer class="band"><div class="wrap foot">
+<div><div class="brand"><span data-logo></span><span>GREEN CROWN<small data-t="brand_sub">التاج الأخضر · مشروع تونسي</small></span></div><p class="sm" data-t="ft1">Green Crown، مشروع شركة قيد الدراسة. نموذج تفاعلي غير تعاقدي، والبيانات التجريبية محفوظة في هذا المتصفح فقط.</p></div>
+<div class="acts" style="margin-top:0"><button type="button" class="ghost" data-go="partners" data-t="ft_contact">للتواصل: نموذج الشراكة</button><button type="button" class="ghost" data-go="admin" data-t="ft_admin">معاينة الإدارة</button></div>
+</div></footer>
+
+<dialog id="contractDialog"><h2 data-t="c_h">مسودة عقد الانتفاع بالإنتاج</h2><div id="contractBody"></div><button type="button" data-act="close" data-t="close">إغلاق</button></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const LANGS=['ar','fr','en','de','it'],LOC={ar:'fr-FR',fr:'fr-FR',en:'en-GB',de:'de-DE',it:'it-IT'};
+
+/* Static texts: Arabic lives in the HTML; here fr, en, de, it */
+const S={
+brand_sub:["La Couronne verte · projet tunisien","The Green Crown · a Tunisian project","Die Grüne Krone · ein tunesisches Projekt","La Corona Verde · progetto tunisino"],
+n_home:["Le projet","The project","Das Projekt","Il progetto"],
+n_impact:["L'impact","Impact","Wirkung","L'impatto"],
+n_orch:["Les vergers","Orchards","Die Haine","Gli oliveti"],
+n_join:["Participer","Take part","Mitmachen","Partecipa"],
+n_partners:["Partenaires","Partners","Partner","Partner"],
+n_space:["Mon espace","My space","Mein Bereich","Il mio spazio"],
+h1:["Dix millions d'oliviers,<br>plantés ensemble.","Ten million olive trees,<br>planted together.","Zehn Millionen Olivenbäume,<br>gemeinsam gepflanzt.","Dieci milioni di ulivi,<br>piantati insieme."],
+lead:["Un projet 100 % tunisien : vous choisissez vos oliviers, nous les plantons et les entretenons, et vous bénéficiez de leur production selon un contrat clair.","A 100% Tunisian project: you choose your olive trees, we plant and tend them, and you receive their harvest under a clear contract.","Ein zu 100 % tunesisches Projekt: Sie wählen Ihre Olivenbäume, wir pflanzen und pflegen sie, und Sie erhalten ihre Ernte nach einem klaren Vertrag.","Un progetto tunisino al 100%: scegli i tuoi ulivi, noi li piantiamo e li curiamo, e tu ricevi il loro raccolto secondo un contratto chiaro."],
+cta_join:["Commencer","Get started","Jetzt mitmachen","Inizia ora"],
+cta_partner:["Devenir partenaire","Become a partner","Partner werden","Diventa partner"],
+hf1v:["10 millions","10 million","10 Millionen","10 milioni"],
+hf1l:["d'oliviers entre 2027 et 2031","olive trees, 2027 to 2031","Olivenbäume, 2027 bis 2031","ulivi tra il 2027 e il 2031"],
+hf2v:["100 000","100,000","100.000","100.000"],
+hf2l:["oliviers pour le verger pilote en 2027","trees in the 2027 pilot orchard","Bäume im Pilothain 2027","ulivi nell'oliveto pilota del 2027"],
+hf3v:["Un olivier","One tree","Ein Baum","Un ulivo"],
+hf3l:["suffit pour participer","is enough to take part","genügt zum Mitmachen","basta per partecipare"],
+hf4l:["tunisien, de la pépinière à la bouteille","Tunisian, from nursery to bottle","tunesisch, von der Baumschule bis zur Flasche","tunisino, dal vivaio alla bottiglia"],
+fig_cap:["Chaque point représente 10 000 oliviers, à la couleur de son année de plantation prévue.","Each dot stands for 10,000 trees, coloured by its planned planting year.","Jeder Punkt steht für 10.000 Bäume, gefärbt nach dem geplanten Pflanzjahr.","Ogni punto rappresenta 10.000 ulivi, colorato secondo l'anno di impianto previsto."],
+hundredk:["Le projet de 100 000 Tunisiens : 100 000 participants avec 100 oliviers en moyenne, ou 50 000 avec 200, et les dix millions sont atteints.","A project for 100,000 Tunisians: 100,000 people with 100 trees each on average, or 50,000 with 200, reach the ten million.","Ein Projekt für 100.000 Menschen in Tunesien: 100.000 Teilnehmende mit durchschnittlich 100 Bäumen, oder 50.000 mit 200, erreichen die zehn Millionen.","Un progetto per 100.000 tunisini: 100.000 persone con 100 ulivi in media, o 50.000 con 200, raggiungono i dieci milioni."],
+today_h:["La Tunisie, terre d'oliviers. Et nous, au début du chemin.","Tunisia is olive country. We are at the start of the road.","Tunesien ist ein Olivenland. Wir stehen am Anfang des Weges.","La Tunisia è terra di ulivi. E noi siamo all'inizio del cammino."],
+tn_h:["La Tunisie aujourd'hui","Tunisia today","Tunesien heute","La Tunisia oggi"],
+s1v:["Plus de 100 millions","100 million+","über 100 Mio.","oltre 100 milioni"],
+s1l:["d'oliviers sur environ 2 millions d'hectares","olive trees on about 2 million hectares","Olivenbäume auf rund 2 Mio. Hektar","ulivi su circa 2 milioni di ettari"],
+s2v:["340 000 t","340,000 t","340.000 t","340.000 t"],
+s2l:["d'huile lors de la campagne record 2024/2025, environ 10 % de la production mondiale","of oil in the record 2024/25 season, about 10% of world output","Öl in der Rekordsaison 2024/25, etwa 10 % der Weltproduktion","di olio nella campagna record 2024/25, circa il 10% della produzione mondiale"],
+s3v:["310 000","310,000","310.000","310.000"],
+s3l:["oléiculteurs environ","olive growers, approximately","Olivenbauern, ungefähr","olivicoltori, circa"],
+s4v:["34 à 50 millions","34–50 million","34–50 Mio.","34–50 milioni"],
+s4l:["de journées de travail par an dans la filière","workdays a year in the sector","Arbeitstage pro Jahr im Sektor","giornate di lavoro all'anno nella filiera"],
+s5l:["de l'huile exportée est partie en vrac (six premiers mois de 2024/2025)","of exported oil left in bulk (first six months of 2024/25)","des exportierten Öls ging als Massenware ins Ausland (erste sechs Monate 2024/25)","dell'olio esportato è partito sfuso (primi sei mesi del 2024/25)"],
+s6l:["seulement des oliveraies sont irriguées, environ 66 000 ha","only of olive land is irrigated, about 66,000 ha","nur der Olivenfläche wird bewässert, rund 66.000 ha","soltanto della superficie a olivo è irrigata, circa 66.000 ha"],
+gc_h:["Green Crown aujourd'hui","Green Crown today","Green Crown heute","Green Crown oggi"],
+gs1:["Maquette interactive et projet de contrat","Interactive prototype and draft contract","Interaktiver Prototyp und Vertragsentwurf","Prototipo interattivo e bozza di contratto"],
+gs2:["Étude technique et financière","Technical and financial study","Technische und finanzielle Studie","Studio tecnico e finanziario"],
+gs3:["Terres, eau et autorisations","Land, water and permits","Land, Wasser und Genehmigungen","Terreni, acqua e permessi"],
+gs4:["Cadre juridique de l'offre","Legal framework for the offer","Rechtsrahmen des Angebots","Quadro giuridico dell'offerta"],
+gs5:["Verger pilote : 100 000 oliviers","Pilot orchard: 100,000 trees","Pilothain: 100.000 Bäume","Oliveto pilota: 100.000 ulivi"],
+c_ready:["Prêt","Ready","Fertig","Pronto"],
+c_prog:["En cours","In progress","In Arbeit","In corso"],
+c_open:["À obtenir","Not yet secured","Noch offen","Da ottenere"],
+c_plan:["Prévu en 2027","Planned for 2027","Geplant für 2027","Previsto nel 2027"],
+gc_note:["Aucun olivier n'est encore planté et aucun paiement n'est encaissé. Tous les chiffres de cette page sont des objectifs ou des estimations.","No trees are planted and no money is taken yet. Every figure on this page is a target or an estimate.","Noch ist kein Baum gepflanzt und kein Geld eingenommen. Alle Zahlen auf dieser Seite sind Ziele oder Schätzungen.","Non è ancora piantato alcun ulivo e non è stato incassato alcun pagamento. Tutte le cifre di questa pagina sono obiettivi o stime."],
+imp_h:["Que construisons-nous ensemble ?","What can we build together?","Was bauen wir gemeinsam auf?","Che cosa costruiamo insieme?"],
+imp_p:["Choisissez un nombre d'oliviers et un type de verger : voyez ce que cela représente en terres, en travail, en eau et en huile. Des estimations tirées d'études publiées, pas des promesses.","Pick a number of trees and an orchard type to see what it means in land, work, water and oil. Estimates from published studies, not promises.","Wählen Sie Baumzahl und Anbauform und sehen Sie, was das an Fläche, Arbeit, Wasser und Öl bedeutet. Schätzungen aus veröffentlichten Studien, keine Versprechen.","Scegli il numero di ulivi e il tipo di oliveto e guarda che cosa significa in terra, lavoro, acqua e olio. Stime da studi pubblicati, non promesse."],
+lbl_trees:["Nombre d'oliviers","Number of trees","Anzahl der Bäume","Numero di ulivi"],
+lbl_sys:["Type de verger","Orchard type","Anbauform","Tipo di oliveto"],
+sim_note:["Estimations pour des arbres adultes, non garanties.","Estimates for mature trees, not guaranteed.","Schätzungen für ausgewachsene Bäume, ohne Gewähr.","Stime per alberi adulti, non garantite."],
+as_h:["Hypothèses et sources","Assumptions and sources","Annahmen und Quellen","Ipotesi e fonti"],
+a1:["Rendement et irrigation par système : intensif 9,5 t d'olives et 3 240 m³/ha, super-intensif 10,6 t et 3 600 m³/ha (étude comparative des systèmes tunisiens, 2024).","Yield and irrigation by system: intensive 9.5 t of olives and 3,240 m³ per ha, super-intensive 10.6 t and 3,600 m³ (comparative study of Tunisian systems, 2024).","Ertrag und Bewässerung je System: intensiv 9,5 t Oliven und 3.240 m³/ha, superintensiv 10,6 t und 3.600 m³/ha (Vergleichsstudie tunesischer Systeme, 2024).","Resa e irrigazione per sistema: intensivo 9,5 t di olive e 3.240 m³/ha, superintensivo 10,6 t e 3.600 m³/ha (studio comparativo dei sistemi tunisini, 2024)."],
+a2:["Rendement en huile : hypothèse de 15 à 20 % du poids des olives, variable selon la variété et la saison.","Oil yield: assumed 15–20% of olive weight; it varies with variety and season.","Ölausbeute: angenommen 15–20 % des Olivengewichts, je nach Sorte und Saison.","Resa in olio: ipotesi del 15–20% del peso delle olive, variabile per varietà e stagione."],
+a3:["Journées de travail : moyenne nationale de la filière (34 à 50 millions de journées pour plus de 100 millions d'oliviers, surtout traditionnels). Les vergers mécanisés en demandent moins au champ ; moulins et conditionnement en ajoutent. 250 journées = un emploi à temps plein.","Workdays: the sector's national average (34–50 million days for over 100 million mostly traditional trees). Mechanised orchards need fewer in the field; mills and bottling add more. 250 days = one full-time job.","Arbeitstage: nationaler Branchendurchschnitt (34–50 Mio. Tage für über 100 Mio. meist traditionelle Bäume). Mechanisierte Haine brauchen im Feld weniger; Ölmühlen und Abfüllung kommen hinzu. 250 Tage = eine Vollzeitstelle.","Giornate di lavoro: media nazionale della filiera (34–50 milioni di giornate per oltre 100 milioni di ulivi, per lo più tradizionali). Gli oliveti meccanizzati ne richiedono meno in campo; frantoi e imbottigliamento ne aggiungono. 250 giornate = un posto a tempo pieno."],
+a4:["Carbone : estimation prudente de 0,6 à 2,6 t de CO₂ par hectare et par an stockées par les arbres (projet C-Olivar, Espagne). D'autres études avancent davantage pour les vergers intensifs.","Carbon: a cautious 0.6–2.6 t of CO₂ per hectare a year stored by the trees (C-Olivar project, Spain). Other studies report more for intensive orchards.","Kohlenstoff: vorsichtig geschätzt 0,6–2,6 t CO₂ pro Hektar und Jahr, gespeichert von den Bäumen (Projekt C-Olivar, Spanien). Andere Studien nennen für Intensivhaine mehr.","Carbonio: stima prudente di 0,6–2,6 t di CO₂ per ettaro all'anno immagazzinate dagli alberi (progetto C-Olivar, Spagna). Altri studi indicano valori più alti negli oliveti intensivi."],
+a5:["Valeur : entre 9,28 DT/kg (prix moyen à l'export en septembre 2025) et 17,9 DT/kg (un an plus tôt). Les prix varient fortement.","Value: between 9.28 TND/kg (average export price, September 2025) and 17.9 TND/kg (a year earlier). Prices swing hard.","Wert: zwischen 9,28 TND/kg (durchschnittlicher Exportpreis im September 2025) und 17,9 TND/kg (ein Jahr zuvor). Die Preise schwanken stark.","Valore: tra 9,28 TND/kg (prezzo medio all'esportazione, settembre 2025) e 17,9 TND/kg (un anno prima). I prezzi oscillano molto."],
+a6:["Les chiffres valent pour des arbres adultes. Première récolte après 3 à 4 ans environ en intensif, 2 à 3 ans en super-intensif.","Figures are for mature trees. First harvest after about 3–4 years in intensive, 2–3 in super-intensive.","Die Zahlen gelten für ausgewachsene Bäume. Erste Ernte nach etwa 3–4 Jahren (intensiv) bzw. 2–3 Jahren (superintensiv).","Le cifre valgono per alberi adulti. Primo raccolto dopo circa 3–4 anni nell'intensivo, 2–3 nel superintensivo."],
+ben_h:["Un olivier, trois gagnants","One tree, three winners","Ein Baum, drei Gewinner","Un ulivo, tre vincitori"],
+b1h:["Pour vous","For you","Für Sie","Per te"],
+b1p:["Des oliviers identifiés par un numéro et un lieu, une part de leur production réelle reçue en huile ou dont vous déléguez la vente, et un rapport à chaque saison.","Trees with a number and a place, a share of their real harvest taken as oil or sold on your behalf, and a report every season.","Bäume mit Nummer und Standort, ein Anteil an ihrer tatsächlichen Ernte als Öl oder in Ihrem Auftrag verkauft, und ein Bericht jede Saison.","Ulivi con un numero e un luogo, una quota del raccolto reale ricevuta in olio o venduta per tuo conto, e un rapporto ogni stagione."],
+b2h:["Pour l'entreprise et ses partenaires","For the company and its partners","Für das Unternehmen und seine Partner","Per l'azienda e i suoi partner"],
+b2p:["Des plantations financées par des milliers de participants, des terres mises en valeur, et du travail pour pépinières, moulins, fournisseurs et transporteurs.","Planting funded by thousands of participants, land put to use, and work for nurseries, mills, suppliers and hauliers.","Pflanzungen, finanziert von Tausenden Teilnehmenden, genutztes Land und Arbeit für Baumschulen, Ölmühlen, Zulieferer und Transporteure.","Impianti finanziati da migliaia di partecipanti, terre valorizzate e lavoro per vivai, frantoi, fornitori e trasportatori."],
+b3h:["Pour la Tunisie","For Tunisia","Für Tunesien","Per la Tunisia"],
+b3p:["Des emplois ruraux, des exportations en devises, une huile mise en bouteille en Tunisie et portant son nom, des arbres qui protègent les sols et stockent le carbone.","Rural jobs, exports that earn hard currency, oil bottled in Tunisia under its own name, and trees that hold the soil and store carbon.","Arbeitsplätze auf dem Land, Exporte in Devisen, in Tunesien abgefülltes Öl unter eigenem Namen und Bäume, die den Boden schützen und Kohlenstoff speichern.","Lavoro nelle campagne, esportazioni in valuta, olio imbottigliato in Tunisia con il suo nome, e alberi che proteggono il suolo e immagazzinano carbonio."],
+vi_p3:["Chaque participant plante pour lui-même, pour l'entreprise et pour son pays : un olivier aujourd'hui, c'est du travail, de l'huile et de l'ombre pour des décennies.","Every participant plants for themselves, for the company and for the country: a tree today means work, oil and shade for decades.","Alle Teilnehmenden pflanzen für sich, für das Unternehmen und für das Land: Ein Baum heute bedeutet Arbeit, Öl und Schatten für Jahrzehnte.","Ogni partecipante pianta per sé, per l'azienda e per il paese: un ulivo oggi è lavoro, olio e ombra per decenni."],
+pr_h:["Ce que nous garantissons, et ce que personne ne maîtrise","What we commit to, and what no one controls","Wozu wir uns verpflichten und was niemand in der Hand hat","Ciò a cui ci impegniamo, e ciò che nessuno controlla"],
+pr_yes_h:["Inscrit au contrat","Written into the contract","Im Vertrag festgelegt","Scritto nel contratto"],
+y1:["Plantation, irrigation et entretien pendant toute la durée","Planting, irrigation and care for the whole term","Pflanzung, Bewässerung und Pflege über die gesamte Laufzeit","Impianto, irrigazione e cura per tutta la durata"],
+y2:["Un numéro par olivier et un rapport à chaque saison","A number for every tree and a report every season","Eine Nummer für jeden Baum und ein Bericht jede Saison","Un numero per ogni ulivo e un rapporto ogni stagione"],
+y3:["Votre part de la production réelle, en entier","Your full share of the real harvest","Ihr voller Anteil an der tatsächlichen Ernte","La tua quota intera del raccolto reale"],
+y4:["Des comptes clairs pour les frais d'entretien","Clear accounts for the care fee","Klare Abrechnung der Pflegegebühr","Conti chiari per la quota di cura"],
+pr_no_h:["Ce que personne ne garantit","What no one can guarantee","Was niemand garantieren kann","Ciò che nessuno può garantire"],
+n1:["La quantité récoltée : pluie, chaleur et sécheresse en décident","The size of the harvest: rain, heat and drought decide it","Die Erntemenge: Regen, Hitze und Dürre entscheiden","La quantità del raccolto: la decidono pioggia, caldo e siccità"],
+n2:["Le prix de l'huile sur le marché","The market price of oil","Der Marktpreis des Öls","Il prezzo di mercato dell'olio"],
+n3:["Tout rendement financier","Any financial return","Jede finanzielle Rendite","Qualsiasi rendimento finanziario"],
+pr_note:["Ce que nous montrons, c'est la production et la productivité : des chiffres fondés sur les données, mesurés et publiés à chaque saison.","What we show is production and productivity: figures based on data, measured and published every season.","Was wir zeigen, sind Produktion und Produktivität: datenbasierte Zahlen, jede Saison gemessen und veröffentlicht.","Ciò che mostriamo è produzione e produttività: cifre basate sui dati, misurate e pubblicate ogni stagione."],
+how_h:["Comment participer ?","How to take part","So machen Sie mit","Come partecipare"],
+st1h:["Choisissez vos oliviers","Choose your trees","Wählen Sie Ihre Bäume","Scegli i tuoi ulivi"],
+st1p:["Nombre, type de verger et durée : 10 ou 20 années de production.","Number, orchard type and term: 10 or 20 productive years.","Anzahl, Anbauform und Laufzeit: 10 oder 20 Ertragsjahre.","Numero, tipo di oliveto e durata: 10 o 20 anni produttivi."],
+st2h:["Suivez la plantation","Follow the planting","Verfolgen Sie die Pflanzung","Segui l'impianto"],
+st2p:["L'entreprise gère la terre, l'irrigation et l'entretien ; vous suivez vos arbres dans votre espace.","The company handles land, water and care; you follow your trees in your space.","Das Unternehmen kümmert sich um Land, Wasser und Pflege; Sie verfolgen Ihre Bäume in Ihrem Bereich.","L'azienda gestisce terra, acqua e cura; tu segui i tuoi alberi nel tuo spazio."],
+st3h:["Recevez la production","Receive the harvest","Erhalten Sie die Ernte","Ricevi il raccolto"],
+st3p:["Recevez votre huile ou déléguez sa vente, au choix à chaque saison.","Take your oil or have it sold for you, your choice each season.","Nehmen Sie Ihr Öl oder lassen Sie es verkaufen, jede Saison neu wählbar.","Ritira il tuo olio o fallo vendere, a tua scelta ogni stagione."],
+pj_h:["Deux types de vergers","Two kinds of orchard","Zwei Anbauformen","Due tipi di oliveto"],
+rm_h:["Calendrier de plantation proposé","Proposed planting plan","Vorgeschlagener Pflanzplan","Piano di impianto proposto"],
+rm_total:["Total : 10 millions d'oliviers en cinq ans.","Total: 10 million trees in five years.","Gesamt: 10 Millionen Bäume in fünf Jahren.","Totale: 10 milioni di ulivi in cinque anni."],
+pj_note:["Le choix des terres, de l'eau et des variétés dépend des études et des autorisations.","Land, water and variety depend on studies and permits.","Land, Wasser und Sorte hängen von Studien und Genehmigungen ab.","Terra, acqua e varietà dipendono da studi e permessi."],
+vi_h:["Et pourquoi pas 100 millions d'oliviers demain ?","And why not 100 million trees tomorrow?","Und warum morgen nicht 100 Millionen Bäume?","E perché non 100 milioni di ulivi domani?"],
+vi_p1:["Nos aïeux ont planté plus de 100 millions d'oliviers au fil des générations. En planter autant à nouveau, ce serait doubler le patrimoine oléicole de la Tunisie.","Over generations, our forebears planted more than 100 million olive trees. Planting as many again would double Tunisia's olive heritage.","Über Generationen haben unsere Vorfahren mehr als 100 Millionen Olivenbäume gepflanzt. Noch einmal so viele zu pflanzen, hieße Tunesiens Olivenerbe zu verdoppeln.","Nel corso delle generazioni i nostri avi hanno piantato oltre 100 milioni di ulivi. Piantarne altrettanti significherebbe raddoppiare il patrimonio olivicolo della Tunisia."],
+vi_p2:["Le chemin passe par l'eau : 100 millions d'oliviers irrigués demanderaient environ 200 000 ha et plus de 600 millions de m³ par an, trois fois la surface d'oliviers irrigués aujourd'hui. La vision exige donc des vergers pluviaux au nord, des eaux traitées ou dessalées, et de nombreux partenaires.","The road runs through water: 100 million irrigated trees would need about 200,000 ha and over 600 million m³ a year, three times today's irrigated olive land. So the vision needs rain-fed orchards in the north, treated or desalinated water, and many partners.","Der Weg führt über das Wasser: 100 Millionen bewässerte Bäume bräuchten rund 200.000 ha und über 600 Mio. m³ pro Jahr, das Dreifache der heute bewässerten Olivenfläche. Die Vision braucht daher Regenfeldbau im Norden, aufbereitetes oder entsalztes Wasser und viele Partner.","La strada passa dall'acqua: 100 milioni di ulivi irrigati richiederebbero circa 200.000 ha e oltre 600 milioni di m³ all'anno, tre volte la superficie a olivo irrigata oggi. Per questo la visione richiede oliveti in asciutto al nord, acque depurate o dissalate e molti partner."],
+vi_btn:["Voir les chiffres pour 100 millions","See the figures for 100 million","Zahlen für 100 Millionen ansehen","Vedi le cifre per 100 milioni"],
+src_h:["Sources","Sources","Quellen","Fonti"],
+cta_h:["Votre premier olivier commence ici.","Your first tree starts here.","Ihr erster Baum beginnt hier.","Il tuo primo ulivo comincia qui."],
+cta_p:["Enregistrez une demande d'essai aujourd'hui, sans paiement ni engagement.","Save a trial request today, with no payment and no commitment.","Speichern Sie heute eine Testanfrage, ohne Zahlung und ohne Verpflichtung.","Salva oggi una richiesta di prova, senza pagamento né impegno."],
+ft1:["Green Crown, projet d'entreprise à l'étude. Maquette interactive non contractuelle ; les données d'essai restent dans ce navigateur.","Green Crown, a company project under study. A non-binding interactive prototype; trial data stays in this browser.","Green Crown, ein Unternehmensprojekt in Prüfung. Unverbindlicher interaktiver Prototyp; Testdaten bleiben in diesem Browser.","Green Crown, progetto d'impresa in fase di studio. Prototipo interattivo non vincolante; i dati di prova restano in questo browser."],
+ft_admin:["Aperçu administration","Admin preview","Verwaltungsvorschau","Anteprima amministrazione"],
+ft_contact:["Contact : formulaire partenaires","Contact: partner form","Kontakt: Partnerformular","Contatti: modulo partner"],
+c_h:["Projet de contrat de jouissance de la production","Draft harvest-right contract","Entwurf eines Ernterechtsvertrags","Bozza di contratto sul diritto al raccolto"],
+close:["Fermer","Close","Schließen","Chiudi"],
+join_h:["Commencez votre participation","Start your participation","Ihre Teilnahme beginnen","Inizia la tua partecipazione"],
+sum_h:["Récapitulatif","Your summary","Ihre Übersicht","Il tuo riepilogo"],
+join_note:["Les prix sont des hypothèses susceptibles de changer. Ni paiement ni signature dans cette version.","Prices are assumptions and may change. No payment and no legal signature in this version.","Die Preise sind Annahmen und können sich ändern. Keine Zahlung und keine rechtsgültige Unterschrift in dieser Version.","I prezzi sono ipotesi e possono cambiare. Nessun pagamento né firma legale in questa versione."],
+pa_h:["Grandir ensemble","Growing it together","Gemeinsam wachsen","Crescere insieme"],
+pa_p:["Des voies de coopération selon le rôle de chacun.","Ways to work together, by each partner's role.","Wege der Zusammenarbeit je nach Rolle.","Percorsi di collaborazione secondo il ruolo di ciascuno."],
+pa1h:["Propriétaires fonciers","Landowners","Landbesitzer","Proprietari terrieri"],
+pa1p:["Bail de longue durée ou partenariat d'exploitation.","A long lease or a farming partnership.","Langfristige Pacht oder Bewirtschaftungspartnerschaft.","Affitto a lungo termine o partenariato di gestione."],
+pa2h:["Entreprises et institutions","Companies and institutions","Unternehmen und Institutionen","Aziende e istituzioni"],
+pa2p:["Programmes RSE, financement de plantations ou dons de droits de production.","CSR programmes, funding plantings or gifting harvest rights.","CSR-Programme, Finanzierung von Pflanzungen oder verschenkte Ernterechte.","Programmi di RSI, finanziamento degli impianti o diritti di raccolto in regalo."],
+pa3h:["Banques et bailleurs","Banks and funders","Banken und Geldgeber","Banche e finanziatori"],
+pa3p:["Financement des infrastructures et des équipements.","Funding infrastructure and equipment.","Finanzierung von Infrastruktur und Ausrüstung.","Finanziamento di infrastrutture e attrezzature."],
+pa4h:["Institutions scientifiques et publiques","Research and public bodies","Wissenschaftliche und öffentliche Einrichtungen","Enti scientifici e pubblici"],
+pa4p:["Études techniques, accompagnement administratif et environnemental.","Technical studies and administrative and environmental support.","Technische Studien, administrative und ökologische Begleitung.","Studi tecnici, supporto amministrativo e ambientale."],
+pf_h:["Demande de partenariat (essai)","Trial partnership request","Partnerschaftsanfrage (Test)","Richiesta di partenariato (prova)"],
+pf_type:["Type de partenaire","Partner type","Partnertyp","Tipo di partner"],
+pf_name:["Nom de l'organisation","Organisation name","Name der Organisation","Nome dell'organizzazione"],
+pf_contact:["Contact","Contact","Kontakt","Contatto"],
+pf_offer:["Proposition","What you offer","Angebot","Proposta"],
+ph_offer:["Surface, financement, expertise…","Land, funding, expertise…","Fläche, Finanzierung, Know-how…","Superficie, finanziamento, competenze…"],
+pf_btn:["Enregistrer la demande d'essai","Save trial request","Testanfrage speichern","Salva la richiesta di prova"],
+tg_h:["Interlocuteurs possibles","Possible contacts","Mögliche Ansprechpartner","Possibili interlocutori"],
+tg_l1:["APIA · Institut de l'Olivier · Ministère de l'Agriculture · CRDA · ONH · BNA · UTAP · CEPEX","APIA · Olive Tree Institute · Ministry of Agriculture · CRDA · ONH · BNA · UTAP · CEPEX","APIA · Olivenbaum-Institut · Landwirtschaftsministerium · CRDA · ONH · BNA · UTAP · CEPEX","APIA · Istituto dell'Olivo · Ministero dell'Agricoltura · CRDA · ONH · BNA · UTAP · CEPEX"],
+tg_l2:["FAO · FIDA · GCF · BERD · GIZ","FAO · IFAD · GCF · EBRD · GIZ","FAO · IFAD · GCF · EBWE · GIZ","FAO · IFAD · GCF · BERS · GIZ"],
+tg_note:["Liste de prospection uniquement : aucun partenariat ni financement confirmé.","A target list only: no partnership or grant is confirmed.","Nur eine Zielliste: keine Partnerschaft oder Förderung ist bestätigt.","Solo un elenco di obiettivi: nessun partenariato o finanziamento è confermato."],
+sp_h:["Mon espace","My space","Mein Bereich","Il mio spazio"],
+sp_trees_h:["Vos oliviers","Your trees","Ihre Bäume","I tuoi ulivi"],
+sp_trees_p:["Emplacement et attribution réels après validation du domaine et plantation.","Real location and allocation after the farm is approved and planted.","Tatsächlicher Standort und Zuteilung nach Freigabe des Guts und Pflanzung.","Posizione e assegnazione reali dopo l'approvazione del podere e l'impianto."],
+sp_contract_h:["Contrat et entretien","Contract and care","Vertrag und Pflege","Contratto e cura"],
+sp_btn_contract:["Voir le contrat","View the contract","Vertrag ansehen","Vedi il contratto"],
+sp_btn_new:["Nouvelle participation","New participation","Neue Teilnahme","Nuova partecipazione"],
+sp_follow_h:["Suivi agricole et financier","Farm and financial follow-up","Landwirtschaftliche und finanzielle Begleitung","Monitoraggio agricolo e finanziario"],
+f1h:["Plantation et irrigation","Planting and irrigation","Pflanzung und Bewässerung","Impianto e irrigazione"],
+f1p:["Aucune opération enregistrée.","No field work recorded.","Keine Feldarbeit erfasst.","Nessun intervento registrato."],
+f2h:["Récolte","Harvest","Ernte","Raccolto"],
+f2p:["Aucune production enregistrée.","No harvest recorded.","Keine Ernte erfasst.","Nessun raccolto registrato."],
+f3h:["Paiements","Payments","Zahlungen","Pagamenti"],
+f3p:["Aucun paiement réel.","No real payments.","Keine echten Zahlungen.","Nessun pagamento reale."],
+hc_h:["Mode de jouissance","How you benefit","Nutzungsart","Modalità"],
+hc_note:["Choix d'essai ; l'exécution dépend du contrat final.","A trial choice; it depends on the final contract.","Testauswahl; maßgeblich ist der endgültige Vertrag.","Scelta di prova; dipende dal contratto finale."],
+ad_pill:["Aperçu interne, sans droits réels","Internal preview, no real access","Interne Vorschau, ohne echte Rechte","Anteprima interna, senza permessi reali"],
+ad_h:["Tableau de bord Green Crown","Green Crown dashboard","Green Crown Cockpit","Cruscotto Green Crown"],
+ad1h:["Terres et eau","Land and water","Land und Wasser","Terre e acqua"],
+ad1p:["Titres d'exploitation, surfaces, autorisations d'eau.","Land titles, areas, water permits.","Nutzungstitel, Flächen, Wasserrechte.","Titoli d'uso, superfici, permessi idrici."],
+ad2h:["Gestion agricole","Farm management","Landwirtschaftliches Management","Gestione agricola"],
+ad2p:["Pépinières, plantation, irrigation, récolte.","Nurseries, planting, irrigation, harvest.","Baumschulen, Pflanzung, Bewässerung, Ernte.","Vivai, impianto, irrigazione, raccolta."],
+ad3h:["Contrats et finances","Contracts and finance","Verträge und Finanzen","Contratti e finanze"],
+ad3p:["Tarifs, contrats et encaissements.","Prices, contracts and collections.","Tarife, Verträge und Inkasso.","Tariffe, contratti e incassi."],
+ad4h:["Production et vente","Production and sales","Produktion und Vertrieb","Produzione e vendite"],
+ad4p:["Récolte, distribution, ventes et export.","Harvest, distribution, sales and export.","Ernte, Verteilung, Verkauf und Export.","Raccolto, distribuzione, vendite ed esportazione."],
+ad5h:["Contrôle et impact","Oversight and impact","Kontrolle und Wirkung","Controllo e impatto"],
+ad5p:["Audit, eau, survie des arbres, emplois.","Audit, water, tree survival, jobs.","Prüfung, Wasser, Baumüberleben, Arbeitsplätze.","Audit, acqua, sopravvivenza degli alberi, lavoro."],
+ad6h:["Partenaires","Partners","Partner","Partner"],
+ad6p:["Demandes de coopération et dossiers.","Partnership requests and files.","Kooperationsanfragen und Unterlagen.","Richieste di collaborazione e pratiche."],
+ad_req_h:["Demandes d'essai","Trial requests","Testanfragen","Richieste di prova"],
+ad_gates_h:["Étapes de validation du projet","Project approval gates","Freigabestufen des Projekts","Passaggi di approvazione del progetto"]
+};
+
+/* Dynamic texts: ar, fr, en, de, it */
+const D={
+tree1:["زيتونة","olivier","tree","Baum","ulivo"],treeN:["زيتونات","oliviers","trees","Bäume","ulivi"],
+year1:["سنة","an","year","Jahr","anno"],yearN:["سنوات","ans","years","Jahre","anni"],
+unit1:["وحدة إنتاج","unité","unit","Einheit","unità"],unitN:["وحدات إنتاج","unités","units","Einheiten","unità"],
+cur:["د.ت","DT","TND","TND","TND"],ha:["هكتار","ha","ha","ha","ha"],t:["طن","t","t","t","t"],
+tco2:["طن CO₂","t CO₂","t CO₂","t CO₂","t CO₂"],mm3:["مليون م³","millions de m³","million m³","Mio. m³","milioni di m³"],mdt:["مليون د.ت","M DT","million TND","Mio. TND","milioni di TND"],
+t_int:["مكثف سقوي","Intensif irrigué","Intensive, irrigated","Intensiv, bewässert","Intensivo irriguo"],
+t_super:["فائق الكثافة","Super-intensif","Super-intensive","Superintensiv","Superintensivo"],
+p_pilot:["النموذجي","Pilote","Pilot","Pilot","Pilota"],p_1m:["مليون","1 million","1 million","1 Million","1 milione"],p_10m:["البرنامج","Programme","Programme","Programm","Programma"],p_100m:["الرؤية","Vision","Vision","Vision","Visione"],
+on_ha:["على حوالي {ha} هكتار","sur environ {ha} ha","on about {ha} ha","auf rund {ha} ha","su circa {ha} ha"],
+per_tree:["زيتونة واحدة عند النضج: حوالي {a} إلى {b} كغ زيت في العام.","Un olivier adulte : environ {a} à {b} kg d'huile par an.","One mature tree: about {a}–{b} kg of oil a year.","Ein ausgewachsener Baum: etwa {a}–{b} kg Öl pro Jahr.","Un ulivo adulto: circa {a}–{b} kg di olio all'anno."],
+m_area:["المساحة","Surface","Land","Fläche","Superficie"],
+m_area_note:["{p} من مساحة الزيتون المرويّة اليوم","{p} des oliveraies irriguées aujourd'hui","{p} of today's irrigated olive land","{p} der heute bewässerten Olivenfläche","{p} della superficie a olivo irrigata oggi"],
+m_olives:["زيتون في العام","Olives par an","Olives a year","Oliven pro Jahr","Olive all'anno"],
+m_olives_note:["{v} طن للهكتار عند النضج","{v} t/ha à maturité","{v} t per ha at maturity","{v} t/ha bei Reife","{v} t/ha a maturità"],
+m_oil:["زيت في العام","Huile par an","Oil a year","Öl pro Jahr","Olio all'anno"],
+m_oil_note:["{p} من موسم تونس القياسي (340 ألف طن)","{p} de la récolte record tunisienne (340 000 t)","{p} of Tunisia's record season (340,000 t)","{p} der tunesischen Rekordsaison (340.000 t)","{p} della stagione record tunisina (340.000 t)"],
+m_work:["أيام عمل في العام","Journées de travail par an","Workdays a year","Arbeitstage pro Jahr","Giornate di lavoro all'anno"],
+m_work_note:["أي {a} إلى {b} موطن شغل بدوام كامل، بالمعدّل الوطني","soit {a} à {b} emplois à temps plein, à la moyenne nationale","about {a}–{b} full-time jobs at the national average","rund {a}–{b} Vollzeitstellen nach Landesdurchschnitt","pari a {a}–{b} posti a tempo pieno, media nazionale"],
+m_co2:["كربون تخزّنه الأشجار في العام","Carbone stocké par an","Carbon stored a year","Gespeicherter Kohlenstoff pro Jahr","Carbonio immagazzinato all'anno"],
+m_co2_note:["تقدير متحفّظ: {a} إلى {b} طن للهكتار","estimation prudente : {a} à {b} t/ha","cautious estimate: {a}–{b} t per ha","vorsichtige Schätzung: {a}–{b} t/ha","stima prudente: {a}–{b} t/ha"],
+m_water:["ماء السقي في العام","Eau d'irrigation par an","Irrigation water a year","Bewässerungswasser pro Jahr","Acqua d'irrigazione all'anno"],
+m_value:["قيمة الزيت في العام","Valeur de l'huile par an","Value of the oil a year","Wert des Öls pro Jahr","Valore dell'olio all'anno"],
+m_value_note:["بسعر {a} إلى {b} {cur} للكغ","à {a}–{b} {cur} le kg","at {a}–{b} {cur} per kg","bei {a}–{b} {cur} je kg","a {a}–{b} {cur} al kg"],
+m_people:["مشاركون","Participants","Participants","Teilnehmende","Partecipanti"],
+m_people_note:["بمعدّل 100 زيتونة، أو {b} بمعدّل 200","à 100 oliviers chacun, ou {b} à 200","at 100 trees each, or {b} at 200","mit je 100 Bäumen, oder {b} mit 200","con 100 ulivi a testa, o {b} con 200"],
+pill:["تصوّر قيد الدراسة","Hypothèse à l'étude","Under study","In Prüfung","In fase di studio"],
+pc_dens_k:["الكثافة","Densité","Density","Pflanzdichte","Densità"],
+pc_density:["{d} شجرة في الهكتار","{d} arbres/ha","{d} trees per ha","{d} Bäume/ha","{d} alberi/ha"],
+pc_fee:["معلوم الرعاية","Frais d'entretien","Care fee","Pflegegebühr","Quota di cura"],
+pc_fee_v:["{m} للزيتونة في العام","{m} par olivier et par an","{m} per tree a year","{m} pro Baum und Jahr","{m} per ulivo all'anno"],
+pc_prod:["إنتاج الزيتونة الناضجة","Production d'un arbre adulte","Output of a mature tree","Ertrag eines ausgewachsenen Baums","Produzione di un albero adulto"],
+pc_prod_v:["{o} كغ زيتون، أي {a} إلى {b} كغ زيت","{o} kg d'olives, soit {a} à {b} kg d'huile","{o} kg of olives, so {a}–{b} kg of oil","{o} kg Oliven, also {a}–{b} kg Öl","{o} kg di olive, cioè {a}–{b} kg di olio"],
+pc_first:["أول جني","Première récolte","First harvest","Erste Ernte","Primo raccolto"],
+pc_first_v:["بعد {y} سنوات تقريبًا","après {y} ans environ","after about {y} years","nach etwa {y} Jahren","dopo circa {y} anni"],
+pc_water:["ماء السقي","Irrigation","Irrigation","Bewässerung","Irrigazione"],
+pc_water_v:["{w} م³ للهكتار في العام","{w} m³ par ha et par an","{w} m³ per ha a year","{w} m³ pro ha und Jahr","{w} m³ per ettaro all'anno"],
+pc_btn:["جرّب المشاركة","Simuler ma participation","Try a participation","Teilnahme simulieren","Simula la partecipazione"],
+vr_ha:["مساحة لو كانت كلّها مكثّفة مرويّة","de terres si tout était intensif irrigué","of land if all were intensive and irrigated","Fläche, wenn alles intensiv bewässert wäre","di superficie se fosse tutto intensivo irriguo"],
+vr_w:["ماء السقي في العام","d'eau d'irrigation par an","of irrigation water a year","Bewässerungswasser pro Jahr","di acqua d'irrigazione all'anno"],
+vr_oil:["زيت في العام، مقابل 340 ألف طن في موسم تونس القياسي","d'huile par an, contre 340 000 t lors de la récolte record","of oil a year, against 340,000 t in Tunisia's record season","Öl pro Jahr, gegenüber 340.000 t in Tunesiens Rekordsaison","di olio all'anno, contro 340.000 t nella stagione record tunisina"],
+step_lbl:["المرحلة {i} من 5: {t}","Étape {i} sur 5 : {t}","Step {i} of 5: {t}","Schritt {i} von 5: {t}","Passo {i} di 5: {t}"],
+wt0:["عدد الزيتونات","Nombre d'oliviers","Number of trees","Anzahl der Bäume","Numero di ulivi"],
+wt1:["نوع الغراسة","Type de verger","Orchard type","Anbauform","Tipo di oliveto"],
+wt2:["المدّة وطريقة الانتفاع","Durée et mode de jouissance","Term and how you benefit","Laufzeit und Nutzungsart","Durata e modalità"],
+wt3:["بياناتك التجريبية","Vos données d'essai","Your trial details","Ihre Testdaten","I tuoi dati di prova"],
+wt4:["مراجعة الطلب","Vérification","Review","Prüfen","Riepilogo"],
+next:["واصل","Continuer","Continue","Weiter","Continua"],
+save_req:["احفظ الطلب التجريبي","Enregistrer la demande d'essai","Save trial request","Testanfrage speichern","Salva la richiesta di prova"],
+back:["رجوع","Retour","Back","Zurück","Indietro"],
+q_qty:["كم زيتونة تريد؟","Combien d'oliviers ?","How many trees?","Wie viele Bäume?","Quanti ulivi?"],
+l_count:["العدد","Nombre","Number","Anzahl","Numero"],
+q_type:["اختر نوع الغراسة","Choisissez le type de verger","Choose the orchard type","Wählen Sie die Anbauform","Scegli il tipo di oliveto"],
+pc_right_v:["{a} لـ20 سنة، و{b} لـ10 سنوات","{a} pour 20 ans, {b} pour 10 ans","{a} for 20 years, {b} for 10","{a} für 20 Jahre, {b} für 10","{a} per 20 anni, {b} per 10"],
+price_rule:["الثمن يُحسب حسب الزيت: الحقّ {r} لكل كغ زيت متوقّع على كامل المدّة، والرعاية {c} لكل كغ متوقّع في العام، بحدّ أدنى {m} للزيتونة في العام. الزيتونة التي تنتج أكثر تكلّف أكثر.","Les prix suivent l'huile : le droit {r} par kg d'huile attendu sur toute la durée, l'entretien {c} par kg attendu chaque année, avec un minimum de {m} par olivier et par an. Un arbre qui produit plus coûte plus.","Prices follow the oil: the right is {r} per kg of expected oil over the whole term, care is {c} per kg expected each year, with a minimum of {m} per tree a year. A tree that yields more costs more.","Die Preise richten sich nach dem Öl: das Recht {r} je kg erwartetem Öl über die gesamte Laufzeit, die Pflege {c} je kg erwartetem Öl pro Jahr, mindestens {m} pro Baum und Jahr. Ein ertragreicherer Baum kostet mehr.","I prezzi seguono l'olio: il diritto {r} per kg di olio atteso su tutta la durata, la cura {c} per kg atteso ogni anno, con un minimo di {m} per ulivo all'anno. Un albero che produce di più costa di più."],
+care_tree:["والرعاية للزيتونة: حوالي {kg} كغ زيت متوقّع في العام، بسعر {c} للكغ، أي حوالي {p} في العام.","Entretien par olivier : environ {kg} kg d'huile attendus par an, à {c} le kg, soit environ {p} par an.","Care per tree: about {kg} kg of expected oil a year, at {c} per kg, so about {p} a year.","Pflege pro Baum: etwa {kg} kg erwartetes Öl pro Jahr, zu {c} je kg, also rund {p} pro Jahr.","Cura per ulivo: circa {kg} kg di olio atteso all'anno, a {c} al kg, cioè circa {p} all'anno."],
+care_tree_min:["والرعاية للزيتونة: حوالي {kg} كغ زيت متوقّع في العام، بسعر {c} للكغ، أي حوالي {x}، وهو أقلّ من الحدّ الأدنى، فالرعاية {m} في العام.","Entretien par olivier : environ {kg} kg d'huile attendus par an, à {c} le kg, soit environ {x}, sous le minimum : l'entretien est donc de {m} par an.","Care per tree: about {kg} kg of expected oil a year, at {c} per kg, would be about {x}, below the minimum, so care is {m} a year.","Pflege pro Baum: etwa {kg} kg erwartetes Öl pro Jahr, zu {c} je kg, wären rund {x} und damit unter dem Mindestbetrag; die Pflege beträgt daher {m} pro Jahr.","Cura per ulivo: circa {kg} kg di olio atteso all'anno, a {c} al kg, sarebbero circa {x}, sotto il minimo; la cura è quindi {m} all'anno."],
+opt_price:["الحقّ {r}، والرعاية {c} في العام","Droit {r}, entretien {c} par an","Right {r}, care {c} a year","Recht {r}, Pflege {c} pro Jahr","Diritto {r}, cura {c} all'anno"],
+price_tree:["للزيتونة الواحدة: حوالي {kg} كغ زيت متوقّع على كامل المدّة، بسعر {r} للكغ، أي حوالي {p}.","Par olivier : environ {kg} kg d'huile attendus sur la durée, à {r} le kg, soit environ {p}.","Per tree: about {kg} kg of expected oil over the term, at {r} per kg, so about {p}.","Pro Baum: etwa {kg} kg erwartetes Öl über die Laufzeit, zu {r} je kg, also rund {p}.","Per ulivo: circa {kg} kg di olio atteso sulla durata, a {r} al kg, cioè circa {p}."],
+per_year:["{m} في العام","{m} par an","{m} a year","{m} pro Jahr","{m} all'anno"],
+type_hint:["مشاريع افتراضية وليست عروضًا متاحة للبيع.","Projets fictifs, pas des offres en vente.","Hypothetical projects, not offers for sale.","Hypothetische Projekte, keine Verkaufsangebote.","Progetti ipotetici, non offerte in vendita."],
+l_term:["مدّة الانتفاع","Durée","Term","Laufzeit","Durata"],
+l_mode:["طريقة الانتفاع","Mode de jouissance","How you benefit","Nutzungsart","Modalità"],
+term_opt:["{n}","{n} années de production","{n} productive years","{n} Ertragsjahre","{n} anni produttivi"],
+ch_season:["اختيار كل موسم","Choix à chaque saison","Decide each season","Jede Saison entscheiden","Scelta a ogni stagione"],
+ch_receive:["استلام الزيت","Recevoir l'huile","Take the oil","Öl erhalten","Ritirare l'olio"],
+ch_delegate:["تفويض الشركة في البيع","Déléguer la vente à l'entreprise","Let the company sell it","Verkauf durch das Unternehmen","Delegare la vendita all'azienda"],
+l_name:["اسم تجريبي","Nom d'essai","Trial name","Testname","Nome di prova"],
+ph_name:["اسم افتراضي","Nom fictif","Made-up name","Fiktiver Name","Nome fittizio"],
+l_phone:["رقم اتصال تجريبي (اختياري)","Téléphone d'essai (facultatif)","Trial phone (optional)","Testtelefon (optional)","Telefono di prova (facoltativo)"],
+no_real:["لا تُدخل معلومات شخصية حقيقية.","N'indiquez pas de données personnelles réelles.","Don't enter real personal details.","Bitte keine echten persönlichen Daten eingeben.","Non inserire dati personali reali."],
+rv_h:["الحقوق والالتزامات","Droits et obligations","Rights and obligations","Rechte und Pflichten","Diritti e obblighi"],
+rv_p:["حقّ في الإنتاج وفق العقد، دون ملكية الأرض أو الأشجار. معلوم الرعاية السنوي منفصل عن ثمن الحقّ. الإنتاج والأسعار غير مضمونة.","Un droit sur la production selon le contrat, sans propriété de la terre ni des arbres. Les frais d'entretien annuels s'ajoutent au prix du droit. Production et prix non garantis.","A right to the harvest under the contract, without owning the land or the trees. The yearly care fee is separate from the price of the right. Harvest and prices are not guaranteed.","Ein Recht auf die Ernte gemäß Vertrag, ohne Eigentum an Land oder Bäumen. Die jährliche Pflegegebühr kommt zum Preis des Rechts hinzu. Ernte und Preise sind nicht garantiert.","Un diritto sul raccolto secondo il contratto, senza proprietà della terra né degli alberi. La quota annuale di cura è separata dal prezzo del diritto. Raccolto e prezzi non garantiti."],
+see_draft:["اطّلع على مسودة العقد","Voir le projet de contrat","Read the draft contract","Vertragsentwurf ansehen","Leggi la bozza di contratto"],
+ack:["أفهم أن هذا طلب محاكاة غير ملزم.","Je comprends qu'il s'agit d'une simulation sans engagement.","I understand this is a non-binding simulation.","Ich verstehe, dass dies eine unverbindliche Simulation ist.","Capisco che si tratta di una simulazione non vincolante."],
+ack_err:["يرجى تأكيد فهم طبيعة المحاكاة.","Merci de confirmer qu'il s'agit d'une simulation.","Please confirm you understand this is a simulation.","Bitte bestätigen Sie, dass es sich um eine Simulation handelt.","Conferma di aver capito che si tratta di una simulazione."],
+s_right:["ثمن الحقّ","Prix du droit","Price of the right","Preis des Rechts","Prezzo del diritto"],
+s_care:["الرعاية في العام","Entretien par an","Care per year","Pflege pro Jahr","Cura all'anno"],
+s_total:["المجموع مع أول سنة رعاية","Total avec la première année d'entretien","Total with the first year of care","Summe mit dem ersten Pflegejahr","Totale con il primo anno di cura"],
+s_prod:["الإنتاج المتوقَّع عند النضج: حوالي {a} إلى {b} كغ زيت في العام، غير مضمون.","Production attendue à maturité : environ {a} à {b} kg d'huile par an, non garantie.","Expected harvest at maturity: about {a}–{b} kg of oil a year, not guaranteed.","Erwartete Ernte bei Reife: etwa {a}–{b} kg Öl pro Jahr, ohne Gewähr.","Raccolto atteso a maturità: circa {a}–{b} kg di olio all'anno, non garantito."],
+s_open:["بداية استحقاق الرعاية والمدّة والتعديل السنوي للأسعار نقاط مفتوحة.","Début des frais d'entretien, durée et révision annuelle des prix restent à fixer.","When the care fee starts, the term and yearly price changes are still open.","Beginn der Pflegegebühr, Laufzeit und jährliche Preisanpassung sind noch offen.","Inizio della quota di cura, durata e revisione annuale dei prezzi sono ancora da definire."],
+o_land:["صاحب أرض","Propriétaire foncier","Landowner","Landbesitzer","Proprietario terriero"],
+o_csr:["شركة / مسؤولية مجتمعية","Entreprise / RSE","Company / CSR","Unternehmen / CSR","Azienda / RSI"],
+o_bank:["بنك / ممول","Banque / bailleur","Bank / funder","Bank / Geldgeber","Banca / finanziatore"],
+o_sci:["مؤسسة علمية أو عمومية","Institution scientifique ou publique","Research or public body","Wissenschaftliche oder öffentliche Einrichtung","Ente scientifico o pubblico"],
+o_supp:["مشتل / معصرة / مزوّد","Pépinière / moulin / fournisseur","Nursery / mill / supplier","Baumschule / Ölmühle / Zulieferer","Vivaio / frantoio / fornitore"],
+pf_err:["أدخل اسم المؤسسة وعرض التعاون.","Indiquez le nom et la proposition.","Enter the organisation name and your offer.","Bitte Name und Angebot angeben.","Inserisci nome e proposta."],
+pf_ok:["تمّ حفظ الطلب التجريبي في هذا المتصفح فقط.","Demande d'essai enregistrée dans ce navigateur uniquement.","Trial request saved in this browser only.","Testanfrage nur in diesem Browser gespeichert.","Richiesta di prova salvata solo in questo browser."],
+dn_demo:["حساب عرض تجريبي، لا يمثّل زيتونات مغروسة فعلًا.","Compte de démonstration : aucun olivier réellement planté.","Demo account: no trees are actually planted.","Demokonto: Es sind keine Bäume tatsächlich gepflanzt.","Account dimostrativo: nessun ulivo è realmente piantato."],
+dn_saved:["طلب مشاركة تجريبي محفوظ في هذا المتصفح، غير مصادق عليه وغير مدفوع.","Demande d'essai enregistrée dans ce navigateur, non validée et non payée.","Trial request saved in this browser, not approved and not paid.","Testanfrage in diesem Browser gespeichert, nicht bestätigt und nicht bezahlt.","Richiesta di prova salvata in questo browser, non approvata e non pagata."],
+d_units:["وحدات الإنتاج","Unités de production","Production units","Produktionseinheiten","Unità di produzione"],
+d_years:["سنوات الانتفاع","Années de jouissance","Years of benefit","Nutzungsjahre","Anni di godimento"],
+d_care:["الرعاية السنوية","Entretien annuel","Yearly care","Jährliche Pflege","Cura annuale"],
+dc_state:["الحالة: مسودة قيد الدراسة","Statut : projet à l'étude","Status: draft under study","Status: Entwurf in Prüfung","Stato: bozza in fase di studio"],
+dc_start:["بداية الإنتاج: غير محدّدة","Début de production : non fixé","Harvest start: not set","Erntebeginn: offen","Inizio produzione: da definire"],
+a_s1:["طلبات مشاركة تجريبية","Demandes de participation","Participation requests","Teilnahmeanfragen","Richieste di partecipazione"],
+a_s2:["طلبات شراكة تجريبية","Demandes de partenariat","Partnership requests","Partnerschaftsanfragen","Richieste di partenariato"],
+a_s3:["غراسة موثّقة","Plantations attestées","Documented plantings","Belegte Pflanzungen","Impianti documentati"],
+a_s4:["دفوعات فعلية","Paiements réels","Real payments","Echte Zahlungen","Pagamenti reali"],
+a_none:["لا توجد طلبات بعد.","Aucune demande pour l'instant.","No requests yet.","Noch keine Anfragen.","Nessuna richiesta per ora."],
+th_type:["النوع","Type","Type","Art","Tipo"],th_req:["الطلب","Demande","Request","Anfrage","Richiesta"],th_state:["الحالة","Statut","Status","Status","Stato"],
+a_part:["مشاركة","Participation","Participation","Teilnahme","Partecipazione"],a_client:["حريف","Client","Client","Kunde","Cliente"],a_review:["قيد الدراسة","À l'étude","Under review","In Prüfung","In esame"],
+ga1:["سند الأرض واستغلالها","Titre et exploitation des terres","Land title and use","Landtitel und Nutzung","Titolo e uso dei terreni"],
+ga2:["دراسة الموارد المائية والتراخيص","Étude de l'eau et autorisations","Water study and permits","Wasserstudie und Genehmigungen","Studio idrico e permessi"],
+ga3:["الدراسة الفنية والمالية","Étude technique et financière","Technical and financial study","Technische und finanzielle Studie","Studio tecnico e finanziario"],
+ga4:["التكييف القانوني والعقد","Qualification juridique et contrat","Legal structure and contract","Rechtliche Einordnung und Vertrag","Inquadramento giuridico e contratto"],
+ga5:["التثبّت من إطار العرض للعموم لدى هيئة السوق المالية (CMF)","Vérifier le cadre de l'offre au public auprès du CMF","Check the public-offer rules with the CMF","Regeln für öffentliche Angebote mit der CMF klären","Verificare le regole dell'offerta al pubblico con il CMF"],
+ga6:["اعتماد الإدارة قبل البيع","Validation de la direction avant toute vente","Management sign-off before any sale","Freigabe der Geschäftsführung vor jedem Verkauf","Via libera della direzione prima di vendere"],
+g_open:["غير متحقّق","Non atteint","Not met","Offen","Non raggiunto"],
+reset:["مسح البيانات التجريبية","Effacer les données d'essai","Clear trial data","Testdaten löschen","Cancella i dati di prova"],
+reset2:["اضغط مرة أخرى لتأكيد المسح","Cliquez encore pour confirmer","Click again to confirm","Zum Bestätigen erneut klicken","Clicca di nuovo per confermare"],
+c1:["الطرف الأول: Green Crown (مشروع شركة). الطرف الثاني: {name}.","Première partie : Green Crown (société en projet). Seconde partie : {name}.","First party: Green Crown (company in formation). Second party: {name}.","Erste Partei: Green Crown (Unternehmen in Gründung). Zweite Partei: {name}.","Prima parte: Green Crown (società in costituzione). Seconda parte: {name}."],
+c_client_default:["حريف تجريبي","Client d'essai","Trial client","Testkunde","Cliente di prova"],
+c2:["الموضوع: {units} من نوع {type} لمدّة {term}. الثمن الافتراضي {price}، والرعاية السنوية {care}.","Objet : {units} de type {type} pour {term}. Prix indicatif {price}, entretien annuel {care}.","Subject: {units} of the {type} type for {term}. Indicative price {price}, yearly care {care}.","Gegenstand: {units} der Art {type} für {term}. Richtpreis {price}, jährliche Pflege {care}.","Oggetto: {units} di tipo {type} per {term}. Prezzo indicativo {price}, cura annuale {care}."],
+c3:["لا انتقال لملكية الأرض أو الأشجار. تُحدَّد الضيعة وحصّة المحصول وتاريخ بداية المدّة في العقد النهائي. طريقة الانتفاع: {mode}.","Aucun transfert de propriété de la terre ou des arbres. Le domaine, la part de récolte et la date de départ sont fixés dans le contrat final. Mode : {mode}.","No transfer of ownership of the land or the trees. The farm, the harvest share and the start date are set in the final contract. Benefit: {mode}.","Kein Eigentumsübergang an Land oder Bäumen. Gut, Ernteanteil und Beginn werden im endgültigen Vertrag festgelegt. Nutzungsart: {mode}.","Nessun trasferimento di proprietà della terra o degli alberi. Podere, quota del raccolto e data di inizio sono fissati nel contratto finale. Modalità: {mode}."],
+c4:["يجب ضبط الجني والنقل والعصر والتسويق وتعديل معلوم الرعاية والتلف والتعويض والتأخّر والفسخ والنزاعات. لا ضمان للإنتاج أو الدخل. تنتهي حقوق الإنتاج بانتهاء المدّة.","Restent à régler : récolte, transport, trituration, vente, révision des frais d'entretien, pertes, indemnisation, retards, résiliation et litiges. Ni production ni revenu garantis. Les droits prennent fin avec la durée.","Still to settle: harvesting, transport, milling, sales, care-fee changes, losses, compensation, delays, termination and disputes. No harvest or income is guaranteed. Rights end when the term ends.","Noch zu regeln: Ernte, Transport, Pressung, Vermarktung, Anpassung der Pflegegebühr, Verluste, Entschädigung, Verzug, Kündigung und Streitfälle. Weder Ernte noch Einkommen sind garantiert. Die Rechte enden mit der Laufzeit.","Da definire: raccolta, trasporto, molitura, vendita, revisione della quota di cura, perdite, indennizzi, ritardi, risoluzione e controversie. Né raccolto né reddito garantiti. I diritti terminano con la durata."],
+c5:["مسودة غير صالحة للتوقيع قبل المراجعة القانونية والفنية.","Projet non signable avant revue juridique et technique.","A draft, not fit to sign before legal and technical review.","Entwurf, vor rechtlicher und technischer Prüfung nicht unterschriftsreif.","Bozza non firmabile prima della revisione legale e tecnica."]
+};
+
+let lang='ar';
+try{const l=localStorage.getItem('gc-lang');if(LANGS.includes(l))lang=l}catch(e){}
+const li=()=>LANGS.indexOf(lang);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function t(k,v){const a=D[k];let s=a?(a[li()]??a[0]):k;if(v)s=s.replace(/\{(\w+)\}/g,(m,x)=>x in v?v[x]:m);return s}
+const num=(n,d=0)=>Number(n).toLocaleString(LOC[lang],{maximumFractionDigits:d});
+const sig=n=>{const a=Math.abs(n);if(a<100)return Math.round(n*10)/10;const p=10**(Math.floor(Math.log10(a))-2);return Math.round(n/p)*p};
+const PRs={};
+const many=n=>{const r=(PRs[lang]||(PRs[lang]=new Intl.PluralRules(lang))).select(n);return lang==='ar'?(r==='few'||r==='two'):r!=='one'};
+const cnt=(n,w)=>num(n)+' '+t(w+(many(n)?'N':'1'));
+const rng=(a,b)=>lang==='ar'?a+' إلى '+b:a+'–'+b;
+const money=n=>num(n)+' '+t('cur');
+const pct=x=>x.toLocaleString(LOC[lang],{style:'percent',maximumFractionDigits:x<.01?2:x<.1?1:0});
+
+/* Orchard model (sources in the page) */
+const TY={int:{n:'t_int',density:500,yield:9.5,water:3240,first:[3,4]},super:{n:'t_super',density:1250,yield:10.6,water:3600,first:[2,3]}};
+const OIL=[.15,.2],PRICE=[9.28,17.9],CO2=[.6,2.6],WD=[.28,.47],RECORD=340000,IRR=66000;
+const YEARS=[[2027,1e5],[2028,9e5],[2029,2e6],[2030,3e6],[2031,4e6]],YC=['#f2c23a','#f1e7c2','#c4d79f','#8dbd6a','#5c9f56'];
+const perTree=k=>{const T=TY[k],o=T.yield*1000/T.density;return[o,o*OIL[0],o*OIL[1]]};
+const PRICE_KG=1.5,midOil=k=>{const[,a,b]=perTree(k);return(a+b)/2},rightPrice=(k,y)=>Math.round(midOil(k)*y*PRICE_KG),price=s=>rightPrice(s.type,s.years),rate=()=>num(PRICE_KG,2)+' '+t('cur');
+const CARE_KG=4.5,CARE_MIN=10,crate=()=>num(CARE_KG,2)+' '+t('cur'),careOil=k=>Math.round(midOil(k)*CARE_KG);Object.keys(TY).forEach(k=>TY[k].fee=Math.max(CARE_MIN,careOil(k)));
+function model(n,k){const T=TY[k],ha=n/T.density,ol=ha*T.yield;return{ha,ol,oil:[ol*OIL[0],ol*OIL[1]],water:ha*T.water/1e6,co2:[ha*CO2[0],ha*CO2[1]],wd:[n*WD[0],n*WD[1]],val:[ol*OIL[0]*PRICE[0]/1000,ol*OIL[1]*PRICE[1]/1000],ppl:[n/100,n/200]}}
+
+/* Logo: an olive wreath */
+function wreath(){let s='';[[115,26],[65,-26]].forEach(([a0,st])=>{for(let i=0;i<6;i++){const a=a0+i*st,r=a*Math.PI/180,x=(24+15*Math.cos(r)).toFixed(1),y=(25+15*Math.sin(r)).toFixed(1);s+=`<ellipse cx="${x}" cy="${y}" rx="2.6" ry="5.4" transform="rotate(${a} ${x} ${y})"/>`}});return`<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor">${s}</g><path d="M15 42Q24 46 33 42" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`}
+document.querySelectorAll('[data-logo]').forEach(e=>e.innerHTML=wreath());
+const TREE='<svg viewBox="0 0 20 22" width="22" height="24" aria-hidden="true"><rect x="9" y="12" width="2" height="8" rx="1" fill="#8a6a45"/><circle cx="10" cy="9" r="7" fill="var(--leaf)"/></svg>';
+
+/* Hero: 1,000 marks, one per 10,000 trees */
+const fieldBox=$('fieldBox'),field=$('field');let lastKey='';
+function drawField(force){const W=field.clientWidth,rtl=document.documentElement.dir==='rtl',key=W+'|'+rtl;if(!W||(!force&&key===lastKey))return;lastKey=key;
+const cols=W>=1000?100:W>=560?50:40,rows=1000/cols,c=W/cols,H=Math.ceil(rows*c),r=(c*.36).toFixed(2);let k=0,g='';
+YEARS.forEach(([y,n],i)=>{let p='';for(let j=0;j<n/1e4;j++,k++){const col=k%cols,row=Math.floor(k/cols),x=rtl?W-(col+.5)*c:(col+.5)*c;p+=`<circle cx="${x.toFixed(1)}" cy="${((row+.5)*c).toFixed(1)}" r="${r}"/>`}g+=`<g class="yr" fill="${YC[i]}" style="animation-delay:${(i*.22).toFixed(2)}s">${p}</g>`});
+field.setAttribute('viewBox',`0 0 ${W} ${H}`);field.style.height=H+'px';field.innerHTML=g}
+const roField=new ResizeObserver(()=>drawField());roField.observe(fieldBox);
+function legend(){$('legend').innerHTML=YEARS.map(([y,n],i)=>`<span><i style="background:${YC[i]}"></i><b><bdi>${y}</bdi></b> <bdi>${cnt(n,'tree')}</bdi></span>`).join('')}
+
+/* Impact simulator */
+let simN=1e7,simT='int';
+const posOf=n=>Math.round((Math.log10(n)-5)/3*1000);
+const nOf=v=>{const x=10**(5+3*v/1000),p=10**(Math.floor(Math.log10(x))-1);return Math.round(x/p)*p};
+const PRESETS=[[1e5,'p_pilot'],[1e6,'p_1m'],[1e7,'p_10m'],[1e8,'p_100m']];
+function sim(fromSlider){const m=model(simN,simT),[,a,b]=perTree(simT);
+$('simPresets').innerHTML=PRESETS.map(([n,k])=>`<button type="button" data-sim-n="${n}" aria-pressed="${n===simN}">${t(k)}</button>`).join('');
+if(!fromSlider)$('simR').value=posOf(simN);
+document.querySelectorAll('[data-sim-t]').forEach(x=>{x.setAttribute('aria-pressed',x.dataset.simT===simT);x.textContent=t(TY[x.dataset.simT].n)});
+$('simBig').textContent=cnt(simN,'tree');
+$('simHa').textContent=t('on_ha',{ha:num(sig(m.ha))});
+$('simTree').textContent=t('per_tree',{a:num(a,1),b:num(b,1)});
+const R=(x,y,d=0)=>rng(num(sig(x),d),num(sig(y),d)),vd=m.val[1]<10?1:0;
+const rows=[
+['m_area',num(sig(m.ha))+' '+t('ha'),t('m_area_note',{p:pct(m.ha/IRR)})],
+['m_olives',num(sig(m.ol))+' '+t('t'),t('m_olives_note',{v:num(TY[simT].yield,1)})],
+['m_oil',R(m.oil[0],m.oil[1])+' '+t('t'),t('m_oil_note',{p:rng(pct(m.oil[0]/RECORD),pct(m.oil[1]/RECORD))}),Math.min(100,m.oil[1]/RECORD*100)],
+['m_work',R(m.wd[0],m.wd[1]),t('m_work_note',{a:num(sig(m.wd[0]/250)),b:num(sig(m.wd[1]/250))})],
+['m_co2',R(m.co2[0],m.co2[1])+' '+t('tco2'),t('m_co2_note',{a:num(CO2[0],1),b:num(CO2[1],1)})],
+['m_water',num(sig(m.water),m.water<10?1:0)+' '+t('mm3'),t('pc_water_v',{w:num(TY[simT].water)})],
+['m_value',R(m.val[0],m.val[1],vd)+' '+t('mdt'),t('m_value_note',{a:num(PRICE[0],2),b:num(PRICE[1],1),cur:t('cur')})],
+['m_people',num(sig(m.ppl[0])),t('m_people_note',{b:num(sig(m.ppl[1]))})]];
+$('simOut').innerHTML=rows.map(r=>`<div class="m"><div class="k">${t(r[0])}</div><div class="v">${r[1]}</div><div class="n">${r[2]}</div>${r[3]!=null?`<div class="meter"><i style="width:${r[3].toFixed(1)}%"></i></div>`:''}</div>`).join('')}
+
+function orchards(){$('orchCards').innerHTML=Object.entries(TY).map(([k,T])=>{const[o,a,b]=perTree(k);return`<article class="card"><span class="chip">${t('pill')}</span><h3 style="margin-top:10px">${t(T.n)}</h3><dl class="kv">
+<div><dt>${t('pc_dens_k')}</dt><dd>${t('pc_density',{d:num(T.density)})}</dd></div>
+<div><dt>${t('s_right')}</dt><dd>${t('pc_right_v',{a:money(rightPrice(k,20)),b:money(rightPrice(k,10))})}</dd></div>
+<div><dt>${t('pc_fee')}</dt><dd>${t('pc_fee_v',{m:money(T.fee)})}</dd></div>
+<div><dt>${t('pc_prod')}</dt><dd>${t('pc_prod_v',{o:num(o,1),a:num(a,1),b:num(b,1)})}</dd></div>
+<div><dt>${t('pc_first')}</dt><dd>${t('pc_first_v',{y:rng(num(T.first[0]),num(T.first[1]))})}</dd></div>
+<div><dt>${t('pc_water')}</dt><dd>${t('pc_water_v',{w:num(T.water)})}</dd></div></dl>
+<div class="acts"><button type="button" data-act="try" data-type="${k}">${t('pc_btn')}</button></div></article>`}).join('');$('priceRule').textContent=t('price_rule',{r:rate(),c:crate(),m:money(CARE_MIN)})}
+function roadmap(){$('roadmap').innerHTML=YEARS.map(([y,n])=>`<div class="r"><b>${y}</b><div class="bar2"><i style="width:${(n/4e6*100).toFixed(1)}%"></i></div><span>${cnt(n,'tree')}</span></div>`).join('')}
+function vision(){const m=model(1e8,'int');$('visionRows').innerHTML=[[num(sig(m.ha))+' '+t('ha'),t('vr_ha')],[num(sig(m.water))+' '+t('mm3'),t('vr_w')],[rng(num(sig(m.oil[0])),num(sig(m.oil[1])))+' '+t('t'),t('vr_oil')]].map(r=>`<div><div class="fv">${r[0]}</div><div class="fl">${r[1]}</div></div>`).join('')}
+
+/* Participation (trial data kept in this browser) */
+const DEF={qty:10,type:'int',years:20,choice:'season',name:'',phone:''},KEY='gc3',CH=['season','receive','delegate'],PT=['o_land','o_csr','o_bank','o_sci','o_supp'];
+let state={...DEF},step=0,requests=[],partners=[],saved=null,cFrom=null;
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({state,saved,requests,partners}))}catch(e){}}
+function fix(s){if(!s||typeof s!=='object')return null;s.qty=Math.min(1e7,Math.max(1,Math.floor(+s.qty)||1));s.years=+s.years===10?10:20;if(!TY[s.type])s.type='int';if(!CH.includes(s.choice))s.choice='season';s.name=String(s.name??'');s.phone=String(s.phone??'');return s}
+function restore(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;state=fix({...DEF,...d.state})||{...DEF};saved=fix(d.saved);requests=(Array.isArray(d.requests)?d.requests:[]).map(fix).filter(Boolean);partners=(Array.isArray(d.partners)?d.partners:[]).filter(p=>p&&PT.includes(p.type)).map(p=>({type:p.type,name:String(p.name??''),offer:String(p.offer??'')}))}catch(e){}}
+const termTxt=n=>lang==='ar'?cnt(n,'year')+' إنتاجية':t('term_opt',{n:num(n)});
+function update(k,v){state[k]=v;summary();persist()}
+function setQty(v){const n=Math.min(1e7,Math.max(1,Math.floor(+v||1)));update('qty',n);document.querySelectorAll('#wizard [data-q]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===n))}
+function summary(){const s=state,T=TY[s.type],[,a,b]=perTree(s.type);
+$('summary').innerHTML=`<div class="big" style="margin-top:6px">${cnt(s.qty,'tree')}</div><p>${t(T.n)} · ${termTxt(s.years)}</p><div class="scroll"><table><tbody><tr><td>${t('s_right')}</td><td class="num">${money(s.qty*price(s))}</td></tr><tr><td>${t('s_care')}</td><td class="num">${money(s.qty*T.fee)}</td></tr><tr><td>${t('s_total')}</td><td class="num"><b>${money(s.qty*(price(s)+T.fee))}</b></td></tr></tbody></table></div><p class="sm" style="margin-top:12px">${t('price_tree',{kg:num(midOil(s.type)*s.years,1),r:rate(),p:money(price(s))})}</p><p class="sm">${t(T.fee>careOil(s.type)?'care_tree_min':'care_tree',{kg:num(midOil(s.type),1),c:crate(),p:money(T.fee),x:money(careOil(s.type)),m:money(CARE_MIN)})}</p><p class="sm">${t('s_prod',{a:num(sig(a*s.qty),1),b:num(sig(b*s.qty),1)})}</p><p class="sm">${t('s_open')}</p>`}
+function render(){const s=state,W=['wt0','wt1','wt2','wt3','wt4'];
+$('stepLabel').textContent=t('step_lbl',{i:num(step+1),t:t(W[step])});
+$('steps').innerHTML=W.map((_,i)=>`<span class="${i<=step?'on':''}"></span>`).join('');
+$('back').hidden=!step;$('back').textContent=t('back');$('next').textContent=step===4?t('save_req'):t('next');let h='';
+if(step===0)h=`<h3>${t('q_qty')}</h3><div class="chips">${[1,5,10,20,50,100,1000].map(n=>`<button type="button" data-q="${n}" aria-pressed="${s.qty===n}">${num(n)}</button>`).join('')}</div><label for="qtyIn">${t('l_count')}</label><input id="qtyIn" type="number" min="1" max="10000000" inputmode="numeric" value="${s.qty}">`;
+if(step===1)h=`<h3>${t('q_type')}</h3><div class="opts">${Object.entries(TY).map(([k,T])=>`<button type="button" class="opt" data-type="${k}" aria-pressed="${s.type===k}"><b>${t(T.n)}</b><span>${t('opt_price',{r:money(rightPrice(k,s.years)),c:money(T.fee)})}</span></button>`).join('')}</div><p class="sm" style="margin-top:10px">${t('type_hint')}</p>`;
+if(step===2)h=`<label for="yearsIn" style="margin-top:0">${t('l_term')}</label><select id="yearsIn">${[10,20].map(n=>`<option value="${n}" ${n===s.years?'selected':''}>${termTxt(n)}</option>`).join('')}</select><label for="modeIn">${t('l_mode')}</label><select id="modeIn">${CH.map(c=>`<option value="${c}" ${c===s.choice?'selected':''}>${t('ch_'+c)}</option>`).join('')}</select>`;
+if(step===3)h=`<label for="nameIn" style="margin-top:0">${t('l_name')}</label><input id="nameIn" value="${esc(s.name)}" placeholder="${esc(t('ph_name'))}"><label for="phoneIn">${t('l_phone')}</label><input id="phoneIn" inputmode="tel" value="${esc(s.phone)}"><p class="sm" style="margin-top:8px">${t('no_real')}</p>`;
+if(step===4)h=`<h3>${t('rv_h')}</h3><p>${t('rv_p')}</p><button type="button" class="ghost" data-act="draft">${t('see_draft')}</button><label class="chk"><input id="ack" type="checkbox"> ${t('ack')}</label><p id="ackMsg" role="alert" class="warn"></p>`;
+$('wizard').innerHTML=h;summary()}
+function advance(d){if(d<0){step=Math.max(0,step-1);render();return}if(step===4){if(!$('ack').checked){$('ackMsg').textContent=t('ack_err');return}saved={...state};requests.push({...state});step=0;persist();nav('space');return}step++;render()}
+function contract(fromJoin){cFrom=fromJoin;const s=fromJoin?state:(saved||state),T=TY[s.type];
+$('contractBody').innerHTML=[t('c1',{name:esc(s.name||t('c_client_default'))}),t('c2',{units:cnt(s.qty,'unit'),type:t(T.n),term:termTxt(s.years),price:money(s.qty*price(s)),care:money(s.qty*T.fee)}),t('c3',{mode:t('ch_'+s.choice)}),t('c4')].map(p=>`<p>${p}</p>`).join('')+`<p class="note" style="margin-bottom:18px">${t('c5')}</p>`;
+const dl=$('contractDialog');if(!dl.open)dl.showModal()}
+function space(){const s=saved||state,T=TY[s.type];$('dashnote').textContent=saved?t('dn_saved'):t('dn_demo');
+$('dashstats').innerHTML=[[num(s.qty),'d_units'],[num(s.years),'d_years'],[money(s.qty*price(s)),'s_right'],[money(s.qty*T.fee),'d_care']].map(a=>`<div class="m"><div class="k">${t(a[1])}</div><div class="v">${a[0]}</div></div>`).join('');
+$('trees').innerHTML=Array.from({length:Math.min(s.qty,20)},(_,i)=>`<div class="tree">${TREE}GC-${String(i+1).padStart(4,'0')}</div>`).join('')+(s.qty>20?`<p class="more sm">+ ${cnt(s.qty-20,'unit')}</p>`:'');
+$('dashcontract').innerHTML=`<p>${t('dc_state')}</p><p>${t(T.n)} · ${termTxt(s.years)}</p><p>${t('dc_start')}</p>`;
+$('harvestChoice').innerHTML=CH.map(c=>`<option value="${c}">${t('ch_'+c)}</option>`).join('');$('harvestChoice').value=s.choice}
+function saveChoice(v){if(!CH.includes(v))return;if(saved)saved.choice=v;else state.choice=v;persist()}
+function partnersUI(){const sel=$('partnerType'),v=PT.includes(sel.value)?sel.value:PT[0];sel.innerHTML=PT.map(k=>`<option value="${k}">${t(k)}</option>`).join('');sel.value=v}
+function partnerSubmit(){const n=$('partnerName').value.trim(),o=$('partnerOffer').value.trim(),ty=$('partnerType').value;if(!n||!o){$('partnerMsg').textContent=t('pf_err');return}
+partners.push({type:PT.includes(ty)?ty:PT[0],name:n,offer:o});persist();['partnerName','partnerContact','partnerOffer'].forEach(i=>$(i).value='');$('partnerMsg').textContent=t('pf_ok')}
+function admin(){const rb=$('resetBtn');delete rb.dataset.armed;rb.textContent=t('reset');
+$('adminstats').innerHTML=[[num(requests.length),'a_s1'],[num(partners.length),'a_s2'],[num(0),'a_s3'],[money(0),'a_s4']].map(a=>`<div class="m"><div class="k">${t(a[1])}</div><div class="v">${a[0]}</div></div>`).join('');
+$('requests').innerHTML=(!requests.length&&!partners.length)?`<p class="mut" style="margin:0">${t('a_none')}</p>`:`<div class="scroll"><table><thead><tr><th>${t('th_type')}</th><th>${t('th_req')}</th><th>${t('th_state')}</th></tr></thead><tbody>${requests.map(r=>`<tr><td>${t('a_part')}</td><td>${esc(r.name||t('a_client'))} · ${cnt(r.qty,'tree')}</td><td>${t('a_review')}</td></tr>`).join('')}${partners.map(p=>`<tr><td>${t(p.type)}</td><td>${esc(p.name)} · ${esc(p.offer)}</td><td>${t('a_review')}</td></tr>`).join('')}</tbody></table></div>`;
+$('approvals').innerHTML=['ga1','ga2','ga3','ga4','ga5','ga6'].map(g=>`<li><span>${t(g)}</span><span class="chip">${t('g_open')}</span></li>`).join('')}
+function resetDemo(){const b=$('resetBtn');if(!b.dataset.armed){b.dataset.armed='1';b.textContent=t('reset2');return}
+try{localStorage.removeItem(KEY)}catch(e){}state={...DEF};saved=null;requests=[];partners=[];step=0;$('partnerMsg').textContent='';render();space();admin()}
+
+/* Pages and anchors */
+const PAGES=['home','join','partners','space','admin'],ANCH=['impact','orchards'];
+function route(name){if(!PAGES.includes(name)&&!ANCH.includes(name))name='home';const page=PAGES.includes(name)?name:'home';
+document.querySelectorAll('.page').forEach(x=>x.hidden=x.id!==page);
+document.querySelectorAll('nav [data-go]').forEach(b=>b.dataset.go===name?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+if(page==='join')render();if(page==='space')space();if(page==='admin')admin();
+if(ANCH.includes(name)){const go=()=>$(name).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});requestAnimationFrame(go)}else window.scrollTo(0,0)}
+function nav(name){route(name);try{history.replaceState(null,'','#'+name)}catch(e){}}
+window.addEventListener('hashchange',()=>route(location.hash.slice(1)));
+
+/* Language */
+const AR=new Map(),ARP=new Map();
+document.querySelectorAll('[data-t]').forEach(e=>AR.set(e,e.innerHTML));
+document.querySelectorAll('[data-tp]').forEach(e=>ARP.set(e,e.placeholder));
+function applyLang(){const i=li(),root=document.documentElement;root.lang=lang;root.dir=lang==='ar'?'rtl':'ltr';
+document.querySelectorAll('[data-t]').forEach(e=>{const v=i?(S[e.dataset.t]||[])[i-1]:null;e.innerHTML=v??AR.get(e)});
+document.querySelectorAll('[data-tp]').forEach(e=>{const v=i?(S[e.dataset.tp]||[])[i-1]:null;e.placeholder=v??ARP.get(e)});
+document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+legend();drawField(true);sim();orchards();roadmap();vision();partnersUI();render();space();admin();
+if($('contractDialog').open)contract(cFrom)}
+function setLang(l){if(!LANGS.includes(l))return;lang=l;try{localStorage.setItem('gc-lang',l)}catch(e){}applyLang()}
+
+/* Events */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.lang){setLang(d.lang);return}
+if(d.go){nav(d.go);return}
+if(d.simN){simN=+d.simN;sim();return}
+if(d.simT){simT=d.simT;sim();return}
+if(d.q){setQty(+d.q);render();return}
+if(d.type&&b.classList.contains('opt')){update('type',d.type);render();return}
+switch(d.act){
+case'next':advance(1);break;case'back':advance(-1);break;
+case'draft':contract(true);break;case'contract':contract(false);break;
+case'close':$('contractDialog').close();break;
+case'try':update('type',d.type);step=0;nav('join');break;
+case'psave':partnerSubmit();break;case'reset':resetDemo();break;
+case'v100':simN=1e8;simT='int';sim();nav('impact');break}});
+document.addEventListener('input',e=>{const id=e.target.id;
+if(id==='qtyIn')setQty(e.target.value);else if(id==='nameIn')update('name',e.target.value);else if(id==='phoneIn')update('phone',e.target.value);else if(id==='simR'){simN=nOf(+e.target.value);sim(true)}});
+document.addEventListener('change',e=>{const id=e.target.id;
+if(id==='yearsIn')update('years',+e.target.value);else if(id==='modeIn')update('choice',e.target.value);else if(id==='harvestChoice')saveChoice(e.target.value)});
+
+restore();applyLang();route(location.hash.slice(1)||'home');
+}
+</script>
+</body>
+</html>

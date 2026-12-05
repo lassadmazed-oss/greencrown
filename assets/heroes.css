@@ -1,0 +1,297 @@
+/* Green Crown · the hero switcher.
+   Design 8 (the orchard photo) is the page's own hero and the default. Designs 1 to 7 are
+   <template id="hv-N"> blocks that heroes.js copies into #heroArt; it gives #heroArt the design's class,
+   adds .hv-on to .hero (which starts the entry animations) and .hl to <html> (the light hero).
+   html[data-hero] holds the number. */
+
+@keyframes chipIn2{from{opacity:0;scale:.8;translate:0 12px}}
+@keyframes rise2{from{opacity:0;translate:0 26px}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes breathe2{to{scale:1.08;opacity:.8}}
+
+/* shared glass chip */
+.gchip{position:absolute;z-index:5;display:flex;align-items:center;gap:10px;padding-block:8px;padding-inline:8px 18px;border-radius:18px;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 20px 40px -22px rgba(11,40,24,.55);white-space:nowrap}
+.gchip>img{width:42px;height:42px;padding:4px;border-radius:12px;background:var(--cream)}
+.gchip b{display:block;font:700 16px/1.35 var(--font-d);color:var(--forest);font-variant-numeric:tabular-nums}
+.gchip span{display:block;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.hv-on .gchip{animation:chipIn2 .9s var(--d,1.2s) var(--ease-out) backwards}
+
+/* ───────── 1 · crown: the logo itself frames three photos ───────── */
+.crown .cr-sun{position:absolute;left:20%;top:-2%;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(247,205,110,.6),rgba(247,205,110,0) 66%);animation:breathe2 7s ease-in-out infinite alternate}
+.crown-svg{position:absolute;left:0;top:8%;width:100%;height:auto;aspect-ratio:100/82;overflow:visible;filter:drop-shadow(0 26px 30px rgba(11,40,24,.32))}
+.crown .pc{transform-box:fill-box;transform-origin:50% 50%;transition:translate .8s var(--ease)}
+.crown .edge{fill:none;stroke:rgba(255,255,255,.7);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.crown .kb{transform-box:fill-box;transform-origin:50% 50%;animation:kb2 18s ease-in-out infinite alternate}
+@keyframes kb2{to{scale:1.14}}
+.hv-on .crown .pc-d{animation:pcD 1.4s .15s var(--ease-out) backwards}
+.hv-on .crown .pc-l{animation:pcL 1.4s .45s var(--ease-out) backwards}
+.hv-on .crown .pc-r{animation:pcR 1.4s .6s var(--ease-out) backwards}
+@keyframes pcD{from{opacity:0;translate:0 -20px;rotate:45deg;scale:.4}}
+@keyframes pcL{from{opacity:0;translate:-28px 16px;rotate:-24deg}}
+@keyframes pcR{from{opacity:0;translate:28px 16px;rotate:24deg}}
+.crown:hover .pc-l{translate:-1.8px 1.2px}
+.crown:hover .pc-r{translate:1.8px 1.2px}
+.crown:hover .pc-d{translate:0 -1.8px}
+.cr-lab{position:absolute;z-index:4;display:inline-flex;align-items:center;gap:8px;padding-block:5px;padding-inline:5px 16px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 14px 30px -16px rgba(11,40,24,.55);font:700 14px var(--font-d);color:var(--forest)}
+.cr-lab img{width:30px;height:30px}
+.hv-on .cr-lab{animation:chipIn2 .8s var(--d) var(--ease-out) backwards}
+.cr-l1{left:63%;top:13%}
+.cr-l2{left:2%;top:76%}
+.cr-l3{right:2%;top:76%}
+
+/* ───────── 2 · branch: every olive is a story ───────── */
+.hero-visual.branch{translate:0 7%}
+.branch svg.br{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.br-stem{fill:none;stroke:#6f6b45;stroke-width:9;stroke-linecap:round}
+.br-hi{fill:none;stroke:rgba(255,255,255,.28);stroke-width:2;stroke-linecap:round}
+.br-twig{fill:none;stroke:#6f6b45;stroke-width:4;stroke-linecap:round}
+.br-stem,.br-hi,.br-twig{stroke-dasharray:1;stroke-dashoffset:1}
+.hv-on .br-stem,.hv-on .br-hi{animation:draw 1.6s .1s var(--ease-out) forwards}
+.hv-on .br-twig{animation:draw .8s 1s var(--ease-out) forwards}
+.branch .lfu{transform-box:fill-box;transform-origin:0 50%}
+.hv-on .branch .lfu{animation:leafPop .8s var(--d) cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes leafPop{from{scale:0}}
+.branch .ol{position:absolute;z-index:2;margin:0;aspect-ratio:4/4.9;transform-origin:50% 0;rotate:var(--r,0deg)}
+.branch .ol>img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:5px solid #fffdf7;box-shadow:0 24px 40px -18px rgba(11,40,24,.6)}
+.branch .ol::after{content:"";position:absolute;inset:9% 50% 58% 16%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.5),rgba(255,255,255,0) 70%);pointer-events:none}
+.branch .ol figcaption{position:absolute;left:50%;bottom:-14px;translate:-50% 0;display:flex;align-items:center;gap:6px;padding-block:4px;padding-inline:4px 12px;border-radius:999px;background:#fff;font:700 13px var(--font-d);color:var(--forest);white-space:nowrap;box-shadow:0 10px 20px -12px rgba(11,40,24,.6);rotate:calc(var(--r,0deg) * -1)}
+.branch .ol figcaption img{width:24px;height:24px}
+.hv-on .branch .ol{animation:olIn 1s var(--d) var(--ease-out) backwards,olSway 5s calc(var(--d) + 1s) ease-in-out infinite alternate}
+@keyframes olIn{from{opacity:0;scale:.3}}
+@keyframes olSway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.br-chip{left:0;top:4%}
+
+/* ───────── 3 · orbit: the year around one tree ───────── */
+.orbit .ring{position:absolute;border-radius:50%;border:2px dashed rgba(78,154,46,.55);animation:spin var(--t) linear infinite}
+.orbit .r1{inset:17%}
+.orbit .r2{inset:8%;animation-direction:reverse}
+.orbit .r3{inset:0;border-style:solid;border-color:rgba(78,154,46,.32);background:radial-gradient(circle,rgba(168,215,122,.22),rgba(168,215,122,0) 70%)}
+.orbit .pl{position:absolute;left:calc(50% + 50% * cos(var(--a)));top:calc(50% + 50% * sin(var(--a)));aspect-ratio:1;translate:-50% -50%;display:grid;place-items:center;border-radius:30%;background:linear-gradient(160deg,#fff,#f1ede2);box-shadow:0 16px 30px -16px rgba(11,40,24,.55),inset 0 0 0 1px rgba(16,35,26,.05);animation:spin var(--t) linear infinite reverse}
+.orbit .r3 .pl{width:14%}
+.orbit .r2 .pl{width:16.6%;animation-direction:normal}
+.orbit .pl img{width:74%}
+.orbit .odot{position:absolute;left:calc(50% + 50% * cos(var(--a)));top:calc(50% + 50% * sin(var(--a)));width:4.5%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:var(--leaf-2);box-shadow:0 0 0 6px rgba(124,188,79,.18)}
+.orbit .core{position:absolute;inset:25%;margin:0;border-radius:50%;overflow:hidden;border:8px solid #fffdf7;box-shadow:0 40px 70px -30px rgba(11,40,24,.6)}
+.orbit .core img{width:100%;height:100%;object-fit:cover;object-position:40% 50%;animation:kb3 20s ease-in-out infinite alternate}
+@keyframes kb3{to{scale:1.15}}
+.orbit .ob-glow{position:absolute;inset:23%;border-radius:50%;animation:pulse2 2.8s ease-out infinite}
+@keyframes pulse2{from{box-shadow:0 0 0 0 rgba(124,188,79,.45)}to{box-shadow:0 0 0 46px rgba(124,188,79,0)}}
+.hv-on .orbit .ring{animation:ringIn 1.2s var(--d) var(--ease-out) backwards,spin var(--t) linear infinite}
+.hv-on .orbit .r2{animation:ringIn 1.2s var(--d) var(--ease-out) backwards,spin var(--t) linear infinite reverse}
+@keyframes ringIn{from{opacity:0;scale:.7}}
+.hv-on .orbit .core{animation:pop2 1s .1s var(--ease-out) backwards}
+@keyframes pop2{from{opacity:0;scale:.5}}
+.ob-chip{left:50%;top:71%;translate:-50% 0;background:var(--forest);border-color:var(--forest)}
+.ob-chip b{color:#fff;font-size:22px}
+.ob-chip span{color:var(--leaf-3)}
+
+/* ───────── 4 · fan: three faces, one olive ───────── */
+.fan .fan-sun{position:absolute;left:12%;top:2%;width:76%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 45%,rgba(251,222,150,.85),rgba(251,222,150,0) 68%)}
+.fan .fan-ring{position:absolute;left:16%;top:6%;width:68%;aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(78,154,46,.35);animation:spin 80s linear infinite}
+.fan .card{position:absolute;left:27%;top:10%;width:46%;aspect-ratio:3/4.3;margin:0;border-radius:24px;overflow:hidden;border:5px solid #fffdf7;box-shadow:0 30px 60px -28px rgba(11,40,24,.65);transform-origin:50% 92%;transform:translate(var(--tx),var(--ty)) rotate(var(--rt));transition:transform .7s var(--ease)}
+.fan .card img{width:100%;height:100%;object-fit:cover;transition:scale 1s var(--ease-out)}
+.fan .card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(8,30,18,.7));pointer-events:none}
+.fan .card figcaption{position:absolute;z-index:1;left:50%;bottom:12px;translate:-50% 0;display:flex;align-items:center;gap:6px;padding-block:4px;padding-inline:4px 14px;border-radius:999px;background:rgba(255,255,255,.94);font:700 13.5px var(--font-d);color:var(--forest);white-space:nowrap}
+.fan .card figcaption img{width:26px;height:26px}
+.fan:hover .k1{--tx:-58%;--rt:-16deg}
+.fan:hover .k2{--tx:58%;--rt:16deg}
+.fan .card:hover{--ty:-6%;z-index:4}
+.fan .card:hover img{scale:1.06}
+.hv-on .fan .card{animation:deal 1.1s var(--d) var(--ease-out) backwards}
+@keyframes deal{from{opacity:0;transform:translate(0,28%) rotate(0deg) scale(.85)}}
+.seal2{position:absolute;z-index:5;right:3%;top:2%;width:22%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--forest);box-shadow:0 20px 40px -16px rgba(11,40,24,.65)}
+.seal2 svg.ring2{position:absolute;inset:0;width:100%;height:100%;animation:spin 26s linear infinite}
+.seal2 text{font:600 15px var(--font-d);letter-spacing:1.4px;fill:var(--leaf-3);direction:ltr}
+.seal2 .sl{width:44%;height:auto;aspect-ratio:100/70}
+.hv-on .seal2{animation:spinIn 1.2s 1.1s var(--ease-out) backwards}
+.fan-chip{left:50%;bottom:3%;translate:-50% 0}
+
+/* ───────── 5 · bento: the project at a glance ───────── */
+.hero-visual.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:3.2%;grid-template-areas:"p p s" "p p f" "r t f"}
+.bento .b{position:relative;margin:0;overflow:hidden;border-radius:26px;box-shadow:0 24px 44px -28px rgba(11,40,24,.55);transition:translate .5s var(--ease),box-shadow .5s}
+.bento .b:hover{translate:0 -6px;box-shadow:0 34px 54px -28px rgba(11,40,24,.6)}
+.bento .b>img.cov{width:100%;height:100%;object-fit:cover;transition:scale 1.2s var(--ease-out)}
+.bento .b:hover>img.cov{scale:1.06}
+.b-photo{grid-area:p}
+.b-photo .bchip{position:absolute;inset-inline-start:14px;bottom:14px;display:flex;align-items:center;gap:8px;padding-block:5px;padding-inline:5px 16px;border-radius:999px;background:rgba(255,255,255,.92);font:600 13.5px var(--font-d);color:var(--forest)}
+.b-photo .bchip img{width:28px;height:28px}
+.b-stat{grid-area:s;display:flex;flex-direction:column;justify-content:space-between;padding:8% 10%;background:radial-gradient(120% 90% at 100% 0%,var(--forest-3),var(--forest))}
+.b-stat img{width:38%}
+.b-stat b{display:block;font:800 clamp(20px,2.2vw,30px)/1.15 var(--font-d);color:#fff;white-space:nowrap}
+.b-stat small{display:block;color:var(--leaf-3);font-size:12.5px;line-height:1.5}
+.b-fam{grid-area:f}
+.b-fam .btag{position:absolute;inset-inline-start:10px;top:10px;display:flex;align-items:center;gap:6px;padding-block:4px;padding-inline:4px 12px;border-radius:999px;background:rgba(255,255,255,.92);font:700 13px var(--font-d);color:var(--forest)}
+.b-fam .btag img{width:24px;height:24px}
+.b-bars{grid-area:r;display:flex;flex-direction:column;justify-content:flex-end;gap:8%;padding:10% 10% 9%;background:#fffdf7}
+.b-bars .bars{flex:1;display:flex;align-items:flex-end;gap:9%}
+.b-bars i{flex:1;height:max(5%,calc(var(--h) * 1%));border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--leaf-2),var(--leaf) 70%,var(--forest-3));transform-origin:bottom}
+.hv-on .b-bars i{animation:barUp 1.1s calc(.8s + var(--i) * .12s) var(--ease-out) backwards}
+@keyframes barUp{from{scale:1 0}}
+.b-bars small{display:flex;justify-content:space-between;font:600 12px var(--font-d);color:var(--muted)}
+.b-tn{grid-area:t;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;background:linear-gradient(160deg,var(--leaf-3),var(--leaf-2))}
+.b-tn img{width:44%}
+.b-tn b{font:800 clamp(20px,2.2vw,28px)/1 var(--font-d);color:var(--forest)}
+.b-tn small{font:600 13px var(--font-d);color:var(--forest-3)}
+.hv-on .bento .b{animation:tile .9s var(--d) var(--ease-out) backwards}
+@keyframes tile{from{opacity:0;scale:.86;translate:0 20px}}
+
+/* ───────── 6 · field: watch the orchard get planted ───────── */
+.field .fd-frame{position:absolute;inset:2% 10% 4%;overflow:hidden;border-radius:999px 999px 40px 40px;border:8px solid #fffdf7;box-shadow:0 40px 80px -36px rgba(11,40,24,.6);background:#f6cf8e}
+.field .fd-frame svg{display:block;width:100%;height:100%}
+.f-tree{transform-box:fill-box;transform-origin:50% 100%}
+.hv-on .f-tree{animation:treeUp .7s var(--d) cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes treeUp{from{scale:0}}
+.f-sun{animation:sunUp 2s .2s var(--ease-out) backwards}
+.f-glow{animation:breathe2 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes sunUp{from{translate:0 80px}}
+.f-cloud{animation:cloud 40s linear infinite alternate}
+@keyframes cloud{from{translate:-60px 0}to{translate:80px 0}}
+.fd-count{left:0;bottom:12%}
+.fd-year{right:0;top:22%}
+.fd-count b{font-size:20px}
+
+/* ───────── 7 · map: ten million dots across Tunisia ───────── */
+.map .tn{position:absolute;top:1%;left:50%;height:98%;width:auto;aspect-ratio:380/760;translate:-50% 0;overflow:visible}
+.tn-land{fill:url(#tnG);opacity:0}
+.hv-on .tn-land{animation:fadeIn 1s .7s ease forwards}
+@keyframes fadeIn{to{opacity:1}}
+.tn-edge{fill:none;stroke:var(--leaf-2);stroke-width:2.2;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.hv-on .tn-edge{animation:draw 2.2s var(--ease-out) forwards}
+.tn-dot{fill:var(--leaf-3);opacity:0;transform-box:fill-box;transform-origin:center}
+.hv-on .tn-dot{animation:dotLit .7s var(--d) ease-out forwards}
+@keyframes dotLit{0%{opacity:.1;scale:.4}55%{opacity:1;scale:1.9}100%{opacity:.95;scale:1}}
+.tn-sea{font:500 13px var(--font-d);fill:rgba(16,35,26,.38)}
+.map .glowbg{position:absolute;left:18%;top:10%;width:64%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(168,215,122,.45),rgba(168,215,122,0) 66%)}
+.mp-a{left:0;top:30%}
+.mp-b{right:0;bottom:20%}
+.mp-a b{font-size:20px}
+
+
+/* ───────── the light hero (designs 1 to 7): cream ground, dark words, the art beside the copy ───────── */
+.trust,.stats-sec,.hero-bg,.scroll-cue,.hero-visual:empty{display:none}
+.hl .hero{overflow:visible;align-items:center;min-height:min(100svh,980px);padding-block:calc(var(--head) + clamp(28px,5vh,64px)) clamp(88px,11vh,136px);background:transparent}
+.hl .hero-photo,.hl .hero-shade,.hl .hero-stats{display:none}
+.hl .hero-bg{display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.hero-bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(16,35,26,.13) 1.2px,transparent 1.6px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse 46% 60% at 28% 46%,#000,transparent 72%);mask-image:radial-gradient(ellipse 46% 60% at 28% 46%,#000,transparent 72%)}
+.orb{position:absolute;border-radius:50%}
+.orb-1{width:min(64vw,940px);aspect-ratio:1;left:-12vw;top:-18vw;background:radial-gradient(circle,rgba(168,215,122,.42),rgba(168,215,122,0) 66%);animation:breathe 14s ease-in-out infinite alternate}
+.orb-2{width:min(42vw,600px);aspect-ratio:1;right:-12vw;bottom:-16vw;background:radial-gradient(circle,rgba(240,181,74,.2),rgba(240,181,74,0) 66%);animation:breathe 18s -6s ease-in-out infinite alternate-reverse}
+@keyframes breathe{to{scale:1.1;translate:2vw 1.5vw}}
+@keyframes chipIn{from{opacity:0;scale:.8}}
+
+.hl .hero-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;align-content:normal;gap:clamp(32px,5vw,88px)}
+.hl .hero-copy{max-width:none}
+.hl .eyebrow{background:rgba(255,255,255,.7);border-color:rgba(78,154,46,.18);color:var(--forest-3);box-shadow:0 8px 20px -14px rgba(11,40,24,.4);backdrop-filter:none;-webkit-backdrop-filter:none}
+.hl .hero-title{color:var(--forest)}
+.hl .hero-title em,.hl .hero-title .dot{color:var(--leaf)}
+.hl .hero-title em::after{background:rgba(124,188,79,.28)}
+.hl .lead{color:var(--muted)}
+.hl .hero .btn-leaf{background:var(--forest);color:#fff;box-shadow:0 16px 34px -16px rgba(11,40,24,.7)}
+.hl .hero .btn-leaf:hover{background:var(--forest-3)}
+.hl .hero .btn-ghost-light{border-color:rgba(16,35,26,.7);color:var(--ink)}
+.hl .hero .btn-ghost-light:hover{background:var(--ink);color:var(--cream)}
+.hl .trust{display:flex;align-items:center;gap:14px;margin-top:32px;color:var(--muted);font-size:15px}
+.trust-dots{display:flex}
+.trust-dots i{width:32px;height:32px;border-radius:50%;border:3px solid var(--cream);margin-inline-start:-11px;background:linear-gradient(135deg,var(--leaf-3),var(--leaf));box-shadow:0 6px 12px -8px rgba(11,40,24,.6)}
+.trust-dots i:first-child{margin-inline-start:0}
+.trust-dots i:nth-child(2){background:linear-gradient(135deg,#f7cd6e,#e39a35)}
+.trust-dots i:nth-child(3){background:linear-gradient(135deg,var(--forest-3),var(--forest))}
+.hero-visual{position:relative;justify-self:center;width:min(100%,620px,calc(100svh - var(--head) - 150px));min-width:min(100%,380px);aspect-ratio:1}
+.hl .scroll-cue{position:absolute;left:50%;bottom:30px;translate:-50% 0;display:flex;justify-content:center;width:28px;height:44px;padding-top:8px;border-radius:16px;border:1.5px solid rgba(16,35,26,.32);animation:chipIn 1s 2s var(--ease-out) backwards}
+.scroll-cue span{width:4px;height:8px;border-radius:4px;background:var(--leaf);animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{opacity:0;translate:0 -2px}40%{opacity:1}100%{opacity:0;translate:0 14px}}
+
+/* the header sits on cream, so its words are dark again */
+.hl .site-head:not(.scrolled) .brand-word{color:var(--forest)}
+.hl .site-head:not(.scrolled) .menu a{color:var(--ink)}
+.hl .site-head:not(.scrolled) .menu a:hover{color:var(--leaf)}
+.hl .site-head:not(.scrolled)::after{opacity:1}
+.hl.menu-open .site-head:not(.scrolled) .brand-word{color:#fff}
+
+/* the four key figures get their own row of cards under the light hero */
+.hl .stats-sec{display:block;position:relative;z-index:2;padding-bottom:var(--sec-sm)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,28px)}
+.stat{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(28px,3vw,40px) 16px clamp(24px,2.6vw,34px);border-radius:var(--r);background:var(--card);box-shadow:inset 0 1px 0 rgba(255,255,255,.7);transition:box-shadow .45s,background .45s}
+.stat:hover{background:#fff;box-shadow:0 24px 44px -24px rgba(11,40,24,.35)}
+.stat:hover .ic-tile{rotate:-6deg;scale:1.06}
+/* the figure is sized to its card as well (cqi), so «10 ملايين» stays inside on the narrowest phones */
+.stat{container-type:inline-size}
+.stat-v{display:block;margin-bottom:6px;font:800 min(clamp(28px,2.8vw,42px),22cqi)/1.25 var(--font-d);color:var(--forest);white-space:nowrap}
+.stat-l{display:block;font-size:15px;line-height:1.6;color:var(--muted)}
+
+/* ───────── the picker: numbers 1 to 8 in the header ───────── */
+.pick{position:relative;transition:opacity .3s}
+.pick-btn{display:flex;align-items:center;gap:10px;height:46px;padding-inline:16px 7px;border-radius:999px;border:0;background:var(--forest);color:#fff;font:500 15px var(--font-d);cursor:pointer;box-shadow:0 10px 22px -12px rgba(11,40,24,.6),inset 0 0 0 1px rgba(255,255,255,.12);transition:background .25s,box-shadow .25s}
+.pick-btn:hover{background:var(--forest-3)}
+.pick-btn svg{width:18px;height:18px;color:var(--leaf-3)}
+.pick-btn b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--leaf-2);color:var(--forest);font:700 15px var(--font-d);transition:scale .4s var(--ease)}
+.pick-btn:hover b{scale:1.08}
+.pick-list{position:absolute;z-index:2;inset-inline-start:0;top:calc(100% + 8px);width:236px;margin:0;padding:8px;list-style:none;background:#fff;border-radius:20px;box-shadow:0 24px 50px -20px rgba(11,40,24,.4);opacity:0;translate:0 -8px;pointer-events:none;transition:opacity .25s,translate .3s var(--ease)}
+.pick.open .pick-list{opacity:1;translate:0 0;pointer-events:auto}
+.pick-list li{display:flex;align-items:center;gap:12px;padding:6px 8px;border-radius:14px;cursor:pointer;font:500 15px var(--font-d);color:var(--ink);transition:background .2s}
+.pick-list li:hover{background:var(--cream)}
+.pick-list li b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--cream-2);color:var(--forest);font:700 13.5px var(--font-d);transition:background .2s,color .2s}
+.pick-list li[aria-selected=true]{font-weight:600;color:var(--forest)}
+.pick-list li[aria-selected=true] b{background:var(--forest);color:#fff}
+
+@media (max-width:1180px){
+  .menu-open .pick{opacity:0;pointer-events:none}
+}
+@media (max-width:980px){
+  .hl .hero{min-height:0;padding-block:calc(var(--head) + 36px) var(--sec-sm)}
+  .hl .hero-grid{grid-template-columns:1fr;gap:56px}
+  .hl .hero .cta-row,.hl .trust{justify-content:center}
+  .hl .hero-visual{width:min(100%,560px);min-width:0}
+  .hl .scroll-cue{display:none}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){
+  /* the language list is in the phone menu, so the header keeps the logo, the numbers and the burger */
+  .head-tools .lang{display:none}
+  .pick-word{display:none}
+  .pick-btn{height:44px;gap:8px;padding-inline:12px 6px}
+  .pick-btn b{width:32px;height:32px}
+  .pick-list{width:220px}
+  .hl .trust{margin-top:24px;font-size:14px}
+  .trust-dots i{width:28px;height:28px}
+  .hl .hero-grid{gap:44px}
+  .hl .hero-visual{width:100%}
+  .stats{gap:12px}
+  .stat{padding:22px 10px 20px}
+  .stat-l{font-size:13.5px}
+}
+
+/* ───────── responsive ───────── */
+@media (max-width:980px){
+  .hero-visual.branch{translate:0 4%}
+}
+@media (max-width:600px){
+  .gchip{gap:7px;padding-block:6px;padding-inline:6px 12px;border-radius:14px}
+  .gchip>img{width:32px;height:32px;padding:3px;border-radius:9px}
+  .gchip b{font-size:13.5px}
+  .gchip span{font-size:11px}
+  .ob-chip b,.fd-count b,.mp-a b{font-size:15px}
+  .cr-lab{font-size:12.5px;padding-inline:4px 12px}
+  .cr-lab img{width:24px;height:24px}
+  .branch .ol figcaption{font-size:11.5px;bottom:-12px}
+  .branch .ol figcaption img{width:20px;height:20px}
+  .branch .ol>img{border-width:3px}
+  .fan .card{border-radius:18px;border-width:4px}
+  .fan .card figcaption{font-size:11.5px;bottom:8px}
+  .fan .card figcaption img{width:20px;height:20px}
+  .seal2 text{font-size:17px}
+  .bento .b{border-radius:18px}
+  .b-stat small,.b-tn small{font-size:10.5px}
+  .b-photo .bchip{font-size:11.5px;inset-inline-start:8px;bottom:8px}
+  .b-photo .bchip img{width:22px;height:22px}
+  .b-fam .btag{font-size:11.5px}
+  .b-bars small{font-size:10px}
+  .field .fd-frame{inset:2% 6% 4%;border-width:6px}
+}
+
+/* the narrowest phones (320 px): in the bar of figures on the photo (hero 8) the picture sits above its number, so
+   «10 ملايين» has the whole cell to itself */
+@media (max-width:350px){
+  .hs{flex-direction:column;align-items:flex-start;gap:8px}
+  .hs img{width:34px;height:34px;padding:4px;border-radius:11px}
+}

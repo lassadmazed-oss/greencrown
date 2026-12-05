@@ -1,0 +1,139 @@
+/* Green Crown · languages (assets/i18n.js): the switcher, and what changes when the page reads left to right.
+   The base CSS is written for Arabic, right to left, mostly with logical properties (inset-inline, padding-inline),
+   which turn by themselves. This file holds the rest: arrows, nudges and slides that point "forward". */
+
+/* until the page reads in its language, it stays hidden (i18n.js lifts this, 2.5 s at most) */
+.i18n-wait body{visibility:hidden}
+
+/* ───────── the switcher: languages not ready yet carry a «قريبًا» tag and can't be picked ───────── */
+.soon{display:inline-block;padding:2px 7px;border-radius:999px;background:rgba(124,188,79,.14);color:var(--leaf);font:600 10.5px/1.4 var(--font-d);letter-spacing:0;white-space:nowrap}
+.lang-list li{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lang-list li[aria-disabled=true]{cursor:default;color:rgba(16,35,26,.45)}
+.lang-list li[aria-disabled=true]:hover{background:transparent}
+.mnav-langs button{position:relative}
+.mnav-langs button[aria-disabled=true]{cursor:default;color:rgba(232,239,228,.45);border-style:dashed}
+.mnav-langs .soon{position:absolute;top:-9px;inset-inline-end:-4px;padding:1px 6px;background:var(--forest-3,#1a4a2d);border:1px solid rgba(255,255,255,.14);color:var(--leaf-2,#a8d77a);font-size:9.5px}
+
+/* ───────── left to right: the header ───────── */
+/* the Arabic header puts its tools first (on the right) and the logo last (on the left); in French the logo
+   stays on the left and the tools go to the right, the usual place for both */
+[dir=ltr] .brand{order:1;margin-inline-start:0}
+[dir=ltr] .head-tools{order:3}
+/* French words are longer: the menu tightens a little on smaller laptops */
+@media (max-width:1400px){
+  :lang(fr) .menu{gap:clamp(14px,1.45vw,30px)}
+  :lang(fr) .menu a{font-size:15px}
+}
+/* when the tools beside it don't fit as well, assets/main.js tightens the header (fit-1… in styles.css) */
+
+/* ───────── French type: Latin letters sit tighter than Arabic, so the lines close up a little ───────── */
+/* the hero's longest French line («plantés ensemble.») is 9.5 em wide: the title is sized to fit it in its column */
+:lang(fr) .hero-title{font-size:min(clamp(44px,min(6.4vw,10.5vh),96px),10.2cqi)}
+@media (max-width:600px){:lang(fr) .hero-title{font-size:min(10.2cqi,60px)}}
+/* the figures as cards (heroes 1 to 7): «10 millions» is longer than «10 ملايين», so it gets a smaller share of its
+   card's width (the card is the container, heroes.css) and never leaves it on a narrow phone */
+:lang(fr) .stat-v{font-size:min(clamp(28px,2.8vw,42px),16.5cqi)}
+/* the steps: on the narrowest phones (320 px) the longest word of a title («Comprendre») gets room beside its picture,
+   and a word that still could not fit would break rather than leave the card */
+:lang(fr) .jr-head>div{min-width:0}
+:lang(fr) .jr-card h3{overflow-wrap:anywhere}
+@media (max-width:350px){
+  :lang(fr) .jr-head{gap:12px}
+  :lang(fr) .jr-ic{width:48px}
+  :lang(fr) .jr-card h3{font-size:18px}
+}
+/* the hero's four figures on a phone: «10 millions» is too wide beside its icon, so the icon sits on top */
+@media (max-width:440px){
+  :lang(fr) .hs{flex-direction:column;align-items:flex-start;gap:8px}
+  :lang(fr) .hs img{width:34px;height:34px;padding:4px;border-radius:11px}
+}
+/* the three reasons side by side on a laptop: the French title takes three lines and the text climbs over the faces,
+   so the photo cards grow taller, the title a little smaller, and the shade starts higher behind the words */
+@media (min-width:981px){
+  :lang(fr) .win{min-height:clamp(560px,46vw,690px)}
+  :lang(fr) .win h3{font-size:clamp(21px,1.75vw,25px)}
+  :lang(fr) .dark .win p{font-size:15px}
+  :lang(fr) .win::before{background:linear-gradient(180deg,rgba(8,30,18,0) 26%,rgba(8,30,18,.6) 48%,rgba(8,30,18,.96) 100%)}
+}
+/* the three reasons, as a slider on phones and tablets: the French text is a third longer, so the photo cards
+   grow taller and the text a little smaller, and the tag stays inside the card */
+@media (max-width:980px){
+  :lang(fr) .win{aspect-ratio:4/6.4}
+  :lang(fr) .dark .win p{font-size:14.5px;line-height:1.6}
+  :lang(fr) .win-tag{margin-bottom:14px}
+}
+:lang(fr) body{line-height:1.6}
+:lang(fr) :is(h2,h3){line-height:1.25}
+:lang(fr) .lead{line-height:1.7}
+:lang(fr) :is(.role p,.ex p,.jr-card p,.dark .win p,.why-card p){line-height:1.65}
+
+/* ───────── left to right: the plan's motto over the wave ───────── */
+/* the wave rises to the right; the Arabic motto sits on its low, left end, so the French one stays there too */
+[dir=ltr] .slogan{flex-direction:row}
+
+/* ───────── left to right: the hero ───────── */
+/* the photo hero puts its words over the dark side of the picture, away from the tree: in French the words are on
+   the left, so the photo is mirrored (the tree goes right) and the shade darkens the left side instead */
+[dir=ltr] .hero-photo{transform:scaleX(-1)}
+@media (min-width:981px){
+  [dir=ltr] .hero-shade{background:linear-gradient(90deg,rgba(7,28,17,.94) 0%,rgba(7,28,17,.75) 34%,rgba(7,28,17,.12) 72%),linear-gradient(0deg,rgba(7,28,17,.8),rgba(7,28,17,0) 42%)}
+}
+/* design 5 (the tiles): «10 millions» is wider than «10 ملايين», so its figure is set a little smaller */
+:lang(fr) .b-stat b{font-size:clamp(17px,1.6vw,24px)}
+
+/* ───────── left to right: what points forward turns round ───────── */
+/* the arrow is drawn pointing left (forward in Arabic); in French every arrow points right, the "back" ones left */
+[dir=ltr] :where(svg:has(> use[href="#i-arrow"])){scale:-1 1}
+[dir=ltr] .wn-prev svg,[dir=ltr] .ow-back svg{scale:1 1}
+[dir=ltr] .btn:hover svg{translate:6px 0}
+/* the green underline under the hero's last words draws from where the line starts */
+[dir=ltr] .hero-title em::after{transform-origin:left}
+[dir=ltr] .wl-item:hover .wl-go svg{translate:4px 0}
+/* the photos with one big rounded corner each side: the shape turns with the page, so the tags stay clear of it */
+[dir=ltr] :is(.plan-img,.cta-photo picture){border-radius:var(--r-big) var(--r)}
+@media (max-width:980px){[dir=ltr] .plan-img{border-radius:clamp(100px,22vw,180px) var(--r)}}
+/* the band of figures runs the other way, so its copy follows from the reading side */
+[dir=ltr] .marquee-track{animation-name:marqueeL}
+@keyframes marqueeL{to{translate:-50% 0}}
+/* the order popup's «recommended» tag: French titles are longer, so it sits on the card's top edge */
+:lang(fr) .ocs.row .oc-tag{top:-11px;box-shadow:0 6px 14px -8px rgba(11,40,24,.6)}
+/* its «nothing to pay today» badge is twice as long in French: in a narrow popup it wraps onto two lines, and the step
+   names (longer too) give way to the one line that names the step */
+@container owm (max-width:620px){
+  :lang(fr) .ow-badge{white-space:normal;border-radius:12px;align-items:baseline;padding-block:4px;text-wrap:balance}
+  :lang(fr) .ow-badge i{flex:none;translate:0 -1px}
+}
+@container owm (max-width:690px){
+  :lang(fr) .ow-dot{gap:0}
+  :lang(fr) .ow-dot span{display:none}
+  :lang(fr) .ow-count{position:static;width:auto;height:auto;overflow:visible;clip:auto;margin:8px 0 0;color:var(--forest);font:600 12.5px var(--font-d)}
+}
+/* the summary's cost lines: the French label is long, so «une seule fois» / «chaque année» sit under it, whole */
+:lang(fr) .rc-tot p:not(.big) span{display:flex;flex-direction:column}
+:lang(fr) .rc-tot small{margin:0}
+/* and its footer: «Envoyer la demande» needs the room, so «Retour» keeps only its arrow (the word stays for screen readers) */
+@media (max-width:440px){
+  :lang(fr) .ow-back{position:relative;flex:none;width:44px;padding:0;justify-content:center}
+  :lang(fr) .ow-back span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  :lang(fr) .ow-next{flex-shrink:0;gap:10px;font-size:14px}
+}
+/* a counter reads − 5 + : minus first, plus on the forward side */
+[dir=ltr] :is(.oq,.ph-step){flex-direction:row-reverse}
+/* in the films, a bar fills and a line strikes out from where the eye starts reading */
+[dir=ltr] .f-years i{transform-origin:left;background:linear-gradient(90deg,var(--leaf-2),var(--leaf))}
+[dir=ltr] .f-chip .strike{transform-origin:left}
+
+/* the journey's cards slide in from their own side */
+[dir=ltr] .js .jr-step .jr-card.reveal{translate:-44px 0}
+[dir=ltr] .js .jr-step:nth-child(even) .jr-card.reveal{translate:44px 0}
+[dir=ltr] .js .jr-step .jr-card.reveal.in{translate:0 0}
+
+/* the order popup: the next step comes in from the reading side, and the arrow nudges and flies forward */
+[dir=ltr] .ow-step{animation-name:stInL}
+[dir=ltr] .ow-step.back{animation-name:stBackL}
+[dir=ltr] .ow-next.nudge svg{animation-name:nudgeAL}
+[dir=ltr] .ow-next.sending svg{animation-name:flyL}
+@keyframes stInL{from{opacity:0;transform:translateX(30px)}}
+@keyframes stBackL{from{opacity:0;transform:translateX(-30px)}}
+@keyframes nudgeAL{30%{translate:6px 0}}
+@keyframes flyL{35%{translate:-8px 0}100%{translate:70px 0;opacity:0}}

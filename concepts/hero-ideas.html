@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أفكار الواجهة · Green Crown</title>
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css?v=11">
+<style>
+/* ───────── page frame ───────── */
+.ideas-top{padding:56px 0 44px;text-align:center}
+.ideas-top h1{font:800 clamp(30px,4vw,50px)/1.3 var(--font-d);color:var(--forest);margin-bottom:12px}
+.ideas-top p{color:var(--muted);font-size:17px;max-width:54ch;margin:0 auto 26px}
+.ideas-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.ideas-list a{display:inline-flex;align-items:center;gap:10px;padding-block:6px;padding-inline:6px 18px;border-radius:999px;background:#fff;border:1px solid var(--line);text-decoration:none;font:600 15px var(--font-d);color:var(--forest);transition:background .25s,translate .3s var(--ease)}
+.ideas-list a:hover{background:var(--card);translate:0 -2px}
+.ideas-list b,.cx-label b,.jump a{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--forest);color:#fff;font:700 14px var(--font-d)}
+
+.jump{position:fixed;z-index:60;bottom:16px;left:50%;translate:-50% 0;display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(11,40,24,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 20px 40px -18px rgba(0,0,0,.6)}
+.jump a{width:38px;height:38px;background:transparent;text-decoration:none;transition:background .25s,color .25s}
+.jump a.on{background:var(--leaf-2);color:var(--forest)}
+
+.cx{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:min(100svh,940px);padding:104px 0 88px;border-top:1px solid var(--line)}
+.cx-label{position:absolute;z-index:6;top:26px;inset-inline-start:var(--gut);display:flex;align-items:center;gap:10px;padding-block:6px;padding-inline:6px 18px;border-radius:999px;background:#fff;border:1px solid var(--line);font:700 15px var(--font-d);color:var(--forest);box-shadow:0 10px 24px -16px rgba(11,40,24,.4)}
+.cx-label small{font:500 13px var(--font-b);color:var(--muted)}
+.cx-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:clamp(32px,5vw,80px)}
+.cx-title{font:800 clamp(42px,min(5.4vw,9vh),84px)/1.2 var(--font-d);color:var(--forest);margin:0 0 22px}
+.cx-title em{font-style:normal;color:var(--leaf)}
+.cx-copy .eyebrow{background:rgba(255,255,255,.7);border-color:rgba(78,154,46,.18);color:var(--forest-3);box-shadow:0 8px 20px -14px rgba(11,40,24,.4)}
+.cx-lead{font-size:clamp(16.5px,1.3vw,19px);line-height:1.9;color:var(--muted);max-width:36ch;margin-bottom:34px}
+.cx-cta{display:flex;flex-wrap:wrap;gap:12px}
+.vis{position:relative;justify-self:center;width:min(100%,600px,calc(100svh - 190px));min-width:min(100%,340px);aspect-ratio:1}
+.cx:not(.on) .vis,.cx:not(.on) .cx-copy,.cx:not(.on) .cs-bar{visibility:hidden}
+.on .cx-copy>*{animation:rise2 .9s var(--ease-out) backwards}
+.on .cx-copy>:nth-child(2){animation-delay:.08s}
+.on .cx-copy>:nth-child(3){animation-delay:.16s}
+.on .cx-copy>:nth-child(4){animation-delay:.24s}
+@keyframes rise2{from{opacity:0;translate:0 26px}}
+@keyframes chipIn2{from{opacity:0;scale:.8;translate:0 12px}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes breathe2{to{scale:1.08;opacity:.8}}
+@keyframes bob2{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+
+/* shared little glass chip */
+.gchip{position:absolute;z-index:5;display:flex;align-items:center;gap:10px;padding-block:8px;padding-inline:8px 18px;border-radius:18px;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 20px 40px -22px rgba(11,40,24,.55);white-space:nowrap}
+.gchip>img{width:42px;height:42px;padding:4px;border-radius:12px;background:var(--cream)}
+.gchip b{display:block;font:700 16px/1.35 var(--font-d);color:var(--forest);font-variant-numeric:tabular-nums}
+.gchip span{display:block;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.on .gchip{animation:chipIn2 .9s var(--d,1.2s) var(--ease-out) backwards}
+
+/* ───────── 1 · crown: the logo itself frames three photos ───────── */
+.crown .cr-sun{position:absolute;left:20%;top:-2%;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(247,205,110,.6),rgba(247,205,110,0) 66%);animation:breathe2 7s ease-in-out infinite alternate}
+.crown-svg{position:absolute;left:0;top:8%;width:100%;height:auto;aspect-ratio:100/82;overflow:visible;filter:drop-shadow(0 26px 30px rgba(11,40,24,.32))}
+.crown .pc{transform-box:fill-box;transform-origin:50% 50%;transition:translate .8s var(--ease)}
+.crown .edge{fill:none;stroke:rgba(255,255,255,.7);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.crown .kb{transform-box:fill-box;transform-origin:50% 50%;animation:kb2 18s ease-in-out infinite alternate}
+@keyframes kb2{to{scale:1.14}}
+.on .crown .pc-d{animation:pcD 1.4s .15s var(--ease-out) backwards}
+.on .crown .pc-l{animation:pcL 1.4s .45s var(--ease-out) backwards}
+.on .crown .pc-r{animation:pcR 1.4s .6s var(--ease-out) backwards}
+@keyframes pcD{from{opacity:0;translate:0 -20px;rotate:45deg;scale:.4}}
+@keyframes pcL{from{opacity:0;translate:-28px 16px;rotate:-24deg}}
+@keyframes pcR{from{opacity:0;translate:28px 16px;rotate:24deg}}
+.crown:hover .pc-l{translate:-1.8px 1.2px}
+.crown:hover .pc-r{translate:1.8px 1.2px}
+.crown:hover .pc-d{translate:0 -1.8px}
+.cr-lab{position:absolute;z-index:4;display:inline-flex;align-items:center;gap:8px;padding-block:5px;padding-inline:5px 16px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 14px 30px -16px rgba(11,40,24,.55);font:700 14px var(--font-d);color:var(--forest)}
+.cr-lab img{width:30px;height:30px}
+.on .cr-lab{animation:chipIn2 .8s var(--d) var(--ease-out) backwards}
+.cr-l1{left:63%;top:13%}
+.cr-l2{left:2%;top:76%}
+.cr-l3{right:2%;top:76%}
+
+/* ───────── 2 · branch: every olive is a story ───────── */
+.vis.branch{translate:0 7%}
+.branch svg.br{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.br-stem{fill:none;stroke:#6f6b45;stroke-width:9;stroke-linecap:round}
+.br-hi{fill:none;stroke:rgba(255,255,255,.28);stroke-width:2;stroke-linecap:round}
+.br-twig{fill:none;stroke:#6f6b45;stroke-width:4;stroke-linecap:round}
+.br-stem,.br-hi,.br-twig{stroke-dasharray:1;stroke-dashoffset:1}
+.on .br-stem,.on .br-hi{animation:draw 1.6s .1s var(--ease-out) forwards}
+.on .br-twig{animation:draw .8s 1s var(--ease-out) forwards}
+.lfu{transform-box:fill-box;transform-origin:0 50%}
+.on .lfu{animation:leafPop .8s var(--d) cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes leafPop{from{scale:0}}
+.ol{position:absolute;z-index:2;margin:0;aspect-ratio:4/4.9;transform-origin:50% 0;rotate:var(--r,0deg)}
+.ol>img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:5px solid #fffdf7;box-shadow:0 24px 40px -18px rgba(11,40,24,.6)}
+.ol::after{content:"";position:absolute;inset:9% 50% 58% 16%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.5),rgba(255,255,255,0) 70%);pointer-events:none}
+.ol figcaption{position:absolute;left:50%;bottom:-14px;translate:-50% 0;display:flex;align-items:center;gap:6px;padding-block:4px;padding-inline:4px 12px;border-radius:999px;background:#fff;font:700 13px var(--font-d);color:var(--forest);white-space:nowrap;box-shadow:0 10px 20px -12px rgba(11,40,24,.6);rotate:calc(var(--r,0deg) * -1)}
+.ol figcaption img{width:24px;height:24px}
+.on .ol{animation:olIn 1s var(--d) var(--ease-out) backwards,olSway 5s calc(var(--d) + 1s) ease-in-out infinite alternate}
+@keyframes olIn{from{opacity:0;scale:.3}}
+@keyframes olSway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.br-chip{left:0;top:4%}
+
+/* ───────── 3 · orbit: the year around one tree ───────── */
+.orbit .ring{position:absolute;border-radius:50%;border:2px dashed rgba(78,154,46,.55);animation:spin var(--t) linear infinite}
+.orbit .r1{inset:17%}
+.orbit .r2{inset:8%;animation-direction:reverse}
+.orbit .r3{inset:0;border-style:solid;border-color:rgba(78,154,46,.32);background:radial-gradient(circle,rgba(168,215,122,.22),rgba(168,215,122,0) 70%)}
+.orbit .pl{position:absolute;left:calc(50% + 50% * cos(var(--a)));top:calc(50% + 50% * sin(var(--a)));aspect-ratio:1;translate:-50% -50%;display:grid;place-items:center;border-radius:30%;background:linear-gradient(160deg,#fff,#f1ede2);box-shadow:0 16px 30px -16px rgba(11,40,24,.55),inset 0 0 0 1px rgba(16,35,26,.05);animation:spin var(--t) linear infinite reverse}
+.orbit .r3 .pl{width:14%}
+.orbit .r2 .pl{width:16.6%;animation-direction:normal}
+.orbit .pl img{width:74%}
+.orbit .dot{position:absolute;left:calc(50% + 50% * cos(var(--a)));top:calc(50% + 50% * sin(var(--a)));width:4.5%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:var(--leaf-2);box-shadow:0 0 0 6px rgba(124,188,79,.18)}
+.orbit .core{position:absolute;inset:25%;margin:0;border-radius:50%;overflow:hidden;border:8px solid #fffdf7;box-shadow:0 40px 70px -30px rgba(11,40,24,.6)}
+.orbit .core img{width:100%;height:100%;object-fit:cover;object-position:40% 50%;animation:kb3 20s ease-in-out infinite alternate}
+@keyframes kb3{to{scale:1.15}}
+.orbit .ob-glow{position:absolute;inset:23%;border-radius:50%;animation:pulse2 2.8s ease-out infinite}
+@keyframes pulse2{from{box-shadow:0 0 0 0 rgba(124,188,79,.45)}to{box-shadow:0 0 0 46px rgba(124,188,79,0)}}
+.on .orbit .ring{animation:ringIn 1.2s var(--d) var(--ease-out) backwards,spin var(--t) linear infinite}
+.on .orbit .r2{animation:ringIn 1.2s var(--d) var(--ease-out) backwards,spin var(--t) linear infinite reverse}
+@keyframes ringIn{from{opacity:0;scale:.7}}
+.on .orbit .core{animation:pop2 1s .1s var(--ease-out) backwards}
+@keyframes pop2{from{opacity:0;scale:.5}}
+.ob-chip{left:50%;top:71%;translate:-50% 0;background:var(--forest);border-color:var(--forest)}
+.ob-chip b{color:#fff;font-size:22px}
+.ob-chip span{color:var(--leaf-3)}
+
+/* ───────── 4 · fan: three faces, one olive ───────── */
+.fan .fan-sun{position:absolute;left:12%;top:2%;width:76%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 45%,rgba(251,222,150,.85),rgba(251,222,150,0) 68%)}
+.fan .fan-ring{position:absolute;left:16%;top:6%;width:68%;aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(78,154,46,.35);animation:spin 80s linear infinite}
+.fan .card{position:absolute;left:27%;top:10%;width:46%;aspect-ratio:3/4.3;margin:0;border-radius:24px;overflow:hidden;border:5px solid #fffdf7;box-shadow:0 30px 60px -28px rgba(11,40,24,.65);transform-origin:50% 92%;transform:translate(var(--tx),var(--ty)) rotate(var(--rt));transition:transform .7s var(--ease)}
+.fan .card img{width:100%;height:100%;object-fit:cover;transition:scale 1s var(--ease-out)}
+.fan .card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(8,30,18,.7));pointer-events:none}
+.fan .card figcaption{position:absolute;z-index:1;left:50%;bottom:12px;translate:-50% 0;display:flex;align-items:center;gap:6px;padding-block:4px;padding-inline:4px 14px;border-radius:999px;background:rgba(255,255,255,.94);font:700 13.5px var(--font-d);color:var(--forest);white-space:nowrap}
+.fan .card figcaption img{width:26px;height:26px}
+.fan:hover .k1{--tx:-58%;--rt:-16deg}
+.fan:hover .k2{--tx:58%;--rt:16deg}
+.fan .card:hover{--ty:-6%;z-index:4}
+.fan .card:hover img{scale:1.06}
+.on .fan .card{animation:deal 1.1s var(--d) var(--ease-out) backwards}
+@keyframes deal{from{opacity:0;transform:translate(0,28%) rotate(0deg) scale(.85)}}
+.seal2{position:absolute;z-index:5;right:3%;top:2%;width:22%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--forest);box-shadow:0 20px 40px -16px rgba(11,40,24,.65)}
+.seal2 svg.ring2{position:absolute;inset:0;width:100%;height:100%;animation:spin 26s linear infinite}
+.seal2 text{font:600 15px var(--font-d);letter-spacing:1.4px;fill:var(--leaf-3);direction:ltr}
+.seal2 .sl{width:44%;height:auto;aspect-ratio:100/70}
+.on .seal2{animation:sealIn 1.2s 1.1s var(--ease-out) backwards}
+@keyframes sealIn{from{opacity:0;rotate:-120deg;scale:.4}}
+.fan-chip{left:50%;bottom:3%;translate:-50% 0}
+
+/* ───────── 5 · bento: the project at a glance ───────── */
+.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:3.2%;grid-template-areas:"p p s" "p p f" "r t f"}
+.bento .b{position:relative;margin:0;overflow:hidden;border-radius:26px;box-shadow:0 24px 44px -28px rgba(11,40,24,.55);transition:translate .5s var(--ease),box-shadow .5s}
+.bento .b:hover{translate:0 -6px;box-shadow:0 34px 54px -28px rgba(11,40,24,.6)}
+.bento .b>img.cov{width:100%;height:100%;object-fit:cover;transition:scale 1.2s var(--ease-out)}
+.bento .b:hover>img.cov{scale:1.06}
+.b-photo{grid-area:p}
+.b-photo .bchip{position:absolute;inset-inline-start:14px;bottom:14px;display:flex;align-items:center;gap:8px;padding-block:5px;padding-inline:5px 16px;border-radius:999px;background:rgba(255,255,255,.92);font:600 13.5px var(--font-d);color:var(--forest)}
+.b-photo .bchip img{width:28px;height:28px}
+.b-stat{grid-area:s;display:flex;flex-direction:column;justify-content:space-between;padding:8% 10%;background:radial-gradient(120% 90% at 100% 0%,var(--forest-3),var(--forest))}
+.b-stat img{width:38%}
+.b-stat b{display:block;font:800 clamp(20px,2.2vw,30px)/1.15 var(--font-d);color:#fff;white-space:nowrap}
+.b-stat small{display:block;color:var(--leaf-3);font-size:12.5px;line-height:1.5}
+.b-fam{grid-area:f}
+.b-fam .btag{position:absolute;inset-inline-start:10px;top:10px;display:flex;align-items:center;gap:6px;padding-block:4px;padding-inline:4px 12px;border-radius:999px;background:rgba(255,255,255,.92);font:700 13px var(--font-d);color:var(--forest)}
+.b-fam .btag img{width:24px;height:24px}
+.b-bars{grid-area:r;display:flex;flex-direction:column;justify-content:flex-end;gap:8%;padding:10% 10% 9%;background:#fffdf7}
+.b-bars .bars{flex:1;display:flex;align-items:flex-end;gap:9%}
+.b-bars i{flex:1;height:max(5%,calc(var(--h) * 1%));border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--leaf-2),var(--leaf) 70%,var(--forest-3));transform-origin:bottom}
+.on .b-bars i{animation:barUp 1.1s calc(.8s + var(--i) * .12s) var(--ease-out) backwards}
+@keyframes barUp{from{scale:1 0}}
+.b-bars small{display:flex;justify-content:space-between;font:600 12px var(--font-d);color:var(--muted)}
+.b-tn{grid-area:t;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;background:linear-gradient(160deg,var(--leaf-3),var(--leaf-2))}
+.b-tn img{width:44%}
+.b-tn b{font:800 clamp(20px,2.2vw,28px)/1 var(--font-d);color:var(--forest)}
+.b-tn small{font:600 13px var(--font-d);color:var(--forest-3)}
+.on .bento .b{animation:tile .9s var(--d) var(--ease-out) backwards}
+@keyframes tile{from{opacity:0;scale:.86;translate:0 20px}}
+
+/* ───────── 6 · field: watch the orchard get planted ───────── */
+.field .fd-frame{position:absolute;inset:2% 10% 4%;overflow:hidden;border-radius:999px 999px 40px 40px;border:8px solid #fffdf7;box-shadow:0 40px 80px -36px rgba(11,40,24,.6);background:#f6cf8e}
+.field .fd-frame svg{display:block;width:100%;height:100%}
+.f-tree{transform-box:fill-box;transform-origin:50% 100%}
+.on .f-tree{animation:treeUp .7s var(--d) cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes treeUp{from{scale:0}}
+.f-sun{animation:sunUp 2s .2s var(--ease-out) backwards}
+.f-glow{animation:breathe2 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes sunUp{from{translate:0 80px}}
+.f-cloud{animation:cloud 40s linear infinite alternate}
+@keyframes cloud{from{translate:-60px 0}to{translate:80px 0}}
+.fd-count{left:0;bottom:12%}
+.fd-year{right:0;top:22%}
+.fd-count b{font-size:20px}
+
+/* ───────── 7 · map: ten million dots across Tunisia ───────── */
+.map .tn{position:absolute;top:1%;left:50%;height:98%;width:auto;aspect-ratio:380/760;translate:-50% 0;overflow:visible}
+.tn-land{fill:url(#tnG);opacity:0}
+.on .tn-land{animation:fadeIn 1s .7s ease forwards}
+@keyframes fadeIn{to{opacity:1}}
+.tn-edge{fill:none;stroke:var(--leaf-2);stroke-width:2.2;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.on .tn-edge{animation:draw 2.2s var(--ease-out) forwards}
+.tn-dot{fill:var(--leaf-3);opacity:0;transform-box:fill-box;transform-origin:center}
+.on .tn-dot{animation:dotLit .7s var(--d) ease-out forwards}
+@keyframes dotLit{0%{opacity:.1;scale:.4}55%{opacity:1;scale:1.9}100%{opacity:.95;scale:1}}
+.tn-sea{font:500 13px var(--font-d);fill:rgba(16,35,26,.38)}
+.map .glowbg{position:absolute;left:18%;top:10%;width:64%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(168,215,122,.45),rgba(168,215,122,0) 66%)}
+.mp-a{left:0;top:30%}
+.mp-b{right:0;bottom:20%}
+.mp-a b{font-size:20px}
+
+/* ───────── 8 · cinematic: the orchard is the page ───────── */
+.cine{flex-direction:column;justify-content:center;align-items:stretch;min-height:min(100svh,980px);padding:120px 0 44px;border-top:0}
+.cine-bg{position:absolute;inset:0;z-index:-2}
+.cine-bg img{width:100%;height:100%;object-fit:cover;object-position:30% 50%;animation:kb3 26s ease-in-out infinite alternate}
+.cine-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,rgba(7,28,17,.94) 0%,rgba(7,28,17,.75) 34%,rgba(7,28,17,.12) 72%),linear-gradient(0deg,rgba(7,28,17,.8),rgba(7,28,17,0) 42%)}
+.cine .cx-copy{max-width:640px}
+.cine .cx-title{color:#fff}
+.cine .cx-title em{color:var(--leaf-3)}
+.cine .cx-lead{color:rgba(232,239,228,.86)}
+.cine .eyebrow{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff;box-shadow:none}
+.cine .cx-label{background:rgba(255,255,255,.92)}
+.cine-stats{margin-top:clamp(48px,9vh,110px)}
+.cs-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;overflow:hidden;border-radius:26px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.cs{display:flex;align-items:center;gap:14px;padding:20px 22px;background:rgba(7,28,17,.42)}
+.cs img{width:48px;height:48px;padding:5px;border-radius:14px;background:var(--cream);flex:none}
+.cs b{display:block;font:800 24px/1.25 var(--font-d);color:#fff}
+.cs span{display:block;font-size:13.5px;line-height:1.5;color:rgba(232,239,228,.75)}
+.on .cs-bar{animation:rise2 1s .5s var(--ease-out) backwards}
+
+/* ───────── responsive ───────── */
+@media (max-width:980px){
+  .cx{min-height:0;padding:96px 0 80px}
+  .cx-grid{grid-template-columns:1fr;gap:52px}
+  .cx-copy{text-align:center}
+  .cx-lead{margin-inline:auto}
+  .cx-cta{justify-content:center}
+  .vis{width:min(100%,540px);min-width:0}
+  .cine{min-height:min(100svh,900px);justify-content:flex-end}
+  .cine-shade{background:linear-gradient(0deg,rgba(7,28,17,.96) 0%,rgba(7,28,17,.8) 45%,rgba(7,28,17,.25) 80%,rgba(7,28,17,.1))}
+  .cine .cx-copy{max-width:none}
+  .cs-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){
+  .cx-label{top:20px}
+  .cx-label small{display:none}
+  .cx-title{font-size:clamp(38px,11vw,54px)}
+  .cx-lead{font-size:16px}
+  .cx-cta .btn{flex:1 1 auto;height:54px;padding-inline:20px;font-size:15.5px}
+  .gchip{gap:7px;padding-block:6px;padding-inline:6px 12px;border-radius:14px}
+  .gchip>img{width:32px;height:32px;padding:3px;border-radius:9px}
+  .gchip b{font-size:13.5px}
+  .gchip span{font-size:11px}
+  .ob-chip b,.fd-count b,.mp-a b{font-size:15px}
+  .cr-lab{font-size:12.5px;padding-inline:4px 12px}
+  .cr-lab img{width:24px;height:24px}
+  .ol figcaption{font-size:11.5px;bottom:-12px}
+  .ol figcaption img{width:20px;height:20px}
+  .ol>img{border-width:3px}
+  .fan .card{border-radius:18px;border-width:4px}
+  .fan .card figcaption{font-size:11.5px;bottom:8px}
+  .fan .card figcaption img{width:20px;height:20px}
+  .seal2 text{font-size:17px}
+  .bento .b{border-radius:18px}
+  .b-stat small,.b-tn small{font-size:10.5px}
+  .b-photo .bchip{font-size:11.5px;inset-inline-start:8px;bottom:8px}
+  .b-photo .bchip img{width:22px;height:22px}
+  .b-fam .btag{font-size:11.5px}
+  .b-bars small{font-size:10px}
+  .field .fd-frame{inset:2% 6% 4%;border-width:6px}
+  .cs{padding:14px;gap:10px}
+  .cs img{width:38px;height:38px}
+  .cs b{font-size:18px}
+  .cs span{font-size:12px}
+  .jump a{width:34px;height:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lgD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb548"/><stop offset="1" stop-color="#1f6b31"/></linearGradient>
+    <linearGradient id="lgL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9bd162"/><stop offset="1" stop-color="#3f9a3a"/></linearGradient>
+    <linearGradient id="gLeaf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f8a35"/><stop offset=".6" stop-color="#7fb257"/><stop offset="1" stop-color="#a9cf86"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 100 70">
+      <path d="M50 2 L60 24 L50 46 L40 24 Z" fill="url(#lgD)"/>
+      <path d="M2 24 L37 31 Q45 46 50 66 Q30 60 18 46 Q8 35 2 24 Z" fill="url(#lgL)"/>
+      <path d="M18 46 Q30 60 50 66 L35 51 Q25 49 18 46 Z" fill="#1f6b31"/>
+      <path d="M98 24 L63 31 Q55 46 50 66 Q70 60 82 46 Q92 35 98 24 Z" fill="url(#lgL)"/>
+      <path d="M82 46 Q70 60 50 66 L65 51 Q75 49 82 46 Z" fill="#1f6b31"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="lfg"><path d="M0 0C22-12 70-12 100 0 70 12 22 12 0 0Z" fill="url(#gLeaf)"/><path d="M4 0H92" stroke="rgba(255,255,255,.35)" stroke-width="1.6"/></g>
+  </defs>
+</svg>
+
+<header class="ideas-top wrap">
+  <h1>ثماني أفكار لواجهة الصفحة</h1>
+  <p>كل فكرة متحرّكة وتعمل على الهاتف. مرّر لتراها في مكانها مع العنوان والأزرار، ثم قل لي رقم الفكرة التي أعجبتك (أو امزج بين فكرتين).</p>
+  <nav class="ideas-list" aria-label="الأفكار">
+    <a href="#c1"><b>1</b>التاج</a><a href="#c2"><b>2</b>غصن الحكايات</a><a href="#c3"><b>3</b>المدار</a><a href="#c4"><b>4</b>البطاقات</a>
+    <a href="#c5"><b>5</b>لمحة سريعة</a><a href="#c6"><b>6</b>الحقل</a><a href="#c7"><b>7</b>خريطة تونس</a><a href="#c8"><b>8</b>سينمائي</a>
+  </nav>
+</header>
+
+<!-- 1 · CROWN -->
+<section class="cx" id="c1">
+  <span class="cx-label"><b>1</b>التاج <small>الشعار نفسه يصبح إطارًا لثلاث صور</small></span>
+  <div class="wrap cx-grid">
+    <div class="cx-copy"></div>
+    <div class="vis crown" aria-hidden="true">
+      <span class="cr-sun"></span>
+      <svg class="crown-svg" viewBox="0 0 100 82">
+        <defs>
+          <clipPath id="cpD"><path d="M50 1 L64 29 L50 57 L36 29 Z"/></clipPath>
+          <clipPath id="cpL"><path d="M1 27 L33 35 Q42 53 49 79 Q27 73 15 58 Q5 45 1 27 Z"/></clipPath>
+          <clipPath id="cpR"><path d="M99 27 L67 35 Q58 53 51 79 Q73 73 85 58 Q95 45 99 27 Z"/></clipPath>
+        </defs>
+        <g class="pc pc-l">
+          <g clip-path="url(#cpL)"><image class="kb" href="../assets/img/win-you.webp" x="1" y="22" width="48" height="60" preserveAspectRatio="xMidYMid slice"/></g>
+          <path d="M15 58 Q27 73 49 79 L35 63 Q24 61 15 58 Z" fill="rgba(11,40,24,.5)"/>
+          <path class="edge" d="M1 27 L33 35 Q42 53 49 79 Q27 73 15 58 Q5 45 1 27 Z"/>
+        </g>
+        <g class="pc pc-r">
+          <g clip-path="url(#cpR)"><image class="kb" href="../assets/img/win-partners.webp" x="51" y="22" width="48" height="60" preserveAspectRatio="xMidYMid slice"/></g>
+          <path d="M85 58 Q73 73 51 79 L65 63 Q76 61 85 58 Z" fill="rgba(11,40,24,.5)"/>
+          <path class="edge" d="M99 27 L67 35 Q58 53 51 79 Q73 73 85 58 Q95 45 99 27 Z"/>
+        </g>
+        <g class="pc pc-d">
+          <g clip-path="url(#cpD)"><image class="kb" href="../assets/img/win-tunisia.webp" x="34" y="0" width="32" height="58" preserveAspectRatio="xMidYMid slice"/></g>
+          <path class="edge" d="M50 1 L64 29 L50 57 L36 29 Z"/>
+        </g>
+      </svg>
+      <span class="cr-lab cr-l1" style="--d:1.5s"><img src="../assets/icons/tunisia.png" alt="">لتونس</span>
+      <span class="cr-lab cr-l2" style="--d:1.7s"><img src="../assets/icons/family.png" alt="">لك</span>
+      <span class="cr-lab cr-l3" style="--d:1.9s"><img src="../assets/icons/handshake.png" alt="">للشركة</span>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · BRANCH -->
+<section class="cx" id="c2">
+  <span class="cx-label"><b>2</b>غصن الحكايات <small>كل زيتونة على الغصن صورة وحكاية</small></span>
+  <div class="wrap cx-grid">
+    <div class="cx-copy"></div>
+    <div class="vis branch" aria-hidden="true">
+      <svg class="br" viewBox="0 0 600 600">
+        <path class="br-stem" pathLength="1" d="M640 70 C540 88 470 128 410 175 C340 228 280 262 200 286 C130 307 60 318 -20 330"/>
+        <path class="br-hi" pathLength="1" d="M640 66 C540 84 470 124 410 171 C340 224 280 258 200 282 C130 303 60 314 -20 326"/>
+        <path class="br-twig" pathLength="1" d="M500 112 Q516 136 505 168"/>
+        <path class="br-twig" pathLength="1" d="M336 236 Q318 256 330 282"/>
+        <path class="br-twig" pathLength="1" d="M160 298 Q140 318 150 342"/>
+        <path class="br-twig" pathLength="1" d="M418 168 C470 232 470 300 486 374"/>
+        <g transform="translate(600 72) rotate(-118) scale(.95)"><use class="lfu" href="#lfg" style="--d:.5s"/></g>
+        <g transform="translate(548 90) rotate(-62) scale(.85)"><use class="lfu" href="#lfg" style="--d:.6s"/></g>
+        <g transform="translate(470 128) rotate(-138) scale(1.1)"><use class="lfu" href="#lfg" style="--d:.7s"/></g>
+        <g transform="translate(390 192) rotate(-96) scale(1)"><use class="lfu" href="#lfg" style="--d:.8s"/></g>
+        <g transform="translate(372 205) rotate(-40) scale(.8)"><use class="lfu" href="#lfg" style="--d:.85s"/></g>
+        <g transform="translate(300 250) rotate(-150) scale(1.05)"><use class="lfu" href="#lfg" style="--d:.95s"/></g>
+        <g transform="translate(262 264) rotate(58) scale(.85)"><use class="lfu" href="#lfg" style="--d:1s"/></g>
+        <g transform="translate(212 282) rotate(-92) scale(.95)"><use class="lfu" href="#lfg" style="--d:1.1s"/></g>
+        <g transform="translate(120 305) rotate(-128) scale(1)"><use class="lfu" href="#lfg" style="--d:1.2s"/></g>
+        <g transform="translate(70 316) rotate(142) scale(.85)"><use class="lfu" href="#lfg" style="--d:1.3s"/></g>
+        <g transform="translate(30 324) rotate(-160) scale(.8)"><use class="lfu" href="#lfg" style="--d:1.35s"/></g>
+        <g transform="translate(462 245) rotate(12) scale(.7)"><use class="lfu" href="#lfg" style="--d:1.2s"/></g>
+        <g transform="translate(470 318) rotate(165) scale(.62)"><use class="lfu" href="#lfg" style="--d:1.3s"/></g>
+      </svg>
+      <figure class="ol" style="left:71.7%;top:27%;width:25%;--r:-8deg;--d:1.1s"><img src="../assets/img/win-partners.webp" alt=""><figcaption><img src="../assets/icons/handshake.png" alt="">للشركة</figcaption></figure>
+      <figure class="ol" style="left:40.4%;top:46.3%;width:29.2%;--r:4deg;--d:1.3s"><img src="../assets/img/win-you.webp" alt=""><figcaption><img src="../assets/icons/family.png" alt="">لك</figcaption></figure>
+      <figure class="ol" style="left:13.8%;top:56.3%;width:22.5%;--r:-6deg;--d:1.5s"><img src="../assets/img/win-tunisia.webp" alt=""><figcaption><img src="../assets/icons/tunisia.png" alt="">لتونس</figcaption></figure>
+      <figure class="ol" style="left:72%;top:62%;width:18%;--r:8deg;--d:1.7s"><img src="../assets/img/olive-oil.webp" alt=""></figure>
+      <div class="gchip br-chip" style="--d:1.9s"><img src="../assets/icons/sapling.png" alt=""><div><b>كل زيتونة حكاية</b><span>لك، للشركة، ولتونس</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · ORBIT -->
+<section class="cx" id="c3">
+  <span class="cx-label"><b>3</b>المدار <small>الشجرة في المركز، وكل ما تحتاجه يدور حولها</small></span>
+  <div class="wrap cx-grid">
+    <div class="cx-copy"></div>
+    <div class="vis orbit" aria-hidden="true">
+      <span class="ob-glow"></span>
+      <div class="ring r3" style="--t:70s;--d:.5s">
+        <span class="pl" style="--a:-30deg"><img src="../assets/icons/oil.png" alt=""></span>
+        <span class="pl" style="--a:90deg"><img src="../assets/icons/handshake.png" alt=""></span>
+        <span class="pl" style="--a:210deg"><img src="../assets/icons/family.png" alt=""></span>
+      </div>
+      <div class="ring r2" style="--t:50s;--d:.35s">
+        <span class="pl" style="--a:30deg"><img src="../assets/icons/sapling.png" alt=""></span>
+        <span class="pl" style="--a:150deg"><img src="../assets/icons/water.png" alt=""></span>
+        <span class="pl" style="--a:270deg"><img src="../assets/icons/sun.png" alt=""></span>
+      </div>
+      <div class="ring r1" style="--t:34s;--d:.2s">
+        <i class="dot" style="--a:0deg"></i><i class="dot" style="--a:120deg"></i><i class="dot" style="--a:240deg"></i>
+      </div>
+      <figure class="core"><img src="../assets/img/hero-olive-tree.webp" alt=""></figure>
+      <div class="gchip ob-chip" style="--d:1.1s"><div><b class="count" data-to="10000000" data-dur="2600">0</b><span>زيتونة، شجرة بعد شجرة</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · FAN -->
+<section class="cx" id="c4">
+  <span class="cx-label"><b>4</b>البطاقات <small>ثلاثة وجوه لزيتونة واحدة، تنفتح كمروحة</small></span>
+  <div class="wrap cx-grid">
+    <div class="cx-copy"></div>
+    <div class="vis fan" aria-hidden="true">
+      <span class="fan-sun"></span><span class="fan-ring"></span>
+      <figure class="card k1" style="--tx:-46%;--ty:7%;--rt:-11deg;--d:.45s"><img src="../assets/img/win-tunisia.webp" alt=""><figcaption><img src="../assets/icons/tunisia.png" alt="">لتونس</figcaption></figure>
+      <figure class="card k2" style="--tx:46%;--ty:7%;--rt:11deg;--d:.6s"><img src="../assets/img/win-partners.webp" alt=""><figcaption><img src="../assets/icons/handshake.png" alt="">للشركة</figcaption></figure>
+      <figure class="card k3" style="--tx:0%;--ty:-3%;--rt:0deg;--d:.25s"><img src="../assets/img/win-you.webp" alt=""><figcaption><img src="../assets/icons/family.png" alt="">لك</figcaption></figure>
+      <div class="seal2">
+        <svg class="ring2" viewBox="0 0 200 200"><defs><path id="sealP2" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0"/></defs><text><textPath href="#sealP2" lang="en">GREEN CROWN • TUNISIA • 10 000 000 TREES • </textPath></text></svg>
+        <svg class="sl" viewBox="0 0 100 70"><use href="#logo"/></svg>
+      </div>
+      <div class="gchip fan-chip" style="--d:1.4s"><img src="../assets/icons/branch.png" alt=""><div><b>زيتونة واحدة</b><span>ثلاثة رابحين</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · BENTO -->
+<section class="cx" id="c5">
+  <span class="cx-label"><b>5</b>لمحة سريعة <small>المشروع كله في شبكة مربّعات</small></span>
+  <div class="wrap cx-grid">
+    <div class="cx-copy"></div>
+    <div class="vis bento" aria-hidden="true">
+      <figure class="b b-photo" style="--d:.1s"><img class="cov" src="../assets/img/hero-olive-tree.webp" alt=""><span class="bchip"><img src="../assets/icons/branch.png" alt="">أرض خضراء .. مستقبل أفضل</span></figure>
+      <div class="b b-stat" style="--d:.25s"><img src="../assets/icons/trees.png" alt=""><div><b><span class="count" data-to="10" data-plain>10</span> ملايين</b><small>زيتونة بحلول 2031</small></div></div>
+      <figure class="b b-fam" style="--d:.4s"><img class="cov" src="../assets/img/win-you.webp" alt=""><span class="btag"><img src="../assets/icons/family.png" alt="">لك</span></figure>
+      <div class="b b-bars" style="--d:.55s"><div class="bars"><i style="--h:3;--i:0"></i><i style="--h:22;--i:1"></i><i style="--h:50;--i:2"></i><i style="--h:75;--i:3"></i><i style="--h:100;--i:4"></i></div><small><span>27</span><span>31</span></small></div>
+      <div class="b b-tn" style="--d:.7s"><img src="../assets/icons/tunisia.png" alt=""><b>100%</b><small>تونسي</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · FIELD -->
+<section class="cx" id="c6">
+  <span class="cx-label"><b>6</b>الحقل <small>رسم متحرّك: الزيتونات تُغرس أمامك صفًّا صفًّا</small></span>
+  <div class="wrap cx-grid">
+    <div class="cx-copy"></div>
+    <div class="vis field" aria-hidden="true">
+      <div class="fd-frame"><svg id="fieldSvg" viewBox="0 0 500 600" preserveAspectRatio="xMidYMid slice"></svg></div>
+      <div class="gchip fd-count" style="--d:.6s"><img src="../assets/icons/hand.png" alt=""><div><b class="count" data-to="10000000" data-dur="3600">0</b><span>زيتونة نغرسها معًا</span></div></div>
+      <div class="gchip fd-year" style="--d:.9s"><img src="../assets/icons/calendar.png" alt=""><div><b>2027 – 2031</b><span>خمس مراحل</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · MAP -->
+<section class="cx" id="c7">
+  <span class="cx-label"><b>7</b>خريطة تونس <small>نقاط تضيء عبر البلاد، زيتونة بعد زيتونة</small></span>
+  <div class="wrap cx-grid">
+    <div class="cx-copy"></div>
+    <div class="vis map" aria-hidden="true">
+      <span class="glowbg"></span>
+      <svg class="tn" id="tnSvg" viewBox="0 0 380 760">
+        <defs><linearGradient id="tnG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a4a2d"/><stop offset="1" stop-color="#0b2818"/></linearGradient></defs>
+        <text class="tn-sea" x="345" y="150" text-anchor="middle">المتوسط</text>
+        <path id="tnPath" class="tn-land" d="M109.6 65 L160 36 L203 26 L213 33 L246.5 42 L245 68 L249 78 L257 87 L264 90 L299 60 L309 53 L317 75 L295.5 102 L285.5 115 L274 120 L265.6 157 L277 177 L293 183 L311 195 L313 210 L319.6 237 L303 260 L287 286 L265.6 307 L230 330 L232 372 L253 390 L280.5 394 L290 412 L316 410 L332 428 L353.6 443 L349 518 L290.5 565 L253 605 L240.7 660 L216 705 L184 737 L145 670 L104 600 L70.5 530 L37 465 L16.6 420 L15 370 L41.5 325 L79 285 L83 235 L87 185 L83 135 L95.5 105 Z"/>
+        <path id="tnDj" class="tn-land" d="M286 378 Q290 368 302 369 Q313 371 312 381 Q310 392 298 392 Q287 390 286 378 Z"/>
+        <g id="tnDots"></g>
+        <path class="tn-edge" pathLength="1" d="M109.6 65 L160 36 L203 26 L213 33 L246.5 42 L245 68 L249 78 L257 87 L264 90 L299 60 L309 53 L317 75 L295.5 102 L285.5 115 L274 120 L265.6 157 L277 177 L293 183 L311 195 L313 210 L319.6 237 L303 260 L287 286 L265.6 307 L230 330 L232 372 L253 390 L280.5 394 L290 412 L316 410 L332 428 L353.6 443 L349 518 L290.5 565 L253 605 L240.7 660 L216 705 L184 737 L145 670 L104 600 L70.5 530 L37 465 L16.6 420 L15 370 L41.5 325 L79 285 L83 235 L87 185 L83 135 L95.5 105 Z"/>
+      </svg>
+      <div class="gchip mp-a" style="--d:.9s"><img src="../assets/icons/trees.png" alt=""><div><b class="count" data-to="10000000" data-dur="5200">0</b><span>زيتونة في أرض تونس</span></div></div>
+      <div class="gchip mp-b" style="--d:1.2s"><img src="../assets/icons/tunisia.png" alt=""><div><b>100% تونسي</b><span>من المشتل إلى القارورة</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · CINEMATIC -->
+<section class="cx cine" id="c8">
+  <span class="cx-label"><b>8</b>سينمائي <small>صورة البستان تملأ الشاشة، والنص فوقها</small></span>
+  <picture class="cine-bg"><source srcset="../assets/img/hero-olive-tree.webp" type="image/webp"><img src="../assets/img/hero-olive-tree.jpg" alt=""></picture>
+  <div class="cine-shade"></div>
+  <div class="wrap"><div class="cx-copy"></div></div>
+  <div class="wrap cine-stats">
+    <div class="cs-bar">
+      <div class="cs"><img src="../assets/icons/calendar.png" alt=""><div><b>2027</b><span>بداية الغراسات</span></div></div>
+      <div class="cs"><img src="../assets/icons/trees.png" alt=""><div><b>10 ملايين</b><span>زيتونة بحلول 2031</span></div></div>
+      <div class="cs"><img src="../assets/icons/sapling.png" alt=""><div><b>100 ألف</b><span>في المشروع النموذجي</span></div></div>
+      <div class="cs"><img src="../assets/icons/tunisia.png" alt=""><div><b>100%</b><span>تونسي</span></div></div>
+    </div>
+  </div>
+</section>
+
+<nav class="jump" aria-label="انتقل إلى فكرة">
+  <a href="#c1">1</a><a href="#c2">2</a><a href="#c3">3</a><a href="#c4">4</a><a href="#c5">5</a><a href="#c6">6</a><a href="#c7">7</a><a href="#c8">8</a>
+</nav>
+
+<template id="copyT">
+  <p class="eyebrow"><img src="../assets/icons/sapling.png" alt="" width="26" height="26"> مشروع تونسي · 2027 – 2031</p>
+  <h2 class="cx-title">عشرة ملايين<br>زيتونة، نغرسها<br><em>معًا.</em></h2>
+  <p class="cx-lead">مشروع تونسي مئة بالمئة: تختار عدد زيتوناتك، نغرسها ونرعاها، وتنتفع بإنتاجها وفق عقد واضح.</p>
+  <div class="cx-cta"><a class="btn btn-dark" href="#"><span>ابدأ مشاركتك</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn btn-line" href="#">تعرّف على المشروع</a></div>
+</template>
+
+<script>
+(() => {
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* the same headline, buttons and text in every idea */
+  const tpl = document.getElementById('copyT');
+  $$('.cx-copy').forEach(slot => {
+    slot.append(tpl.content.cloneNode(true));
+    if (slot.closest('.cine')) {
+      slot.querySelector('.btn-dark').className = 'btn btn-leaf';
+      slot.querySelector('.btn-line').className = 'btn btn-ghost-light';
+    }
+  });
+
+  /* 6 · an illustrated field: hills, then rows of olive trees */
+  const tree = (dk, lt) => `<ellipse cx="0" cy="1" rx="13" ry="3" fill="rgba(30,60,20,.25)"/><path d="M-3 0C-2-8-5-14-8-20L-5-21C-2-16 0-12 1-16 2-19 4-21 6-22L8-20C4-16 3-8 3 0Z" fill="#6b4f2e"/><ellipse cx="-9" cy="-27" rx="11" ry="8" fill="${dk}"/><ellipse cx="8" cy="-28" rx="12" ry="9" fill="${dk}"/><ellipse cx="-1" cy="-37" rx="12" ry="9" fill="${dk}"/><ellipse cx="-3" cy="-37" rx="7" ry="4.5" fill="${lt}"/><ellipse cx="8" cy="-30" rx="6" ry="4" fill="${lt}"/>`;
+  const field = document.getElementById('fieldSvg');
+  if (field) {
+    const W = 500, H = 600;
+    let h = `<defs>
+      <linearGradient id="fSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c47e"/><stop offset=".55" stop-color="#fbe6bf"/><stop offset="1" stop-color="#f7efdc"/></linearGradient>
+      <radialGradient id="fSun"><stop offset="0" stop-color="#fff4cf"/><stop offset=".6" stop-color="#ffd27a"/><stop offset="1" stop-color="#f6b04d"/></radialGradient>
+      <radialGradient id="fGlow"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe3a0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="${W}" height="${H}" fill="url(#fSky)"/>
+    <circle class="f-glow" cx="300" cy="300" r="170" fill="url(#fGlow)"/>
+    <circle class="f-sun" cx="300" cy="300" r="64" fill="url(#fSun)"/>
+    <g class="f-cloud" fill="#fff" opacity=".75"><ellipse cx="120" cy="170" rx="46" ry="13"/><ellipse cx="146" cy="160" rx="28" ry="14"/><ellipse cx="380" cy="120" rx="38" ry="10"/><ellipse cx="398" cy="112" rx="22" ry="11"/></g>`;
+    const hills = [
+      { base: 332, amp: 16, f: .013, ph: .6, fill: '#c9e2a8', dk: '#8fae6e', lt: '#b4cc98', s: .42, gap: 30, off: 3 },
+      { base: 408, amp: 20, f: .011, ph: 2.2, fill: '#9fcb76', dk: '#5f8346', lt: '#8aa874', s: .66, gap: 46, off: 4 },
+      { base: 488, amp: 22, f: .009, ph: 4.1, fill: '#6aa843', dk: '#3d6630', lt: '#7d9d68', s: .98, gap: 66, off: 6, row2: { dy: 66, s: 1.32, gap: 96 } }
+    ];
+    const yOf = (hl, x) => hl.base + hl.amp * Math.sin(x * hl.f + hl.ph);
+    let n = 0;
+    hills.forEach((hl, i) => {
+      let p = `M0 ${H}`;
+      for (let x = 0; x <= W; x += 10) p += `L${x} ${yOf(hl, x).toFixed(1)}`;
+      h += `<path d="${p}L${W} ${H}Z" fill="${hl.fill}"/>`;
+      if (i === 2) for (let k = 1; k < 6; k++) {
+        let q = '';
+        for (let x = 0; x <= W; x += 20) q += `${x ? 'L' : 'M'}${x} ${(yOf(hl, x) + k * 22).toFixed(1)}`;
+        h += `<path d="${q}" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="2"/>`;
+      }
+      const rows = [{ dy: 0, s: hl.s, gap: hl.gap }];
+      if (hl.row2) rows.push(hl.row2);
+      rows.forEach((r, j) => {
+        for (let x = r.gap / 2 + (i % 2 ? 12 : 0) + j * 20; x < W; x += r.gap) {
+          const ty = yOf(hl, x) + hl.off + r.dy;
+          h += `<g transform="translate(${x.toFixed(1)} ${ty.toFixed(1)}) scale(${r.s})"><g class="f-tree" style="--d:${(.5 + n * .085).toFixed(2)}s">${tree(hl.dk, hl.lt)}</g></g>`;
+          n++;
+        }
+      });
+    });
+    field.innerHTML = h;
+  }
+
+  /* 7 · light a dot grid inside the map, north to south */
+  const tnSvg = document.getElementById('tnSvg');
+  if (tnSvg) {
+    const land = [document.getElementById('tnPath'), document.getElementById('tnDj')];
+    const pt = tnSvg.createSVGPoint();
+    let out = '';
+    for (let y = 12, r = 0; y < 752; y += 12, r++) {
+      for (let x = r % 2 ? 8 : 14; x < 372; x += 12) {
+        pt.x = x; pt.y = y;
+        if (land.some(l => l.isPointInFill(pt))) {
+          const d = .9 + (y / 760) * 3 + Math.random() * 1.4;
+          out += `<circle class="tn-dot" cx="${x}" cy="${y}" r="3" style="--d:${d.toFixed(2)}s"/>`;
+        }
+      }
+    }
+    document.getElementById('tnDots').innerHTML = out;
+  }
+
+  /* count-ups */
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const countUp = el => {
+    const to = +el.dataset.to, dur = +(el.dataset.dur || 1800), plain = el.dataset.plain !== undefined, t0 = performance.now();
+    const tick = now => {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = plain ? Math.round(to * e) : fmt(to * e);
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  /* play each idea when it comes on screen */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('on');
+    $$('.count', e.target).forEach(c => setTimeout(() => countUp(c), 700));
+    io.unobserve(e.target);
+  }), { threshold: .3 });
+  $$('.cx').forEach(s => io.observe(s));
+
+  /* number bar follows the idea on screen */
+  const links = $$('.jump a');
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  $$('.cx').forEach(s => spy.observe(s));
+})();
+</script>
+</body>
+</html>

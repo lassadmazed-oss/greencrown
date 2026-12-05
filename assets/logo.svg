@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 70" role="img" aria-label="Green Crown">
+  <defs>
+    <linearGradient id="gcD" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fb548"/>
+      <stop offset="1" stop-color="#1f6b31"/>
+    </linearGradient>
+    <linearGradient id="gcL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9bd162"/>
+      <stop offset="1" stop-color="#3f9a3a"/>
+    </linearGradient>
+  </defs>
+  <!-- centre diamond -->
+  <path d="M50 2 L60 24 L50 46 L40 24 Z" fill="url(#gcD)"/>
+  <!-- left blade with its darker fold -->
+  <g id="gcBlade">
+    <path d="M2 24 L37 31 Q45 46 50 66 Q30 60 18 46 Q8 35 2 24 Z" fill="url(#gcL)"/>
+    <path d="M18 46 Q30 60 50 66 L35 51 Q25 49 18 46 Z" fill="#1f6b31"/>
+  </g>
+  <!-- right blade, mirrored -->
+  <use href="#gcBlade" transform="translate(100 0) scale(-1 1)"/>
+</svg>
