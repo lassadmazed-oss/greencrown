@@ -41,7 +41,7 @@
     '10 سنين': '10 ans', '20 سنة': '20 ans', 'سنة إنتاجية': 'ans de production', 'العام 1': 'An 1',
     'المدّة مكتوبة في العقد': 'La durée est écrite dans le contrat',
     'لمدّة محدّدة: 10 ولا 20 سنة إنتاجية، تختارها إنت.': 'Pour une durée fixée : 10 ou 20 ans de production, à vous de choisir.',
-    'عقد المشاركة': 'Contrat de participation', 'الزيتونات وأرقامها': 'Les oliviers, numérotés',
+    'عقد الغراسة': 'Contrat de plantation', 'الزيتونات وأرقامها': 'Les oliviers, numérotés',
     'نصيبك من الصابة': 'Votre part de la récolte', 'الكلفة والمصاريف': 'Le coût et les frais', 'واضح': 'Clair',
     'تقراه قبل ما تمضي': 'Lu avant de signer',
     'وكل شي مكتوب في عقد واضح، تقراه بالراحة قبل ما تمضي.': 'Et tout est écrit dans un contrat clair, à lire tranquillement avant de signer.',
@@ -54,16 +54,16 @@
     'قدّاش باش تخلّص؟ زوز أرقام برك، واضحين من اللول.': 'Combien allez-vous payer ? Deux montants seulement, clairs dès le départ.',
     'زوز أرقام': 'Deux montants', 'مثال': 'Exemple', 'العام الجاي': 'Les années suivantes', 'من غير مفاجآت': 'Sans surprise',
     'وقتاش تخلّص': 'Quand payer', 'احسب الكلفة': 'Calculer le coût', 'احسب قدّاش تكلّفك': 'Calculez votre coût',
-    'كلفة المشاركة': 'Coût de participation', 'مرّة وحدة': 'Une seule fois', 'تخلّصو كي تمضي العقد': 'Payé à la signature du contrat',
+    'كلفة الغراسة': 'Coût de plantation', 'مرّة وحدة': 'Une seule fois', 'تخلّصو كي تمضي العقد': 'Payé à la signature du contrat',
     'معلوم الرعاية': 'Frais d’entretien', 'كل عام': 'Chaque année', 'السقي، الرعاية والجني': 'Irrigation, soins et récolte',
-    'تخلّص حاجتين برك: كلفة المشاركة مرّة وحدة، ومعلوم الرعاية كل عام.': 'Vous payez deux choses : le coût de participation une seule fois, et les frais d’entretien chaque année.',
+    'تخلّص حاجتين برك: كلفة الغراسة مرّة وحدة، ومعلوم الرعاية كل عام.': 'Vous payez deux choses : le coût de plantation une seule fois, et les frais d’entretien chaque année.',
     'مثال: 5 زيتونات · 20 سنة': 'Exemple : 5 oliviers · 20 ans',
     'الرعاية': 'Entretien', '{0} د.ت × 5 · مرّة وحدة': '{0} DT × 5 · une seule fois', '{0} د.ت × 5 · في العام': '{0} DT × 5 · par an',
     'العام الأوّل': 'La première année', 'د.ت': 'DT',
     'مثال: 5 زيتونات: {0} د.ت مرّة وحدة، و{1} د.ت في العام.': 'Exemple, 5 oliviers : {0} DT une seule fois, et {1} DT par an.',
-    'كلفة المشاركة · مرّة وحدة': 'Coût de participation · une fois', 'الرعاية · كل عام': 'Entretien · chaque année', 'العام': 'An',
+    'كلفة الغراسة · مرّة وحدة': 'Coût de plantation · une fois', 'الرعاية · كل عام': 'Entretien · chaque année', 'العام': 'An',
     'من العام الثاني: {0} د.ت برك': 'Dès la 2e année : {0} DT seulement',
-    'العام الأوّل فيه كلفة المشاركة والرعاية. ومن العام الثاني، تخلّص كان الرعاية: {0} د.ت.': 'La première année, le coût de participation et l’entretien. Dès la deuxième, seulement l’entretien : {0} DT.',
+    'العام الأوّل فيه كلفة الغراسة والرعاية. ومن العام الثاني، تخلّص كان الرعاية: {0} د.ت.': 'La première année, le coût de plantation et l’entretien. Dès la deuxième, seulement l’entretien : {0} DT.',
     'ملخّص طلبك': 'Récapitulatif', 'الرعاية في العام': 'Entretien par an', 'مصاريف أخرى': 'Autres frais',
     'مصاريف مخبّية': 'frais cachés', 'تشوف كل شي قبل ما تمضي': 'Vous voyez tout avant de signer',
     'ما فمّا حتى مصروف مخبّي: كل شي يبان في الملخّص قبل ما تمضي.': 'Aucun frais caché : tout apparaît dans le récapitulatif avant de signer.',
@@ -75,7 +75,7 @@
     'احسب قدّاش <em>تكلّفك</em>': 'Calculez <em>votre coût</em>', 'جرّب المحاكي': 'Essayez le simulateur',
     'حب تعرف قدّاش باش تخلّص إنت؟ جرّب المحاكي، وتعرف في دقيقة.': 'Vous voulez savoir combien vous paierez ? Essayez le simulateur : une minute suffit.',
 
-    'المشاركة، بالساهل': 'La participation, simplement', 'الكلفة، بالساهل': 'Le coût, simplement',
+    'الغراسة، بالساهل': 'La plantation, simplement', 'الكلفة، بالساهل': 'Le coût, simplement',
     'فيديو': 'vidéo', 'شغّل': 'Lire', 'وقّف': 'Pause', 'الشاشة الكاملة': 'Plein écran',
     'وين وصلت في الفيديو': 'Position dans la vidéo', 'عاود تفرّج': 'Revoir',
     'الشرح الجاي: الكلفة': 'Ensuite : le coût', 'كمّلت الشرح': 'Explication terminée', 'متوقّف': 'En pause',
@@ -173,7 +173,7 @@
   const TAG = `<div class="x-tag"><div class="x-tag-h">${logo()}<small>${T('بطاقة زيتونتك')}</small></div>
     <b dir="ltr">GC · 2027 · 000482</b>
     <dl><div><dt>${T('الصف')}</dt><dd dir="ltr">B · 3</dd></div><div><dt>${T('الضيعة')}</dt><dd>${T('الضيعة النموذجية')}</dd></div></dl></div>`;
-  const DOC = `<div class="x-doc"><div class="x-doc-h">${logo()}<b>${T('عقد المشاركة')}</b></div>
+  const DOC = `<div class="x-doc"><div class="x-doc-h">${logo()}<b>${T('عقد الغراسة')}</b></div>
     <ul>${['الزيتونات وأرقامها', 'المدّة', 'نصيبك من الصابة', 'الكلفة والمصاريف'].map((r, i) =>
       `<li><i class="fx-pop" style="--d:${(1 + i * .5).toFixed(1)}s">${check}</i><span>${T(r)}</span></li>`).join('')}</ul>
     <div class="x-doc-f"><svg class="x-sign" viewBox="0 0 220 54" aria-hidden="true"><path d="M6 38C26 8 40 46 58 26S88 8 98 30 128 44 146 16 182 34 214 18" pathLength="1" class="fx-draw" style="--d:3.3s;--t:1s"/></svg>
@@ -235,7 +235,7 @@
     <span class="x-badge fx-pop" style="--d:${d}s">${loop ? use('i-loop', 'fx-spin') : '<em>1×</em>'}${T(badge)}</span><small>${T(s)}</small></div>`;
   const DT = `<i>${T('د.ت')}</i>`;
   const RC = m => `<div class="x-rc">
-    <div class="r fx-up" style="--d:1s"><span>${T('كلفة المشاركة')}<small>${T('{0} د.ت × 5 · مرّة وحدة', fmt(m.pt))}</small></span><b>${count(0, m.part, 1.1, 1.1)} ${DT}</b></div>
+    <div class="r fx-up" style="--d:1s"><span>${T('كلفة الغراسة')}<small>${T('{0} د.ت × 5 · مرّة وحدة', fmt(m.pt))}</small></span><b>${count(0, m.part, 1.1, 1.1)} ${DT}</b></div>
     <div class="r fx-up" style="--d:1.9s"><span>${T('الرعاية')}<small>${T('{0} د.ت × 5 · في العام', fmt(m.ct))}</small></span><b>${count(0, m.care, 2, 1)} ${DT}</b></div>
     <hr class="fx-growX" style="--d:2.9s">
     <div class="r tot fx-up" style="--d:3.2s"><span>${T('العام الأوّل')}</span><b>${count(0, m.first, 3.3, 1.2)} ${DT}</b></div></div>`;
@@ -245,7 +245,7 @@
       <i class="fx-grow ob" style="--h:${i ? h : 100}%;--d:${(.4 + i * .35).toFixed(2)}s">${i ? '' : `<em style="--h:${h}%"></em>`}</i>
       <b>${T('العام')} ${i + 1}</b></div>`).join('')}<div class="more"><i></i><i></i><i></i></div></div>`; };
   const SUM = m => `<div class="x-sum"><div class="x-sum-h">${logo()}<b>${T('ملخّص طلبك')}</b></div>
-    <div class="r"><span>${T('كلفة المشاركة')}</span><b>${fmt(m.part)} ${DT}</b></div>
+    <div class="r"><span>${T('كلفة الغراسة')}</span><b>${fmt(m.part)} ${DT}</b></div>
     <div class="r"><span>${T('الرعاية في العام')}</span><b>${fmt(m.care)} ${DT}</b></div>
     <div class="r z"><span>${T('مصاريف أخرى')}</span><b>0 ${DT}</b></div>
     <span class="x-scan fx-scan">${ic('search')}</span></div>`;
@@ -257,9 +257,9 @@
   const PRICE = [
     TITLE(tile('calculator', 'xl'), 'قدّاش <em>باش تخلّص</em>؟', 'زوز أرقام برك، واضحين من اللول', 'قدّاش باش تخلّص؟ زوز أرقام برك، واضحين من اللول.'),
 
-    { d: 6.6, sky: 'cream', ch: 'زوز أرقام', cap: 'تخلّص حاجتين برك: كلفة المشاركة مرّة وحدة، ومعلوم الرعاية كل عام.',
+    { d: 6.6, sky: 'cream', ch: 'زوز أرقام', cap: 'تخلّص حاجتين برك: كلفة الغراسة مرّة وحدة، ومعلوم الرعاية كل عام.',
       art: glow(800, 450, 470, 'xgGlowL'),
-      html: P(50, 50, `<div class="x-pays">${PAY('key', 'كلفة المشاركة', 'مرّة وحدة', 'تخلّصو كي تمضي العقد', 1.3, 0, .3)}${PAY('watering-can', 'معلوم الرعاية', 'كل عام', 'السقي، الرعاية والجني', 2.3, 1, 1.3)}</div>`, { w: 77 }) },
+      html: P(50, 50, `<div class="x-pays">${PAY('key', 'كلفة الغراسة', 'مرّة وحدة', 'تخلّصو كي تمضي العقد', 1.3, 0, .3)}${PAY('watering-can', 'معلوم الرعاية', 'كل عام', 'السقي، الرعاية والجني', 2.3, 1, 1.3)}</div>`, { w: 77 }) },
 
     // the scenes with numbers: live(m) gives their pieces, and their caption when it has numbers (in the page's language)
     { d: 7.2, sky: 'cream', ch: 'مثال', art: glow(800, 520, 460, 'xgGlowL'),
@@ -268,8 +268,8 @@
           P(50, 57, RC(m), { c: 'fx-zoom', w: 52, d: .5 }) }) },
 
     { d: 6.8, sky: 'day', ch: 'العام الجاي', art: glow(800, 500, 460),
-      live: m => ({ cap: T('العام الأوّل فيه كلفة المشاركة والرعاية. ومن العام الثاني، تخلّص كان الرعاية: {0} د.ت.', fmt(m.care)),
-        html: P(50, 11, `<div class="x-keys"><span><i class="k1"></i>${T('كلفة المشاركة · مرّة وحدة')}</span><span><i class="k2"></i>${T('الرعاية · كل عام')}</span></div>`, { c: 'fx-up', d: .2 }) +
+      live: m => ({ cap: T('العام الأوّل فيه كلفة الغراسة والرعاية. ومن العام الثاني، تخلّص كان الرعاية: {0} د.ت.', fmt(m.care)),
+        html: P(50, 11, `<div class="x-keys"><span><i class="k1"></i>${T('كلفة الغراسة · مرّة وحدة')}</span><span><i class="k2"></i>${T('الرعاية · كل عام')}</span></div>`, { c: 'fx-up', d: .2 }) +
           P(50, 58, BARS(m), { w: 70 }) +
           P(X(40), 41, `<span class="x-chip ok"><span>${T('من العام الثاني: {0} د.ت برك', fmt(m.care))}</span></span>`, { c: 'fx-pop', d: 3.4 }) }) },
 
@@ -292,7 +292,7 @@
   ];
 
   const FILMS = {
-    use: { t: T('المشاركة، بالساهل'), scenes: USE, next: 'price' },
+    use: { t: T('الغراسة، بالساهل'), scenes: USE, next: 'price' },
     price: { t: T('الكلفة، بالساهل'), scenes: PRICE },
   };
   Object.values(FILMS).forEach(f => {

@@ -56,7 +56,7 @@
     <div class="ow-main">
       <header class="ow-head">
         <svg class="ow-logo" viewBox="0 0 100 70" aria-hidden="true"><use href="#logo"/></svg>
-        <div class="ow-ttl"><h2 id="owTitle">طلب مشاركة</h2><span class="ow-badge"><i></i>ما تخلّص شي اليوم · نأكّدو معاك قبل العقد</span></div>
+        <div class="ow-ttl"><h2 id="owTitle">طلب غراسة</h2><span class="ow-badge"><i></i>ما تخلّص شي اليوم · نأكّدو معاك قبل العقد</span></div>
         <button type="button" class="ow-x" data-close aria-label="سكّر">${use('i-x')}</button>
       </header>
 
@@ -101,7 +101,7 @@
         <section class="ow-step" data-step="term">
           <h3 class="ow-q" tabindex="-1">قدّاش من عام تحب تاخو نصيبك من الصابة؟</h3>
           <p class="ow-hint">سنين إنتاج، وتاريخ بدايتها يتكتب في العقد. اختار اللي يناسبك.</p>
-          <div class="ocs two" role="radiogroup" aria-label="المدّة متاع المشاركة">
+          <div class="ocs two" role="radiogroup" aria-label="المدّة متاع الغراسة">
             ${[10, 20].map(y => card('term', y, `
               <span class="ot-n"><b>${y}</b><span>${y === 10 ? 'سنين' : 'سنة'} إنتاجية</span></span>
               <span class="ot-row"><small>للزيتونة</small><b data-yp="${y}"></b></span>
@@ -165,7 +165,7 @@
           <div class="rv-cost" id="owCost"></div>
           <ul class="rv-rules">
             <li>نصيب من صابة الزيتونات حسب العقد، من غير ما تملك الأرض ولا الشجر.</li>
-            <li>كلفة المشاركة تخلّصها مرّة برك، ومعلوم الرعاية كل عام.</li>
+            <li>كلفة الغراسة تخلّصها مرّة برك، ومعلوم الرعاية كل عام.</li>
             <li>الإنتاج وسوم الزيت في السوق موش مضمونين، وكمية الزيت هنا تقديرية.</li>
             <li>وقتاش يبدأ خلاص الرعاية، والمدّة، والتعديل السنوي للأسوام: نقاط مازالت مفتوحة، والعقد هو اللي يحدّدها.</li>
           </ul>
@@ -194,7 +194,7 @@
           <div data-r="4"><dt>الإنتاج</dt><dd id="rcMode"></dd></div>
         </dl>
         <div class="rc-tot">
-          <p><span>كلفة المشاركة <small>مرّة برك</small></span><b id="rcPrice"></b></p>
+          <p><span>كلفة الغراسة <small>مرّة برك</small></span><b id="rcPrice"></b></p>
           <p><span>الرعاية <small>كل عام</small></span><b id="rcCare"></b></p>
           <p class="big"><span>العام الأوّل</span><b id="rcTotal"></b></p>
         </div>
@@ -296,7 +296,7 @@
 
   const costRows = () => {
     const k = S.type, q = S.qty, p = price(k, S.term), c = care(k);
-    return `<p><span>كلفة المشاركة <small>مرّة برك · ${num(q)} × ${dt(p)}</small></span><b>${dt(p * q)}</b></p>
+    return `<p><span>كلفة الغراسة <small>مرّة برك · ${num(q)} × ${dt(p)}</small></span><b>${dt(p * q)}</b></p>
       <p><span>معلوم الرعاية <small>كل عام · ${num(q)} × ${dt(c)}</small></span><b>${dt(c * q)}</b></p>
       <p class="tot"><span>العام الأوّل <small>ما تخلّص شي اليوم</small></span><b>${dt(p * q + c * q)}</b></p>`;
   };
@@ -476,7 +476,7 @@
   const mark = () => {
     $('#owEdit').hidden = !S.edit;
     $('#owEditId').textContent = S.edit;
-    $('#owTitle').textContent = S.edit ? 'تبديل طلبك' : 'طلب مشاركة';
+    $('#owTitle').textContent = S.edit ? 'تبديل طلبك' : 'طلب غراسة';
   };
   // a request the visitor can change: theirs (their account's, or sent from here with no account behind it), and not confirmed yet
   const openReq = id => { const r = id && store.get(id); return r && store.canEdit(r) && store.theirs(r) ? r : null; };

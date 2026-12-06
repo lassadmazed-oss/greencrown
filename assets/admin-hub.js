@@ -277,7 +277,7 @@
     const col = y => { const p = n[`t${y}`], c = n.care; return [x5(p), x5(c), p === null || c === null ? '—' : G.dt((p + c) * 5)]; };
     const a = col(10), b = col(20);
     return `<table class="pf-t"><thead><tr><td></td><th scope="col">${G.years(10)}</th><th scope="col">${G.years(20)}</th></tr></thead><tbody>
-      <tr><th scope="row">كلفة المشاركة<small>مرّة برك</small></th><td>${a[0]}</td><td>${b[0]}</td></tr>
+      <tr><th scope="row">كلفة الغراسة<small>مرّة برك</small></th><td>${a[0]}</td><td>${b[0]}</td></tr>
       <tr><th scope="row">الرعاية<small>في العام</small></th><td>${a[1]}</td><td>${b[1]}</td></tr>
       <tr class="tot"><th scope="row">المجموع مع أوّل عام</th><td>${a[2]}</td><td>${b[2]}</td></tr></tbody></table>`;
   };
@@ -290,7 +290,7 @@
       <header class="dt-head"><div class="dt-who"><p class="dt-id">${use('i-edit')}الأسوام</p><h2>سوم الزيتونة</h2><p class="dt-sub"><span>للزيتونة الوحدة، مهما كان نوعها.</span><span class="pf-at">${pfAt(st)}</span></p></div></header>
       <div class="dt-cols">
         <form class="cd pf" id="pf" novalidate>
-          <fieldset><legend>${ic('contract', 26)}<b>كلفة المشاركة</b><small>تتخلّص مرّة برك</small></legend><div class="pf-fs">${field('t10')}${field('t20')}</div></fieldset>
+          <fieldset><legend>${ic('contract', 26)}<b>كلفة الغراسة</b><small>تتخلّص مرّة برك</small></legend><div class="pf-fs">${field('t10')}${field('t20')}</div></fieldset>
           <fieldset><legend>${ic('watering-can', 26)}<b>الرعاية</b><small>تتخلّص كل عام</small></legend><div class="pf-fs">${field('care')}</div></fieldset>
           <ul class="pf-rules">
             <li>${use('i-check')}<span>الطلبات الجديدة تاخو الأسوام هاذي من وقتلّي تسجّلهم.</span></li>
@@ -325,7 +325,7 @@
   };
   // what changes, from what to what, before it is saved
   const priceDlg = st => {
-    const L = { t10: `كلفة المشاركة · ${G.years(10)}`, t20: `كلفة المشاركة · ${G.years(20)}`, care: 'الرعاية · في العام' };
+    const L = { t10: `كلفة الغراسة · ${G.years(10)}`, t20: `كلفة الغراسة · ${G.years(20)}`, care: 'الرعاية · في العام' };
     dlg.innerHTML = `<form class="dg" data-kind="prices" data-t10="${st.n.t10}" data-t20="${st.n.t20}" data-care="${st.n.care}">
         <span class="dg-ic ok dg-img">${ic('coins', 30)}</span>
         <h2 id="dlgT">نسجّلو الأسوام الجديدة؟</h2>

@@ -459,7 +459,7 @@
         lead: `قلتلنا خلّصت ${esc(G.PAYS[q.data.method] || '')} نهار ${dayTxt(q.data.day)}. كي نثبّتو، تتبدّل الحالة هنا وحدها.`,
         act: b('شوف الرسالة', `href="#messages/${q.id}"`, 'b-glass', 'i-chat'), wait: true };
       return { k: 'paid', kick: 'الخطوة الجاية', big: `باقي <em>الخلاص</em>`,
-        lead: `العام الأوّل: <b>${G.dt(t.first)}</b> (كلفة المشاركة والرعاية). تخلّص في المكتب ولا بتحويل بنكي، والتفاصيل في عقدك. كي تخلّص، علّمنا.`,
+        lead: `العام الأوّل: <b>${G.dt(t.first)}</b> (كلفة الغراسة والرعاية). تخلّص في المكتب ولا بتحويل بنكي، والتفاصيل في عقدك. كي تخلّص، علّمنا.`,
         act: b('خلّصت', 'data-a="paid"', 'b-leaf', 'i-check') + b('كيفاش نخلّص؟', 'data-a="howpay"', 'b-glass', 'i-info'), go: true };
     }
     const d = daysTo(G.SEASON);
@@ -612,7 +612,7 @@
     const ed = r.history.filter(e => e.kind === 'edit' && (e.changes || []).length).pop();
     const row = (icon, l, v, s = '') => `<li>${ic(icon, 30)}<span><small>${l}</small><b>${v}</b>${s ? `<em>${s}</em>` : ''}</span></li>`;
     return `<section class="card ob" id="req" aria-label="طلبك ${r.id} بالتفصيل">
-        <p class="ob-paper" aria-hidden="true"><svg viewBox="0 0 100 70"><use href="#logo"/></svg><b lang="en">GREEN CROWN</b><span>وصل طلب مشاركة · ${G.dateTxt(r.created)}</span></p>
+        <p class="ob-paper" aria-hidden="true"><svg viewBox="0 0 100 70"><use href="#logo"/></svg><b lang="en">GREEN CROWN</b><span>وصل طلب غراسة · ${G.dateTxt(r.created)}</span></p>
         <header class="card-h"><h2>${use('i-info')}طلبك بالتفصيل</h2><p class="ob-tags"><span class="qs qs-${standCls(r)}">${stand(r)}</span><span class="pill">${ltr(r.id)}</span></p></header>
         <div class="ob-g">
           <ul class="ob-rows">
@@ -625,7 +625,7 @@
           </ul>
           <div class="ob-cost">
             <p class="ob-big"><small>العام الأوّل</small><b>${G.dt(t.first)}</b></p>
-            <p class="ob-ln"><span>كلفة المشاركة<small>مرّة برك · ${G.num(o.qty)} × ${G.dt(t.p)}</small></span><b>${G.dt(t.price)}</b></p>
+            <p class="ob-ln"><span>كلفة الغراسة<small>مرّة برك · ${G.num(o.qty)} × ${G.dt(t.p)}</small></span><b>${G.dt(t.price)}</b></p>
             <p class="ob-ln"><span>الرعاية<small>كل عام · ${G.num(o.qty)} × ${G.dt(t.c)}</small></span><b>${G.dt(t.care)}</b></p>
             <p class="ob-note">${use(st.paid ? 'i-check' : 'i-info')}${st.paid ? `خلاصك وصل ${G.dateTxt(st.paid)}.` : st.contract ? 'الكلفة هاذي هي اللي في عقدك.' : 'ما تخلّص شي قبل العقد. الكلفة النهائية تتثبّت فيه.'}</p>
           </div>

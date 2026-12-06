@@ -16,7 +16,7 @@
     'المشروع': 'Projet',
     'النموذج': 'Modèle',
     'الغراسات': 'Plantations',
-    'شارك': 'Participer',
+    'اغرس': 'Planter',
     'علاش زيتونة؟': 'L’olivier',
     'علاش نحنا؟': 'Nos atouts',
     'حسابك': 'Mon compte',
@@ -37,17 +37,17 @@
     'حلّ القائمة': 'Ouvrir le menu',
     'سكّر القائمة': 'Fermer le menu',
     'القائمة': 'Menu',
-    'شارك معانا': 'Rejoignez-nous',
+    'اغرس معانا': 'Plantez avec nous',
 
     /* ───────── hero ───────── */
     'مشروع تونسي · 2027 – 2031': 'Projet tunisien · 2027 – 2031',
     'عشرة ملايين': 'Dix millions',
     'زيتونة، نغرسوهم': 'd’oliviers,',
     'مع بعضنا': 'plantés ensemble',
-    'مشروع تونسي 100%: تشارك معانا في غراسة زيتونات، وإحنا نتكفّلو بيهم، وإنت يكون عندك نصيب من صابتهم، حسب عقد واضح من اللول.':
-      'Un projet 100 % tunisien : vous participez avec nous à la plantation d’oliviers, nous en prenons soin, et vous recevez une part de leur récolte, selon un contrat clair dès le départ.',
+    'مشروع تونسي 100%: تغرس معانا زيتونات، وإحنا نتكفّلو بيهم، وإنت يكون عندك نصيب من صابتهم، حسب عقد واضح من اللول.':
+      'Un projet 100 % tunisien : vous plantez des oliviers avec nous, nous en prenons soin, et vous recevez une part de leur récolte, selon un contrat clair dès le départ.',
     'شوف الحكاية': 'Voir l’histoire',
-    'حتى زيتونة وحدة تخليك تشارك في المشروع': 'Un seul olivier suffit pour participer au projet',
+    'حتى زيتونة وحدة تخليك تغرس معانا': 'Un seul olivier suffit pour planter avec nous',
     'أرقامنا': 'Nos chiffres',
     'بداية الغراسات': 'Début des plantations',
     'ملايين': 'millions',
@@ -85,7 +85,7 @@
     'هل الأرض ملكك؟ قدّاش تخلّص؟ وهل الإنتاج مضمون؟ تلقى الإجابات واضحة وقصيرة.':
       'La terre vous appartient-elle ? Combien payez-vous ? La récolte est-elle garantie ? Des réponses claires et courtes.',
     'من شتلة لعشرة ملايين': 'D’un plant à dix millions',
-    'الخطة متاعنا عام بعام، لين نوصلو لـ2031، وثلاثة أسباب باش تشارك.': 'Notre plan, année après année jusqu’en 2031, et trois raisons de participer.',
+    'الخطة متاعنا عام بعام، لين نوصلو لـ2031، وثلاثة أسباب باش تغرس معانا.': 'Notre plan, année après année jusqu’en 2031, et trois raisons de planter avec nous.',
     'من غير صوت: الكلام الكل مكتوب على الشاشة. اضغط على المسافة باش توقّف الفيديو، واستعمل الأسهم باش تتنقّل بين الفصول.':
       'Sans son : tout le texte s’affiche à l’écran. Appuyez sur Espace pour mettre en pause, et utilisez les flèches pour passer d’un chapitre à l’autre.',
     'كمل «{0}»': 'Fin de « {0} »',
@@ -95,11 +95,11 @@
     /* ───────── the model ───────── */
     'نغرسو، نرعاو،': 'Nous plantons, nous entretenons,',
     'والصابة من نصيبك': 'vous recevez votre part',
-    'ما تشريش أرض ولا شجرة: تشارك معانا في الغراسة، وإنتاج الزيتونات اللي اخترتهم يكون من نصيبك. كل وحدة معروفة برقمها وموقعها، والمدّة والشروط مكتوبين في عقد واضح.':
-      'Vous n’achetez ni terre ni arbre : vous participez avec nous à la plantation, et vous recevez votre part de la récolte des oliviers que vous avez choisis. Chacun est identifié par son numéro et son emplacement, et la durée et les conditions sont écrites dans un contrat clair.',
+    'ما تشريش أرض ولا شجرة: تغرس معانا، وإنتاج الزيتونات اللي اخترتهم يكون من نصيبك. كل وحدة معروفة برقمها وموقعها، والمدّة والشروط مكتوبين في عقد واضح.':
+      'Vous n’achetez ni terre ni arbre : vous plantez avec nous, et vous recevez votre part de la récolte des oliviers que vous avez choisis. Chacun est identifié par son numéro et son emplacement, et la durée et les conditions sont écrites dans un contrat clair.',
     'إنت': 'Vous',
     'تختار زيتوناتك': 'Choisissez vos oliviers',
-    'قدّاش من زيتونة تحب، والمدّة متاع المشاركة: 10 ولا 20 سنة إنتاجية.': 'Le nombre d’oliviers que vous voulez, et la durée de votre participation : 10 ou 20 ans de production.',
+    'قدّاش من زيتونة تحب، والمدّة متاع الغراسة: 10 ولا 20 سنة إنتاجية.': 'Le nombre d’oliviers que vous voulez, et la durée de plantation : 10 ou 20 ans de production.',
     'إحنا': 'Nous',
     'نغرسوهم ونرعاوهم': 'Plantons et entretenons',
     'الأرض والسقي والغراسة والرعاية علينا، وإنت تتابع زيتوناتك من حسابك.': 'La terre, l’irrigation, la plantation et l’entretien sont pour nous ; vous suivez vos oliviers depuis votre compte.',
@@ -111,7 +111,7 @@
     'مثال للتوضيح': 'Exemple illustratif',
     'بطاقة زيتونتك': 'La fiche de votre olivier',
     'عام الغراسة': 'Année de plantation',
-    'المدّة متاع المشاركة': 'Durée de participation',
+    'المدّة متاع الغراسة': 'Durée de plantation',
     '20 سنة إنتاجية': '20 ans de production',
     'أوّل جني': 'Première récolte',
     'بعد 3 – 4 سنين': 'Après 3 à 4 ans',
@@ -123,8 +123,8 @@
     'تختار قدّاش من زيتونة تحب، وإحنا نغرسوهم ونتكفّلو بالسقي والرعاية. وإنتاج الزيتونات اللي اخترتهم يكون من نصيبك، حسب المدّة والشروط اللي في العقد.':
       'Vous choisissez le nombre d’oliviers, nous les plantons et nous occupons de l’irrigation et de l’entretien. Et la récolte des oliviers que vous avez choisis vous revient, selon la durée et les conditions du contrat.',
     'قدّاش باش تكلّفك الزيتونات؟': 'Combien vous coûtent vos oliviers ?',
-    'من اللول تعرف قدّاش باش تخلّص على الزيتونات اللي اخترتهم: كلفة المشاركة مرّة برك، ومعلوم الرعاية كل عام. كل شي في ملخّص واضح قبل ما تمضي.':
-      'Dès le départ, vous savez combien vous payez pour les oliviers choisis : le coût de participation une seule fois, et les frais d’entretien chaque année. Tout figure dans un récapitulatif clair avant la signature.',
+    'من اللول تعرف قدّاش باش تخلّص على الزيتونات اللي اخترتهم: كلفة الغراسة مرّة برك، ومعلوم الرعاية كل عام. كل شي في ملخّص واضح قبل ما تمضي.':
+      'Dès le départ, vous savez combien vous payez pour les oliviers choisis : le coût de plantation une seule fois, et les frais d’entretien chaque année. Tout figure dans un récapitulatif clair avant la signature.',
 
     /* ───────── the plan ───────── */
     'خطة الغراسات': 'Le plan de plantation',
@@ -137,16 +137,16 @@
     'أرض خضراء، مستقبل خير': 'Une terre verte, un avenir meilleur',
 
     /* ───────── how to take part ───────── */
-    'كيفاش تنجم تشارك؟': 'Comment participer ?',
+    'كيفاش تنجم تغرس معانا؟': 'Comment planter avec nous ?',
     'من أوّل ما تدخل للموقع، لين زيتونتك تتسجّل في حسابك: 4 مراحل، وكل شي واضح قبل ما توافق على أي حاجة.':
       'De votre arrivée sur le site jusqu’à l’enregistrement de votre olivier dans votre compte : 4 étapes, et tout est clair avant que vous ne vous engagiez.',
     'تدخل للموقع': 'Vous arrivez sur le site',
     'المرحلة {0}': 'Étape {0}',
     'افهم المشروع': 'Comprendre le projet',
-    'تفهم كيفاش تخدم المشاركة في غراسة الزيتون، وتعرف قدّاش تخلّص قبل ما توافق على أي حاجة.':
-      'Vous comprenez comment fonctionne la participation à la plantation d’oliviers, et vous savez combien vous payez avant de vous engager.',
+    'تفهم كيفاش تخدم غراسة الزيتون معانا، وتعرف قدّاش تخلّص قبل ما توافق على أي حاجة.':
+      'Vous comprenez comment fonctionne la plantation d’oliviers avec nous, et vous savez combien vous payez avant de vous engager.',
     'كيفاش تخدم': 'Le fonctionnement',
-    'كلفة المشاركة': 'Coût de participation',
+    'كلفة الغراسة': 'Coût de plantation',
     'المصاريف السنوية': 'Frais annuels',
     'اختار زيتوناتك': 'Choisir vos oliviers',
     'تتفرّج على الزيتونات المتوفّرة، وتشوف أرقامها وتصاورها ومواقعها. ولا تنجم تخلّينا نعيّنولك زيتونة.':
@@ -170,13 +170,13 @@
 
     /* ───────── three reasons to take part ───────── */
     'ثلاثة أسباب': 'Trois raisons',
-    'باش تشارك': 'de participer',
+    'باش تغرس معانا': 'de planter avec nous',
     'هاذي شنوّة تاخو مع كل زيتونة تختارها.': 'Voici ce que vous apporte chaque olivier que vous choisissez.',
     'خدّامة يغرسو في شتلات زيتون في الحقل': 'Des ouvriers plantent de jeunes oliviers dans un champ',
     'السبب الأوّل': 'Première raison',
     'السبب الثاني': 'Deuxième raison',
     'السبب الثالث': 'Troisième raison',
-    'شارك في الفلاحة، من غير ما تشري أرض': 'Participez à l’agriculture, sans acheter de terre',
+    'اغرس معانا، من غير ما تشري أرض': 'Plantez avec nous, sans acheter de terre',
     'ما يلزمكش تكون عندك ضيعة، ولا تعرف في الفلاحة. تختار زيتوناتك، وGreen Crown تتكفّل بالغراسة والعناية والمتابعة.':
       'Pas besoin d’avoir une ferme, ni de vous y connaître en agriculture. Vous choisissez vos oliviers, et Green Crown s’occupe de la plantation, de l’entretien et du suivi.',
     'الغراسة': 'Plantation',
@@ -212,7 +212,7 @@
     'عقد واضح': 'Un contrat clair',
     'العقد والمصاريف والالتزامات الكل قدّامك، ومعاهم ملخّص ساهل قبل الإمضاء.': 'Le contrat, les frais et tous les engagements sous vos yeux, avec un récapitulatif simple avant la signature.',
     'تعرف قدّاش تخلّص': 'Vous savez ce que vous payez',
-    'المبلغ والمصاريف واضحين من اللول: كلفة المشاركة مرّة برك، ومعلوم الرعاية كل عام.': 'Le montant et les frais sont clairs dès le départ : le coût de participation une seule fois, et les frais d’entretien chaque année.',
+    'المبلغ والمصاريف واضحين من اللول: كلفة الغراسة مرّة برك، ومعلوم الرعاية كل عام.': 'Le montant et les frais sont clairs dès le départ : le coût de plantation une seule fois, et les frais d’entretien chaque année.',
     'إحنا نغرسوهم ونرعاوهم': 'Nous les plantons et les entretenons',
     'الغراسة والسقي والرعاية علينا، وإنت تتابع زيتوناتك من حسابك.': 'La plantation, l’irrigation et l’entretien sont pour nous ; vous suivez vos oliviers depuis votre compte.',
     'تقرير كل موسم': 'Un rapport à chaque saison',
@@ -277,7 +277,7 @@
     'الإنتاج': 'Récolte',
     'معلوماتك': 'Coordonnées',
     'المراجعة': 'Vérification',
-    'طلب مشاركة': 'Demande de participation',
+    'طلب غراسة': 'Demande de plantation',
     'ما تخلّص شي اليوم · نأكّدو معاك قبل العقد': 'Rien à payer aujourd’hui · nous confirmons avec vous avant le contrat',
     'سكّر': 'Fermer',
     'مراحل الطلب': 'Étapes de la demande',
@@ -372,7 +372,7 @@
     'راجع طلبك': 'Vérifiez votre demande',
     'كل شي في بلاصة وحدة. بدّل اللي تحب قبل ما تبعث.': 'Tout est au même endroit. Modifiez ce que vous voulez avant d’envoyer.',
     'نصيب من صابة الزيتونات حسب العقد، من غير ما تملك الأرض ولا الشجر.': 'Une part de la récolte des oliviers selon le contrat, sans posséder la terre ni les arbres.',
-    'كلفة المشاركة تخلّصها مرّة برك، ومعلوم الرعاية كل عام.': 'Le coût de participation se paie une seule fois, et les frais d’entretien chaque année.',
+    'كلفة الغراسة تخلّصها مرّة برك، ومعلوم الرعاية كل عام.': 'Le coût de plantation se paie une seule fois, et les frais d’entretien chaque année.',
     'الإنتاج وسوم الزيت في السوق موش مضمونين، وكمية الزيت هنا تقديرية.': 'La récolte et le prix de l’huile sur le marché ne sont pas garantis ; la quantité d’huile indiquée ici est une estimation.',
     'وقتاش يبدأ خلاص الرعاية، والمدّة، والتعديل السنوي للأسوام: نقاط مازالت مفتوحة، والعقد هو اللي يحدّدها.':
       'Le début du paiement de l’entretien, la durée et la révision annuelle des prix restent à définir : c’est le contrat qui les fixe.',
@@ -441,7 +441,7 @@
     'هاذي حكاية زيتونة وحدة… وتنجم تكون زيتونتك.': 'Voici l’histoire d’un olivier… qui pourrait être le vôtre.',
     'حكاية <em>زيتونة</em>': 'L’histoire <em>d’un olivier</em>',
     'من الشتلة للقارورة، في أقلّ من دقيقة': 'Du plant à la bouteille, en moins d’une minute',
-    'إنت تختار قدّاش من زيتونة، والمدّة متاع المشاركة: 10 ولا 20 سنة.': 'Vous choisissez le nombre d’oliviers et la durée de participation : 10 ou 20 ans.',
+    'إنت تختار قدّاش من زيتونة، والمدّة متاع الغراسة: 10 ولا 20 سنة.': 'Vous choisissez le nombre d’oliviers et la durée de plantation : 10 ou 20 ans.',
     'زيتوناتك': 'Vos oliviers',
     'نغرسوها في أرض تونسية، وكل زيتونة عندها رقمها وبلاصتها.': 'Nous le plantons en terre tunisienne, et chaque olivier a son numéro et sa place.',
     'تونس · الضيعة النموذجية': 'Tunisie · Ferme pilote',
@@ -472,12 +472,12 @@
     '7 أسئلة نسمعوهم برشا': '7 questions qu’on nous pose souvent',
     '7 أسئلة نسمعوهم برشا، وجاوبنا عليهم بكل وضوح.': '7 questions qu’on nous pose souvent, et nos réponses, en toute clarté.',
     'نشري أرض ولا شجرة؟': 'J’achète une terre ou un arbre ?',
-    'لا. تشارك معانا في الغراسة، ويكون عندك <b>نصيب من صابة</b> الزيتونات اللي اخترتهم.': 'Non. Vous participez avec nous à la plantation, et vous avez <b>une part de la récolte</b> des oliviers choisis.',
+    'لا. تغرس معانا، ويكون عندك <b>نصيب من صابة</b> الزيتونات اللي اخترتهم.': 'Non. Vous plantez avec nous, et vous avez <b>une part de la récolte</b> des oliviers choisis.',
     'تملك الأرض ولا الشجرة': 'Posséder la terre ou l’arbre',
     'نصيب من الصابة': 'Une part de la récolte',
     'ما تشريش الأرض ولا الشجرة: عندك نصيب من صابة زيتونات معيّنة، حسب العقد.': 'Vous n’achetez ni la terre ni l’arbre : vous avez une part de la récolte d’oliviers précis, selon le contrat.',
     'شنوّة بالضبط باش يولّي عندك؟': 'Qu’aurez-vous exactement ?',
-    'عقد مشاركة: زيتونات معروفة <b>برقمها وموقعها</b>، ونصيب من صابتها.': 'Un contrat de participation : des oliviers identifiés <b>par leur numéro et leur emplacement</b>, et une part de leur récolte.',
+    'عقد غراسة: زيتونات معروفة <b>برقمها وموقعها</b>، ونصيب من صابتها.': 'Un contrat de plantation : des oliviers identifiés <b>par leur numéro et leur emplacement</b>, et une part de leur récolte.',
     'الموقع': 'Emplacement',
     'الضيعة النموذجية': 'Ferme pilote',
     'الصف': 'Rangée',
@@ -496,13 +496,13 @@
     'نصيبك، موسم بعد موسم': 'Votre part, saison après saison',
     'ومع كل موسم يوصلك تقرير يورّيك قدّاش أنتجت زيتوناتك وشنوّة نصيبك.': 'À chaque saison, un rapport vous montre ce que vos oliviers ont produit et quelle est votre part.',
     'قدّاش تخلّص؟': 'Combien payez-vous ?',
-    '<b>كلفة المشاركة</b> مرّة برك، و<b>معلوم الرعاية</b> كل عام. تشوفهم الزوز قبل ما تلتزم.': 'Le <b>coût de participation</b> une seule fois, et les <b>frais d’entretien</b> chaque année. Vous voyez les deux avant de vous engager.',
+    '<b>كلفة الغراسة</b> مرّة برك، و<b>معلوم الرعاية</b> كل عام. تشوفهم الزوز قبل ما تلتزم.': 'Le <b>coût de plantation</b> une seule fois, et les <b>frais d’entretien</b> chaque année. Vous voyez les deux avant de vous engager.',
     'مثال: 5 زيتونات · 20 سنة': 'Exemple : 5 oliviers · 20 ans',
-    'كلفة المشاركة · مرّة برك': 'Coût de participation · une fois',
+    'كلفة الغراسة · مرّة برك': 'Coût de plantation · une fois',
     'الرعاية · في العام': 'Entretien · par an',
     'المجموع مع أوّل عام': 'Total la première année',
     'قبل الإمضاء': 'Avant signature',
-    'كلفة المشاركة للزيتونة: {0} د.ت لـ 10 سنين، ولا {1} د.ت لـ 20 سنة، مرّة برك. والرعاية {2} د.ت في العام.': 'Coût de participation par olivier : {0} DT pour 10 ans, ou {1} DT pour 20 ans, une seule fois. Entretien : {2} DT par an.',
+    'كلفة الغراسة للزيتونة: {0} د.ت لـ 10 سنين، ولا {1} د.ت لـ 20 سنة، مرّة برك. والرعاية {2} د.ت في العام.': 'Coût de plantation par olivier : {0} DT pour 10 ans, ou {1} DT pour 20 ans, une seule fois. Entretien : {2} DT par an.',
     'هل الإنتاج مضمون؟': 'La récolte est-elle garantie ?',
     '<b>لا.</b> الصابة وسوم الزيت يتبدّلو من موسم لموسم، وما نحبّوش نوعدوك بحاجة موش مضمونة.': '<b>Non.</b> La récolte et le prix de l’huile varient d’une saison à l’autre, et nous ne voulons rien vous promettre qui ne soit pas garanti.',
     'نحكيو معاك بصراحة': 'Nous vous parlons franchement',
@@ -521,12 +521,12 @@
     '2027 · المشروع النموذجي': '2027 · Le projet pilote',
     'حتى لـ2031': 'Jusqu’en 2031',
     'وبعد نكبرو عام بعد عام، لين نوصلو لعشرة ملايين زيتونة في 2031.': 'Puis nous grandissons année après année, jusqu’à dix millions d’oliviers en 2031.',
-    'وعلاش زيتونة؟ تشارك في الفلاحة، تعرف زيتونتك، وصابتها من نصيبك.': 'Et pourquoi un olivier ? Vous participez à l’agriculture, vous connaissez votre olivier et vous recevez votre part de sa récolte.',
-    'شارك في الفلاحة': 'Participer à l’agriculture',
+    'وعلاش زيتونة؟ تغرس معانا، تعرف زيتونتك، وصابتها من نصيبك.': 'Et pourquoi un olivier ? Vous plantez avec nous, vous connaissez votre olivier et vous recevez votre part de sa récolte.',
+    'اغرس معانا': 'Planter avec nous',
     'صابتها من نصيبك': 'Votre part de sa récolte',
-    'ثلاثة أسباب <em>باش تشارك</em>': 'Trois raisons <em>de participer</em>',
+    'ثلاثة أسباب <em>باش تغرس معانا</em>': 'Trois raisons <em>de planter avec nous</em>',
     '<span lang="en">GREEN CROWN</span> · التاج الأخضر': '<span lang="en">GREEN CROWN</span> · La Couronne verte',
-    'عندك ثلاثة أسباب باش تشارك.': 'Vous avez trois raisons de participer.',
+    'عندك ثلاثة أسباب باش تغرس معانا.': 'Vous avez trois raisons de planter avec nous.',
     'الخاتمة': 'Conclusion',
   };
 
