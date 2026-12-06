@@ -1,10 +1,12 @@
 /* Green Crown · the admin's other side (admin/clients.html): what the clients ask from their space, the
-   clients themselves, and the news we send them. Three views on one page, by the address:
+   clients themselves, the news we send them, and the prices. Four views on one page, by the address:
    #inbox[/Q-…]   the messages: each kind comes with the one action that settles it (confirm an appointment,
                   mark a payment, apply a change, confirm a visit), and a reply box.
    #clients[/tel] each client: their account (open it, stop it), their requests and their steps, their messages,
                   and the SMS they were sent (what and when, never a code: the codes go straight to their phone).
    #news[/tel]    write a news item for everyone or for one client, and see who read the ones sent.
+   #prices        the price of one tree for 10 and for 20 years, and its care each year (GC.prices): the site, its
+                  films, the order popup, the client's space and the requests all count with them.
    Reads and writes through GC (gc-core.js); the requests themselves stay on admin/ (admin.js). */
 (() => {
   const G = window.GC, store = G.store, A = G.accounts, Q = G.asks, U = G.updates;
@@ -25,19 +27,22 @@
     inbox: { t: 'الرسايل', p: 'كل ما يطلبو الحرفاء من فضاءهم. كل رسالة جات مع الحاجة اللي تسكّرها.', q: 'لوّج باسم، تليفون، ولا رقم' },
     clients: { t: 'الحرفاء', p: 'كل حريف بطلباتو وحسابو ورسايلو، والـ SMS اللي وصلوه. من هنا تحلّلو حسابو، ولا تبعثلو خبر.', q: 'لوّج باسم ولا تليفون' },
     news: { t: 'الأخبار', p: 'اللي تنشرو هنا يوصل للحرفاء في فضاءهم: للكل، ولا لحريف واحد.', q: 'لوّج في الأخبار' },
+    prices: { t: 'الأسوام', p: 'سوم الزيتونة لـ 10 ولـ 20 سنة، والرعاية متاعها في العام. الموقع كامل يحسب بيهم.', q: '' },
   };
   const TABS = {
     inbox: [['open', 'مفتوحين'], ['all', 'الكل'], ['closed', 'مسكّرين']],
     clients: [['all', 'الكل'], ['todo', 'يستنّاو فينا'], ['acc', 'عندهم حساب'], ['noacc', 'ما حلّوش']],
     news: [['all', 'الكل'], ['public', 'للكل'], ['private', 'لحريف واحد']],
+    prices: [],
   };
-  let view = 'inbox', sel = '', query = '', tab = { inbox: 'open', clients: 'all', news: 'all' }, draft = { kind: 'news', to: 'all', title: '', body: '' };
+  let view = 'inbox', sel = '', query = '', tab = { inbox: 'open', clients: 'all', news: 'all' }, draft = { kind: 'news', to: 'all', title: '', body: '' }, pdraft = null, started = false;
   const readHash = () => {
     const [v, s] = decodeURIComponent(location.hash.slice(1)).split('/');
     view = VIEWS[v] ? v : 'inbox';
     sel = s || '';
     // #news/<phone>: write to that client, if we know them (anything else in the address is left out)
     if (view === 'news') { if (sel && G.clients().some(c => c.phone === sel)) draft.to = sel; sel = ''; }
+    if (view === 'prices') sel = '';
   };
 
   /* ───────── a client, read for the admin ───────── */
@@ -227,13 +232,14 @@
     const people = G.clients().filter(c => c.acc || c.reqs.some(r => r.status === 'confirmed') || c.phone === draft.to);
     if (draft.to !== 'all' && !people.some(c => c.phone === draft.to)) draft.to = 'all';
     const K = G.NEWS[draft.kind], toName = draft.to === 'all' ? '' : (people.find(c => c.phone === draft.to) || {}).name;
+    // in the list of clients, \u2066 … \u2069 (direction isolates) keep a phone number reading left to right (an option holds no dir="ltr" span: «+216 20 000 001» came out as «001 000 20 216+»)
     return `<article class="dt hb">
       <header class="dt-head"><div class="dt-who"><p class="dt-id">${use('i-send')}خبر جديد</p><h2>اكتب للحرفاء</h2><p class="dt-sub"><span>يوصل في «الأخبار» متاع فضاءهم، مع علامة «جديد».</span></p></div></header>
       <div class="dt-cols nw-cols">
         <form class="cd nf" id="nf" novalidate>
           <fieldset><legend>نوع الخبر</legend><div class="seg">${Object.entries(G.NEWS).filter(([k]) => k !== 'step').map(([k, n]) => `<label><input type="radio" name="kind" value="${k}"${draft.kind === k ? ' checked' : ''}><span>${n.t}</span></label>`).join('')}</div></fieldset>
           <fieldset><legend>لشكون؟</legend><div class="seg"><label><input type="radio" name="aud" value="all"${draft.to === 'all' ? ' checked' : ''}><span>الحرفاء الكل</span></label><label><input type="radio" name="aud" value="one"${draft.to !== 'all' ? ' checked' : ''}><span>حريف واحد</span></label></div>
-            ${draft.to !== 'all' ? `<select name="to" aria-label="الحريف">${people.map(c => `<option value="${c.phone}"${c.phone === draft.to ? ' selected' : ''}>${esc(c.name)} · ${G.phoneTxt(c.phone)}${c.acc ? '' : ' (ما حلّش حساب)'}</option>`).join('')}</select>` : ''}</fieldset>
+            ${draft.to !== 'all' ? `<select name="to" aria-label="الحريف">${people.map(c => `<option value="${c.phone}"${c.phone === draft.to ? ' selected' : ''}>${esc(c.name)} · \u2066${G.phoneTxt(c.phone)}\u2069${c.acc ? '' : ' (ما حلّش حساب)'}</option>`).join('')}</select>` : ''}</fieldset>
           <label class="ed-f"><span>العنوان</span><input name="title" value="${esc(draft.title)}" maxlength="80" placeholder="مثلًا: بدينا الغراسة في القطعة A" autocomplete="off"></label>
           <label class="ed-f"><span>الخبر</span><textarea name="body" rows="5" maxlength="900" placeholder="احكي للحرفاء شنوّة صار، بكلام بسيط.">${esc(draft.body)}</textarea></label>
           <div class="dg-act"><button type="button" class="b b-ghost" data-clear>فرّغ</button><button type="submit" class="b b-ok"${draft.title.trim().length > 2 && draft.body.trim().length > 5 && (draft.to === 'all' || draft.to) ? '' : ' disabled'}>${use('i-send')}انشر</button></div>
@@ -248,6 +254,86 @@
         </div>
       </div>
     </article>`;
+  };
+
+  /* ───────── the prices ───────── */
+  /* one tree, whatever its type: the participation for 10 or for 20 years, paid once, and the care each year
+     (GC.prices). What is typed waits in pdraft, as typed, until it is saved: a redraw keeps it, and typing redraws only
+     the messages, the example and the buttons. Digits typed in Arabic count too. Saving asks first (priceDlg). */
+  const PF = { t10: G.years(10), t20: G.years(20), care: 'في العام' }, PMIN = { t10: 1, t20: 1, care: 0 }, PMAX = 100000;
+  const saved = () => { const p = G.prices.get(); return { t10: +p.term[10], t20: +p.term[20], care: +p.care, at: p.at || '' }; };
+  const typed = () => pdraft || (s => ({ t10: `${s.t10}`, t20: `${s.t20}`, care: `${s.care}` }))(saved());
+  const whole = (v, min) => { const d = String(v).replace(/[\s,٬]/g, '').replace(/[٠-٩۰-۹]/g, c => c.charCodeAt(0) % 16); return /^\d{1,6}$/.test(d) && +d >= min && +d <= PMAX ? +d : null; };
+  const pstate = () => {
+    const s = saved(), v = typed(), n = {}, bad = [], moved = [];
+    Object.keys(PF).forEach(k => { n[k] = whole(v[k], PMIN[k]); if (n[k] === null) bad.push(k); else if (n[k] !== s[k]) moved.push(k); });
+    return { s, n, bad, moved, can: !bad.length && moved.length > 0 };
+  };
+  const pfMsg = (k, st) => st.bad.includes(k) ? `<em class="ed-e">اكتب عدد كامل، من ${PMIN[k]} لـ ${G.num(PMAX)}</em>` : st.moved.includes(k) ? `<i class="was">كان ${G.dt(st.s[k])}</i>` : '';
+  const pfAt = st => st.s.at ? `آخر تبديل ${G.rel(st.s.at)}` : 'الأسوام متاع البداية';
+  // the example the client sees on the site: 5 trees, for each term
+  const pfEx = st => {
+    const { n } = st, x5 = v => v === null ? '—' : G.dt(v * 5);
+    const col = y => { const p = n[`t${y}`], c = n.care; return [x5(p), x5(c), p === null || c === null ? '—' : G.dt((p + c) * 5)]; };
+    const a = col(10), b = col(20);
+    return `<table class="pf-t"><thead><tr><td></td><th scope="col">${G.years(10)}</th><th scope="col">${G.years(20)}</th></tr></thead><tbody>
+      <tr><th scope="row">كلفة المشاركة<small>مرّة برك</small></th><td>${a[0]}</td><td>${b[0]}</td></tr>
+      <tr><th scope="row">الرعاية<small>في العام</small></th><td>${a[1]}</td><td>${b[1]}</td></tr>
+      <tr class="tot"><th scope="row">المجموع مع أوّل عام</th><td>${a[2]}</td><td>${b[2]}</td></tr></tbody></table>`;
+  };
+  const priceForm = () => {
+    const st = pstate(), v = typed();
+    const field = k => `<label class="ed-f pf-f${st.bad.includes(k) ? ' bad' : st.moved.includes(k) ? ' changed' : ''}" data-f="${k}"><span>${PF[k]}</span>
+        <span class="pf-in"><input name="${k}" type="text" inputmode="numeric" autocomplete="off" maxlength="9" value="${esc(v[k])}" aria-describedby="pfm-${k}"><b>د.ت</b></span>
+        <small class="pf-m" id="pfm-${k}">${pfMsg(k, st)}</small></label>`;
+    return `<article class="dt hb pf-dt">
+      <header class="dt-head"><div class="dt-who"><p class="dt-id">${use('i-edit')}الأسوام</p><h2>سوم الزيتونة</h2><p class="dt-sub"><span>للزيتونة الوحدة، مهما كان نوعها.</span><span class="pf-at">${pfAt(st)}</span></p></div></header>
+      <div class="dt-cols">
+        <form class="cd pf" id="pf" novalidate>
+          <fieldset><legend>${ic('contract', 26)}<b>كلفة المشاركة</b><small>تتخلّص مرّة برك</small></legend><div class="pf-fs">${field('t10')}${field('t20')}</div></fieldset>
+          <fieldset><legend>${ic('watering-can', 26)}<b>الرعاية</b><small>تتخلّص كل عام</small></legend><div class="pf-fs">${field('care')}</div></fieldset>
+          <ul class="pf-rules">
+            <li>${use('i-check')}<span>الطلبات الجديدة تاخو الأسوام هاذي من وقتلّي تسجّلهم.</span></li>
+            <li>${use('i-check')}<span>الطلب اللي وصل يبقى بسومو. كان يتبدّل فيه العدد، النوع ولا المدّة قبل ما يتأكّد، ياخو السوم الجديد.</span></li>
+            <li>${use('i-lock')}<span>الطلب المأكّد يبقى بسومو، إلا كان تبدّلت المدّة متاعو: ياخو سوم المدّة الجديدة.</span></li>
+          </ul>
+          <div class="dg-act"><button type="button" class="b b-ghost" data-pundo${st.moved.length || st.bad.length ? '' : ' disabled'}>${use('i-undo')}رجّعهم كيف ما كانو</button><button type="submit" class="b b-ok"${st.can ? '' : ' disabled'}>${use('i-check')}سجّل الأسوام</button></div>
+        </form>
+        <div class="nf-see pf-see">
+          <p class="nf-l">${use('i-out')}الحريف يشوف هكّا · مثال: 5 زيتونات</p>
+          <div class="cd pf-ex">${pfEx(st)}</div>
+          <p class="nf-n">${use('i-info')}<span>الأسوام تبان في الموقع (الشرح، الفيديوهات ونافذة الطلب)، في فضاء الحريف، وفي الطلبات هنا.</span></p>
+        </div>
+      </div>
+    </article>`;
+  };
+  // typing touches only the messages, the example and the buttons: redrawing the form would drop the cursor
+  const seePrices = () => {
+    const f = $('#pf');
+    if (!f) return;
+    const st = pstate();
+    Object.keys(PF).forEach(k => {
+      const box = $(`[data-f="${k}"]`, f);
+      box.classList.toggle('bad', st.bad.includes(k));
+      box.classList.toggle('changed', st.moved.includes(k));
+      $('.pf-m', box).innerHTML = pfMsg(k, st);
+    });
+    $('#det .pf-ex').innerHTML = pfEx(st);
+    $('#det .pf-at').textContent = pfAt(st);
+    $('[type=submit]', f).disabled = !st.can;
+    $('[data-pundo]', f).disabled = !(st.moved.length || st.bad.length);
+  };
+  // what changes, from what to what, before it is saved
+  const priceDlg = st => {
+    const L = { t10: `كلفة المشاركة · ${G.years(10)}`, t20: `كلفة المشاركة · ${G.years(20)}`, care: 'الرعاية · في العام' };
+    dlg.innerHTML = `<form class="dg" data-kind="prices" data-t10="${st.n.t10}" data-t20="${st.n.t20}" data-care="${st.n.care}">
+        <span class="dg-ic ok dg-img">${ic('coins', 30)}</span>
+        <h2 id="dlgT">نسجّلو الأسوام الجديدة؟</h2>
+        <ul class="pf-chg">${st.moved.map(k => `<li><span>${L[k]}</span><s>${G.dt(st.s[k])}</s>${use('i-arrow')}<b>${G.dt(st.n[k])}</b></li>`).join('')}</ul>
+        <p class="dg-next">${use('i-info')}<span>من توّا، الموقع والطلبات الجديدة يحسبو بيهم. الطلبات اللي وصلت تبقى بسومها، إلا كان يتبدّل فيها العدد، النوع ولا المدّة قبل ما تتأكّد.</span></p>
+        <div class="dg-act"><button type="button" class="b b-ghost" data-x autofocus>بطّل</button><button type="submit" class="b b-ok">${use('i-check')}سجّل</button></div>
+      </form>`;
+    dlg.showModal();
   };
 
   /* ───────── nothing chosen ───────── */
@@ -274,10 +360,11 @@
         : U.all().filter(u => k === 'all' || (k === 'public' ? u.to === 'all' : u.to !== 'all')).length;
       return `<button type="button" role="tab" aria-selected="${tab[view] === k}" data-tab="${k}">${l}<b>${n}</b></button>`;
     }).join('');
-    const list = view === 'inbox' ? askRows() : view === 'clients' ? clientRows() : newsRows();
-    $('#rows').innerHTML = list.length ? list.map(view === 'inbox' ? askRow : view === 'clients' ? clientRow : newsRow).join('')
+    // the prices have no list: the form takes the page
+    const list = view === 'inbox' ? askRows() : view === 'clients' ? clientRows() : view === 'news' ? newsRows() : [];
+    $('#rows').innerHTML = view === 'prices' ? '' : list.length ? list.map(view === 'inbox' ? askRow : view === 'clients' ? clientRow : newsRow).join('')
       : `<li class="rq-none">${tree}<b>${view === 'inbox' ? 'ما فمّا حتى رسالة هنا' : view === 'clients' ? 'ما فمّا حتى حريف هنا' : 'مازلت ما نشرت حتى خبر'}</b><span>${query ? 'جرّب كلمة أخرى، ولا نحّي الفلتر.' : ''}</span></li>`;
-    $('#listCount').textContent = view === 'inbox' ? many(list.length, 'رسالة وحدة', 'زوز رسايل', 'رسايل', 'رسالة') : view === 'clients' ? many(list.length, 'حريف واحد', 'زوز حرفاء', 'حرفاء', 'حريف') : many(list.length, 'خبر واحد', 'زوز أخبار', 'أخبار', 'خبر');
+    $('#listCount').textContent = view === 'inbox' ? many(list.length, 'رسالة وحدة', 'زوز رسايل', 'رسايل', 'رسالة') : view === 'clients' ? many(list.length, 'حريف واحد', 'زوز حرفاء', 'حرفاء', 'حريف') : view === 'news' ? many(list.length, 'خبر واحد', 'زوز أخبار', 'أخبار', 'خبر') : '';
     if (soft !== true) detail();
   };
   const detail = () => {
@@ -285,7 +372,7 @@
     let s = null, e = null;
     try { s = a.selectionStart; e = a.selectionEnd; } catch (x) {}
     const keep = $('#cmp textarea') ? $('#cmp textarea').value : '';
-    box.innerHTML = view === 'inbox' ? askDetail() : view === 'clients' ? clientDetail() : composer();
+    box.innerHTML = view === 'inbox' ? askDetail() : view === 'clients' ? clientDetail() : view === 'prices' ? priceForm() : composer();
     const t = $('#cmp textarea');
     if (t && keep) { t.value = keep; $$('#cmp [type=submit]').forEach(b => { b.disabled = !keep.trim(); }); }
     if (key) { const el = box.querySelector(`[name="${key}"]`); if (el) { el.focus({ preventScroll: true }); try { if (s !== null) el.setSelectionRange(s, e); } catch (x) {} } }
@@ -357,15 +444,6 @@
       </form>`;
     dlg.showModal();
   };
-  const resetDlg = () => {
-    dlg.innerHTML = `<form class="dg" data-kind="reset">
-        <span class="dg-ic warn">${use('i-reset')}</span>
-        <h2 id="dlgT">نرجّعو البيانات النموذجية؟</h2>
-        <p>الطلبات، الحسابات، الرسايل والأخبار المسجّلة في المتصفّح هذا تتفسخ، وترجع الأمثلة متاع البداية. الزرّ هذا يخدم كان قبل ما نربطو قاعدة البيانات.</p>
-        <div class="dg-act"><button type="button" class="b b-ghost" data-x autofocus>بطّل</button><button type="submit" class="b b-danger">${use('i-reset')}رجّعهم</button></div>
-      </form>`;
-    dlg.showModal();
-  };
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-x]')) dlg.close(); });
   const dlgReady = f => {
     const go = $('[type=submit]', f);
@@ -376,71 +454,134 @@
   dlg.addEventListener('input', e => e.target.form && dlgReady(e.target.form));
   dlg.addEventListener('input', e => { if (e.target.name === 'smstext') smsLive(e.target); });
   dlg.addEventListener('change', e => e.target.form && dlgReady(e.target.form));
-  dlg.addEventListener('submit', e => {
+  /* the box waits for the server's answer before it closes: the toast says what was written, and whether the SMS went out */
+  dlg.addEventListener('submit', async e => {
     e.preventDefault();
-    const f = e.target, k = f.dataset.kind;
-    if ($('[type=submit]', f).disabled) return;
+    const f = e.target, k = f.dataset.kind, go = $('[type=submit]', f);
+    if (go.disabled || f.dataset.busy) return;
+    f.dataset.busy = '1';
+    go.disabled = true;
+    erred = false;
     if (k === 'openacc') {
-      A.openFor(f.dataset.phone, smsOut(f, '')).then(res => toast(res.ok ? 'الحساب تحلّ، والحريف وصلو SMS باش يدخل' : 'ما نجمناش نحلّو الحساب: الطلب موش مأكّد'));
+      const res = await safe(() => A.openFor(f.dataset.phone, smsOut(f, '')));
+      const st = res && res.ok ? smsOf(res) : '';
+      if (st) toast(st === 'sent' ? 'الحساب تحلّ، والحريف وصلو SMS باش يدخل' : `الحساب تحلّ. ${smsNo(st)}`, st !== 'sent');
+      else if (res && res.why === 'exists') toast('الحريف عندو حساب من قبل', true);
+      else if (res && res.why === 'none') toast('ما نجمناش نحلّو الحساب: الطلب موش مأكّد', true);
+      else if (!erred) toast(NET, true);
     } else if (k === 'step') {
       const s = f.dataset.step, note = f.note.value.trim(), sms = !!(f.sms && f.sms.checked);
       const pay = s === 'paid' ? { method: f.querySelector('[name=method]:checked').value, amount: +f.amount.value } : null;
       // only the next step can be marked: one marked meanwhile (the requests page, another tab) is not marked, or told, twice
-      toast(store.step(f.dataset.req, s, { note, pay, sms: sms && smsOut(f, true) }) ? `${G.STEPS.find(x => x.k === s).done}. الحريف وصلو الخبر${sms ? ' والـ SMS' : ''}، والرسالة تسكّرت` : LATE);
+      const res = await safe(() => store.step(f.dataset.req, s, { note, pay, sms: sms && smsOut(f, true) }));
+      const st = res && sms ? smsOf({ status: res.sms || 'sent' }) : '';
+      if (!res) { if (!erred) toast(LATE, true); }
+      else toast(`${G.STEPS.find(x => x.k === s).done}. الحريف وصلو الخبر${st === 'sent' ? ' والـ SMS' : ''}، والرسالة تسكّرت${st && st !== 'sent' ? `. ${smsNo(st)}` : ''}`, !!st && st !== 'sent');
     } else if (k === 'no') {
-      toast(Q.close(f.dataset.id, 'no', f.note.value.trim()) ? 'الجواب وصل للحريف، والرسالة تسكّرت' : SHUT);
-    } else if (k === 'reset') {
-      sel = '';
-      store.reset();
-      history.replaceState(null, '', `#${view}`);
-      toast('رجعت البيانات النموذجية');
+      const q = await safe(() => Q.close(f.dataset.id, 'no', f.note.value.trim()));
+      if (q) toast('الجواب وصل للحريف، والرسالة تسكّرت');
+      else if (!erred) toast(SHUT, true);
+    } else if (k === 'prices') {
+      // the stand-in answers at once; the server (gc-live.js) answers later, or says no: the form keeps what was typed
+      const p = { term: { 10: +f.dataset.t10, 20: +f.dataset.t20 }, care: +f.dataset.care };
+      Promise.resolve().then(() => G.prices.set(p)).then(ok => {
+        if (ok === false) return toast('الأسوام ما تسجّلوش: ثبّت الأرقام');
+        pdraft = null;
+        if (view === 'prices') detail();
+        toast('الأسوام الجديدة تسجّلت. الموقع والطلبات الجديدة يحسبو بيهم توّا');
+      }, () => toast('ما نجمناش نسجّلو الأسوام توّا. عاود بعد شويّة'));
     }
-    dlg.close();
+    delete f.dataset.busy;
+    if (dlg.open) dlg.close();
   });
-  const toast = msg => {
+  // bad: something was not done (its icon says so). A long line stays long enough to be read
+  const toast = (msg, bad) => {
     const t = $('#toast');
-    t.innerHTML = `${use('i-check')}<span>${msg}</span>`;
+    t.innerHTML = `${use(bad ? 'i-info' : 'i-check')}<span>${msg}</span>`;
     t.classList.add('on');
     clearTimeout(t._t);
-    t._t = setTimeout(() => t.classList.remove('on'), 3200);
+    t._t = setTimeout(() => t.classList.remove('on'), Math.max(3200, String(msg).replace(/<[^>]+>/g, '').length * 80));
   };
   // a button or a box drawn before things changed: said, and nothing is done
   const LATE = 'الحالة تبدّلت توّا. شوف الطلب وين وصل', SHUT = 'الرسالة هاذي تسكّرت من قبل';
+  const NET = 'ما وصلش: الاتصال بالسيرفر تقطع. ثبّت من الإنترنت وعاود', REFUSED = 'السيرفر ما قبلش العملية هذي. حدّث الصفحة وعاود';
+  // what became of an SMS the admin asked for, as the server says it: sent · failed · skipped (SMS off for now, or not needed)
+  const smsOf = res => (res && (res.status || res.sms)) || (res && res.ok ? 'sent' : 'failed');
+  const smsNo = st => st === 'skipped' ? 'الـ SMS ما تبعثش' : 'الـ SMS ما خرجش: كلّمو بالتليفون';
+  /* the server could not be reached, or refused what the page did not see coming (gc-live.js says so): said here, and the
+     lists on screen are the server's again. erred: the action under way has already said why it was not done */
+  let erred = false;
+  document.addEventListener('gc:error', e => {
+    const d = e.detail || {};
+    if (d.what === 'write') erred = true;
+    toast(d.code === 'offline' ? NET : REFUSED, true);
+  });
+  const safe = async fn => { try { return await fn(); } catch (x) { erred = true; toast(NET, true); return null; } };
+  // a button waits for the server's answer (pressed again meanwhile, it does nothing). null: busy, or not done and said why
+  const press = async (b, fn) => {
+    if (b.disabled) return null;
+    b.disabled = true;
+    erred = false;
+    const v = await safe(fn);
+    b.disabled = false;
+    return erred ? null : { v };
+  };
 
   /* ───────── events ───────── */
-  document.addEventListener('click', e => {
+  document.addEventListener('click', async e => {
     const b = e.target.closest('button');
     if (!b || dlg.contains(b)) return;
     const d = b.dataset, q = sel && view === 'inbox' ? Q.get(sel) : null;
     if (d.tab) { tab[view] = d.tab; return render(); }
     if (d.openacc) return openDlg(d.openacc);
-    if (d.block) { const a = A.get(d.block); A.block(d.block, !a.blocked); return toast(a.blocked ? 'الحساب رجع يخدم' : 'الحساب توقّف. الحريف ما ينجمش يدخل'); }
+    if (d.block) {
+      const a = A.get(d.block);
+      if (!a) return;
+      if (await press(b, () => A.block(d.block, !a.blocked))) toast(a.blocked ? 'الحساب رجع يخدم' : 'الحساب توقّف. الحريف ما ينجمش يدخل');
+      return;
+    }
     if (d.step) return stepDlg(d.req, d.step);
     if (d.no) return noDlg(d.no);
-    if (d.done) return toast(Q.close(d.done, 'done') ? 'الرسالة تسكّرت' : SHUT);
+    if (d.done) { const p = await press(b, () => Q.close(d.done, 'done')); if (p) toast(p.v ? 'الرسالة تسكّرت' : SHUT, !p.v); return; }
     if (d.reopen) {
       // an appointment, a payment, a change of mode: one open message at a time on a request
       const x = Q.get(d.reopen);
-      return toast(Q.reopen(d.reopen) ? 'الرسالة رجعت مفتوحة' : x && x.status === 'open' ? 'الرسالة مفتوحة من قبل' : 'فمّا رسالة أخرى مفتوحة على نفس الحاجة في الطلب هذا: جاوب عليها هي');
+      const p = await press(b, () => Q.reopen(d.reopen));
+      if (p) toast(p.v ? 'الرسالة رجعت مفتوحة' : x && x.status === 'open' ? 'الرسالة مفتوحة من قبل' : 'فمّا رسالة أخرى مفتوحة على نفس الحاجة في الطلب هذا: جاوب عليها هي', !p.v);
+      return;
     }
     if (d.mode) {
       // only an open message, on a request that is still confirmed, changes how its share comes
       const x = Q.get(d.mode), r = x && x.status === 'open' ? store.get(x.req) : null, to = x && x.data.to;
       if (!r || r.status !== 'confirmed' || !G.MODES[to] || r.order.mode === to) { render(); return toast(LATE); }
-      const from = r.order.mode;
-      store.update(r.id, rec => { rec.order.mode = to; return { kind: 'edit', reason: 'الحريف طلب', note: 'من فضاء الحريف', changes: [{ k: 'mode', from: G.MODES[from].t, to: G.MODES[to].t }] }; });
-      Q.close(x.id, 'done', `بدّلناها لـ «${G.MODES[to].t}». تتطبّق من الموسم الجاي.`);
+      // the request changes and the message closes with our word, both at once on the server
+      const p = await press(b, () => store.approveMode(x.id, `بدّلناها لـ «${G.MODES[to].t}». تتطبّق من الموسم الجاي.`));
+      if (!p) return;
+      if (!p.v) { render(); return toast(LATE, true); }
       return toast('الطريقة تبدّلت في الطلب، والحريف وصلو الجواب');
     }
-    if (d.visit) { const x = Q.get(d.visit); return toast(x && Q.close(x.id, 'done', `زيارتك تأكّدت: ${dayTxt(x.data.day)} على الساعة العشرة، في ضيعة القيروان. نستنّاوكم!`) ? 'الزيارة تأكّدت' : SHUT); }
+    if (d.visit) {
+      const x = Q.get(d.visit);
+      if (!x) return toast(SHUT, true);
+      const p = await press(b, () => Q.close(x.id, 'done', `زيارتك تأكّدت: ${dayTxt(x.data.day)} على الساعة العشرة، في ضيعة القيروان. نستنّاوكم!`));
+      if (p) toast(p.v ? 'الزيارة تأكّدت' : SHUT, !p.v);
+      return;
+    }
     if (d.tpl && q) { const t = $('#cmp textarea'); t.value = TPL[d.tpl](q); t.dispatchEvent(new Event('input', { bubbles: true })); t.focus(); return; }
-    if (d.del) { if (confirm('نحّيو الخبر هذا؟ يتنحّى حتى من عند الحرفاء.')) { U.remove(d.del); toast('الخبر تنحّى'); } return; }
-    if (d.clear) { draft = { kind: 'news', to: draft.to, title: '', body: '' }; return detail(); }
-    if (b.hasAttribute('data-reset')) return resetDlg();
+    if (d.del) {
+      if (!confirm('نحّيو الخبر هذا؟ يتنحّى حتى من عند الحرفاء.')) return;
+      const p = await press(b, () => U.remove(d.del));
+      if (p && p.v !== false) toast('الخبر تنحّى');
+      return;
+    }
+    // an attribute with no value: d.clear is '' (it never cleared)
+    if (b.hasAttribute('data-clear')) { draft = { kind: 'news', to: draft.to, title: '', body: '' }; return detail(); }
+    if (b.hasAttribute('data-pundo')) { pdraft = null; return detail(); }
   });
   const det = $('#det');
   det.addEventListener('input', e => {
     const t = e.target;
+    if (t.form && t.form.id === 'pf') { pdraft = { ...typed(), [t.name]: t.value }; return seePrices(); }
     if (t.form && t.form.id === 'cmp') { $$('#cmp [type=submit]').forEach(x => { x.disabled = !t.value.trim(); }); return; }
     if (t.form && t.form.id === 'nf' && (t.name === 'title' || t.name === 'body')) { draft[t.name] = t.value; seeNews(); }
   });
@@ -459,21 +600,38 @@
     if (t.name === 'to') draft.to = t.value;
     detail();
   });
-  det.addEventListener('submit', e => {
+  det.addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target;
+    if (f.id === 'pf') { const st = pstate(); if (st.can) priceDlg(st); return; }
+    if (f.dataset.busy) return;                                       // sent already: the server's answer is on its way
     if (f.id === 'cmp') {
       const text = f.text.value.trim(), close = e.submitter && e.submitter.value === 'close';
       if (!text) return;
-      // a message closed meanwhile takes no more words: what was typed stays in the box
-      if (!(close ? Q.close(f.dataset.id, 'done', text) : Q.reply(f.dataset.id, 'admin', text))) { render(); return toast(SHUT); }
+      f.dataset.busy = '1';
+      $$('#cmp [type=submit]').forEach(x => { x.disabled = true; });
+      erred = false;
+      // a message closed meanwhile takes no more words: what was typed stays in the box (and so it does when the line is cut)
+      const q = await safe(() => close ? Q.close(f.dataset.id, 'done', text) : Q.reply(f.dataset.id, 'admin', text));
+      delete f.dataset.busy;
+      if (!q) {
+        if (erred) $$('#cmp [type=submit]').forEach(x => { x.disabled = false; });
+        else { render(); toast(SHUT, true); }
+        return;
+      }
       f.text.value = '';
       return toast(close ? 'الجواب وصل، والرسالة تسكّرت' : 'الجواب وصل للحريف');
     }
     if (f.id === 'nf') {
       if (draft.title.trim().length < 3 || draft.body.trim().length < 6) return;
-      U.create({ kind: draft.kind, title: draft.title.trim(), body: draft.body.trim(), to: draft.to });
-      toast(draft.to === 'all' ? 'الخبر تنشر للحرفاء الكل' : 'الخبر وصل للحريف');
+      const go = $('[type=submit]', f), to = draft.to;
+      f.dataset.busy = '1';
+      if (go) go.disabled = true;
+      erred = false;
+      const u = await safe(() => U.create({ kind: draft.kind, title: draft.title.trim(), body: draft.body.trim(), to }));
+      delete f.dataset.busy;
+      if (!u) { if (go) go.disabled = false; if (!erred) toast(NET, true); return; }   // not sent: the words stay, to send again
+      toast(to === 'all' ? 'الخبر تنشر للحرفاء الكل' : 'الخبر وصل للحريف');
       draft = { kind: draft.kind, to: draft.to, title: '', body: '' };
       render();
     }
@@ -482,18 +640,26 @@
     if (e.target.form && e.target.form.id === 'cmp' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.target.form.requestSubmit(); }
   });
   $('#q').addEventListener('input', e => { query = e.target.value; render(); });
-  addEventListener('hashchange', () => { readHash(); render(); $('#det').scrollTop = 0; });
+  addEventListener('hashchange', () => { if (!started) return; readHash(); render(); $('#det').scrollTop = 0; });
   addEventListener('keydown', e => {
     if (e.key === '/' && !e.target.closest('input, textarea, select')) { e.preventDefault(); $('#q').focus(); }
     if (e.key === 'Escape' && !dlg.open && sel && matchMedia('(max-width:860px)').matches) location.hash = `#${view}`;
   });
   // anything changed, here or in another tab: a client just wrote, or an account was opened
-  // while the admin writes a news item, a client's click elsewhere only refreshes the list
-  const live = () => { if (dlg.open) return badges(); render(view === 'news' && !!document.activeElement?.closest('#nf')); };
+  // while the admin writes a news item (or types prices), a client's click elsewhere only refreshes the list
+  const live = () => { if (!started) return; if (dlg.open) return badges(); const typing = view === 'news' ? '#nf' : view === 'prices' ? '#pf' : ''; render(!!typing && !!document.activeElement?.closest(typing)); };
   document.addEventListener('gc:data', live);
   document.addEventListener('gc:requests', live);
-  setInterval(() => { if (!det.contains(document.activeElement) && !dlg.open) render(); }, 60000);
+  // the prices changed (saved here, in another tab, or the server's came in): what is being typed stays, the rest follows
+  document.addEventListener('gc:prices', () => { if (!started || view !== 'prices' || dlg.open) return; if (pdraft && $('#pf')) seePrices(); else detail(); });
+  setInterval(() => { if (started && !det.contains(document.activeElement) && !dlg.open) render(); }, 60000);
 
-  readHash();
-  render();
+  /* ───────── start: once the server has said who is here, and only for one of us (admin-gate.js shows anyone else the way
+     in). The lists are the server's: nothing is drawn before them ───────── */
+  G.ready.then(() => {
+    if (!G.staff.is()) return;
+    started = true;
+    readHash();
+    render();
+  });
 })();

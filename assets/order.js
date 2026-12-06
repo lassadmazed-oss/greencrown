@@ -166,7 +166,7 @@
           <ul class="rv-rules">
             <li>نصيب من صابة الزيتونات حسب العقد، من غير ما تملك الأرض ولا الشجر.</li>
             <li>كلفة المشاركة تخلّصها مرّة برك، ومعلوم الرعاية كل عام.</li>
-            <li>الإنتاج والأسوام موش مضمونين، والأرقام هنا تقديرية.</li>
+            <li>الإنتاج وسوم الزيت في السوق موش مضمونين، وكمية الزيت هنا تقديرية.</li>
             <li>وقتاش يبدأ خلاص الرعاية، والمدّة، والتعديل السنوي للأسوام: نقاط مازالت مفتوحة، والعقد هو اللي يحدّدها.</li>
           </ul>
           <label class="ack"><input type="checkbox" name="ack"><span class="ack-b">${use('i-check')}</span><span>قريت اللي فوق، وفهمت اللي الطلب ما يلزمني بشي قبل ما نمضي العقد.</span></label>
@@ -258,7 +258,8 @@
     });
     // step 4
     const off = t => t.taken || busy.has(t.i), selfOk = q <= SELF_MAX && q <= PLOT.filter(t => !off(t)).length;
-    if (S.picked.some(i => busy.has(i))) S.picked = S.picked.filter(i => !busy.has(i));   // taken by another request meanwhile
+    const lost = i => busy.has(i) || PLOT[i].taken;                 // taken by another request meanwhile, or given to one
+    if (S.picked.some(lost)) S.picked = S.picked.filter(i => !lost(i));
     $('.oc-self', dlg).classList.toggle('off', !selfOk);
     $('.oc-self input', dlg).disabled = !selfOk;
     if (!selfOk && S.pick === 'self') S.pick = 'auto';
@@ -417,28 +418,40 @@
     show(LAST);
     sayErr('طلبك تبدّل وإنت تعمّر. هاذي تفاصيلو توّا: ثبّت فيها، وبدّل اللي تحب من جديد.');
   };
-  const submit = () => {
+  // the server said no for now: too many today, too busy, or no answer at all. Nothing was sent; the form stays as it is
+  const later = () => sayErr(S.edit ? 'بدّلت في طلبك برشا مرّات اليوم. تنجم تبدّل فيه غدوة.' : 'بعثت برشا طلبات اليوم. تنجم تزيد طلب آخر غدوة.');
+  const submit = async () => {
     if (sending) return;
     if (stale() && openReq(S.edit)) return refreshed();
     /* every step is checked again before sending, not only the last one: the number raised after the trees were chosen
        (the steps above can be opened in any order), or a tree another request took meanwhile */
     const bad = STEPS.findIndex((s, k) => k < LAST && !valid(k, false));
     if (bad >= 0) { show(bad); valid(bad); return toErr(); }
+    // the button says it is on its way while the server answers: nothing is said done before it is
+    sending = true;
+    const label = nextBtn.firstElementChild.textContent;
+    nextBtn.classList.add('sending');
+    nextBtn.firstElementChild.textContent = S.edit ? 'نسجّلو…' : 'نبعثو…';
+    nextBtn.setAttribute('aria-busy', 'true');
     // one door: opened on a request that still waits for us, the popup changes that one; otherwise it files a new one
-    const res = store.send({
+    const res = await store.send({
       id: S.edit,
       client: { name: S.name.trim(), phone: S.phone, email: S.email, gov: S.gov },
       order: { qty: S.qty, type: S.type, term: S.term, pick: S.pick, picked: S.picked, mode: S.mode },
     });
-    if (res.denied) return denied(res.blocked);
-    if (res.full) return full();
-    if (res.clash) return clashed();
-    sending = true;
+    if (!res.rec) {
+      sending = false;
+      nextBtn.classList.remove('sending');
+      nextBtn.removeAttribute('aria-busy');
+      nextBtn.firstElementChild.textContent = label;
+      if (res.denied) return denied(res.blocked);
+      if (res.full) return full();
+      if (res.clash) return clashed();
+      if (res.later) return later();
+      if (res.busy) return sayErr('الموقع عليه برشا ضغط توّا. استنّى دقيقة وعاود ابعث.');
+      return sayErr('طلبك ما وصلش: الاتصال تقطع. ثبّت من الإنترنت وعاود ابعث.');
+    }
     const sent = { id: res.rec.id, edited: res.edited, same: res.edited && !res.changes.length, closed: !!res.closed };
-    mine.add(sent.id);                                              // so the site can always lead back to it
-    nextBtn.classList.add('sending');
-    nextBtn.firstElementChild.textContent = S.edit ? 'نسجّلو…' : 'نبعثو…';
-    nextBtn.setAttribute('aria-busy', 'true');
     setTimeout(() => {
       // inside the client's space the request shows up right there (the space takes the event);
       // from the site, the client moves to their space, on that request
@@ -559,6 +572,8 @@
     reset();
     gone(id);
   });
+  // the admin changed the prices (here, or the server's came in): the open popup shows them at once
+  document.addEventListener('gc:prices', () => { if (dlg.open && !sending) sync(); });
   dlg.addEventListener('close', () => {
     dlg.classList.remove('closing');
     root.classList.remove('modal-open');
@@ -668,5 +683,10 @@
   });
 
   sync();
-  if (location.hash === '#order') { history.replaceState(null, '', location.pathname + location.search); open(0); }
+  // the plot, this visitor's requests and their sign-in come from the server: the popup opens on them once they are here
+  window.GC.ready.then(() => {
+    filledFor = who();
+    hold(); sync(); myLink();
+    if (location.hash === '#order') { history.replaceState(null, '', location.pathname + location.search); open(0); }
+  });
 })();

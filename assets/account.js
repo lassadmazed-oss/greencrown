@@ -173,7 +173,7 @@
         signup: r
           ? [found ? `<p class="au-found">${use('i-check')}${found}</p>` : phIc, `أهلا ${first(r.client.name)}! <em>نثبّتو من رقمك</em>`, `باش نحلّو حسابك، بعثنالك كود في SMS على ${ph}.`]
           : [phIc, 'نحلّو <em>حسابك</em>', `مرحبا بيك! باش نثبّتو إلّي الرقم متاعك، بعثنالك كود في SMS على ${ph}.`],
-        claim: [`<span class="au-ic">${ic('phone', 40)}</span>`, seenName() ? `حسابك حاضر، <em>${seenName()}</em>` : 'حسابك <em>حاضر</em>', `حلّيناهولك إحنا. باش نتأكّدو إلّي الرقم متاعك، بعثنالك كود في SMS على ${ph}.`],
+        claim: [`<span class="au-ic">${ic('phone', 40)}</span>`, seenName() ? `حسابك حاضر، <em>${seenName()}</em>` : 'حسابك <em>حاضر</em>', `ما ناقصو كان كلمة السرّ. باش نتأكّدو إلّي الرقم متاعك، بعثنالك كود في SMS على ${ph}.`],
         reset: [`<span class="au-ic">${ic('phone', 40)}</span>`, 'نختارو <em>كلمة سرّ جديدة</em>', `ولا يهمّك. بعثنالك كود في SMS على ${ph}.`],
       }[p];
       return `<form class="au-f" data-f="otp" novalidate>${who()}
@@ -217,8 +217,11 @@
       const c = auth.check, call = `<a class="go go-ghost" href="tel:+216${CALL}">${use('i-phone')}<span>كلّمنا</span></a>`;
       const I = {
         blocked: ['shield', 'الحساب هذا <em>موقوف</em>', 'وقّفناه مؤقتًا. كلّمنا ونحلّوه مع بعضنا.', call],
-        wait: ['hourglass', 'استنّى <em>شويّة</em>', `حاولت برشا مرّات بكلمة سرّ غالطة، فوقّفنا الدخول بيها ${Math.max(1, Math.ceil((new Date(c.acc ? c.acc.waitUntil : 0) - Date.now()) / 60000))} دقايق، باش نحميو حسابك. نسيتها؟ نبعثولك كود في SMS وتختار وحدة جديدة.`,
-          `<button type="button" class="go" data-a="forgot"><span>ابعثلي كود في SMS</span>${use('i-arrow')}</button><button type="button" class="go go-ghost" data-a="change"><span>رجعت</span></button>`],
+        // too many tries with this number in a short while (the server counts them): the way in opens again by itself
+        wait: c.door ? ['hourglass', 'استنّى <em>شويّة</em>', 'حاولت برشا مرّات بالرقم هذا في وقت قصير، فوقّفنا شويّة باش نحميو حسابك. عاود بعد ربع ساعة.',
+          `<button type="button" class="go go-ghost" data-a="change"><span>رجعت</span></button>`]
+          : ['hourglass', 'استنّى <em>شويّة</em>', `حاولت برشا مرّات بكلمة سرّ غالطة، فوقّفنا الدخول بيها ${Math.max(1, Math.ceil((new Date(c.acc ? c.acc.waitUntil : 0) - Date.now()) / 60000))} دقايق، باش نحميو حسابك. نسيتها؟ نبعثولك كود في SMS وتختار وحدة جديدة.`,
+            `<button type="button" class="go" data-a="forgot"><span>ابعثلي كود في SMS</span>${use('i-arrow')}</button><button type="button" class="go go-ghost" data-a="change"><span>رجعت</span></button>`],
       }[c.state];
       return `<div class="au-f au-info">${who()}
         <span class="au-ic">${ic(I[0], 40)}</span>
@@ -280,6 +283,7 @@
   const route = () => {
     const st = auth.check.state;
     auth.proof = '';
+    if (st === 'error') { auth.step = 'phone'; auth.note = { phone: 'الاتصال تقطع. ثبّت من الإنترنت وعاود.' }; return renderAuth(); }
     if (st === 'signup' || st === 'claim') return startOtp(st);
     auth.step = st === 'login' ? 'login' : 'info';
     renderAuth();
@@ -287,7 +291,7 @@
   const check = async f => {
     if (f) busy(f, true, 'نلوّجو…');
     await wait(450);
-    auth.check = A.check(auth.phone);
+    auth.check = await A.check(auth.phone);
     route();
   };
   // the code boxes, and the SMS goes out at once (a code sent less than a minute ago still counts)
@@ -301,10 +305,12 @@
     const box = $('#auAgain');
     if (again && box) box.innerHTML = `<p class="au-again">${use('i-send')}<span>نبعثولك في كود جديد…</span></p>`;
     const res = await G.sms.send(auth.phone, 'code');
-    if (!res.ok && res.why === 'none') { auth.check = A.check(auth.phone); return route(); }
+    if (!res.ok && res.why === 'none') { auth.check = await A.check(auth.phone); return route(); }
     if (!res.ok && res.why === 'many') auth.many = res.again;
     if (auth.step !== 'otp') return;
     paintAgain();
+    // the code did not go out (no answer, or the SMS service is down): said under the boxes, with the way to ask again
+    if (!res.ok && res.why === 'error' && $('#auAgain')) $('#auAgain').innerHTML = `<p class="au-again">${use('i-info')}<span>الكود ما تبعثش. عاود بعد شويّة.</span></p><button type="button" class="au-link au-resend" data-a="resend">${use('i-send')}<b>ابعثلي الكود من جديد</b></button>`;
     if (again && res.ok) { setErr($('form[data-f="otp"]'), 'code', ''); $$('.otp input').forEach(i => { i.value = ''; }); const f = $('.otp input'); if (f) f.focus({ preventScroll: true }); }
   };
   const tooMany = n => n <= 2 ? ` باقيلك ${many(n, 'محاولة وحدة', 'زوز محاولات', 'محاولات', 'محاولة')}.` : '';
@@ -326,6 +332,8 @@
       const res = await A.login(auth.phone, pw);
       if (!res.ok) {
         busy(f, false, 'ادخل');
+        if (res.why === 'many') return setErr(f, 'pw', 'حاولت برشا مرّات. استنّى خمس دقايق وعاود، ولا اختار «نسيت كلمة السرّ؟».');
+        if (res.why === 'error') return setErr(f, 'pw', 'الاتصال تقطع. ثبّت من الإنترنت وعاود.');
         if (res.why !== 'wrong') return check();
         return setErr(f, 'pw', `كلمة السرّ غالطة.${tooMany(res.left)}`);
       }
@@ -341,13 +349,19 @@
         busy(f, false, 'كمّل');
         $$('.otp input', f).forEach(i => { i.value = ''; });
         paintAgain();
+        if (res.why === 'blocked') { auth.check = { state: 'blocked' }; auth.step = 'info'; return renderAuth(); }
         return setErr(f, 'code', {
           wrong: `الكود غالط.${tooMany(res.left)}`,
           tries: 'غلطت برشا مرّات، فالكود هذا ما عادش يخدم. اطلب كود جديد.',
           expired: 'الكود فات وقتو: يخدم 10 دقايق برك. اطلب كود جديد.',
           none: 'ما عندكش كود يخدم توّا. اطلب كود جديد.',
+          many: 'جرّبت برشا أكواد. استنّى خمس دقايق وعاود.',
+          error: 'الاتصال تقطع. ثبّت من الإنترنت وعاود.',
         }[res.why] || 'الكود غالط.');
       }
+      // the phone is proven: its main request is now theirs to see, and an account with no name yet asks for it
+      if ('req' in res) auth.check = { ...auth.check, req: res.req };
+      if (res.purpose) auth.purpose = res.purpose;
       auth.proof = res.proof;
       smsHide();
       auth.step = 'setpw';
@@ -362,7 +376,11 @@
       auth.proof = '';
       if (!res.ok) {
         // the proof ran out (15 minutes): a fresh code, and the same road
-        if (res.why === 'proof') { auth.check = A.check(auth.phone); auth.note = { code: 'طوّلت شويّة، فبعثنالك كود جديد.' }; return startOtp(p); }
+        if (res.why === 'proof') { auth.check = await A.check(auth.phone); auth.note = { code: 'طوّلت شويّة، فبعثنالك كود جديد.' }; return startOtp(p); }
+        const again = { signup: 'حلّ حسابي', claim: 'سجّل وادخل', reset: 'بدّل وادخل' }[p];
+        if (res.why === 'same') { busy(f, false, again); return setErr(f, 'pw', 'هاذي كلمة السرّ القديمة. اختار وحدة جديدة.'); }
+        if (res.why === 'weak') { busy(f, false, again); return setErr(f, 'pw', 'كلمة السرّ هاذي ساهلة برشا. اختار وحدة أصعب.'); }
+        if (res.why === 'error' || res.why === 'name') { busy(f, false, again); return setErr(f, res.why === 'name' ? 'name' : 'pw', res.why === 'name' ? 'اكتب اسمك، باش نعرفوك.' : 'الاتصال تقطع. ثبّت من الإنترنت وعاود.'); }
         return check();
       }
       S.start(auth.phone, auth.remember);
@@ -951,7 +969,14 @@
     },
   };
 
-  const sheetSubmit = f => {
+  // a form sent once at a time; whatever the server did not take keeps the form open and says so
+  const sheetSubmit = async f => {
+    if (f.dataset.busy) return;
+    f.dataset.busy = '1';
+    try { await sheetSend(f); } finally { delete f.dataset.busy; }
+  };
+  const failed = () => toast('ما وصلش: الاتصال تقطع. ثبّت من الإنترنت وعاود.');
+  const sheetSend = async f => {
     const k = f.dataset.f, base = { phone: me.phone, name: me.name }, at = f.elements.namedItem('req');
     // the request the form was opened for, if it is still a confirmed one of theirs
     const r = at ? mine().find(x => x.id === at.value && x.status === 'confirmed') || null : curReq();
@@ -966,15 +991,16 @@
       const data = { office, day: day_, slot }, txt = `${G.PLACES[office]}، نهار ${dayTxt(day_)} ${SLOTS[slot]}.`;
       // one message about the appointment at a time: the open one takes the change; after we closed it, a new one says the change
       const q = Q.openFor(r.id, 'sign');
-      if (q) { Q.edit(q.id, x => { x.data = data; }); Q.reply(q.id, 'client', `بدّلت الموعد: ${txt}${note ? `\n${note}` : ''}`); }
-      else Q.create({ ...base, kind: 'sign', req: r.id, data, text: `${Q.lastFor(r.id, 'sign') ? 'نحب نبدّل موعد الإمضاء: ' : 'نحب نمضي العقد في '}${txt}${note ? `\n${note}` : ''}` });
+      const ok = q ? await Q.edit(q.id, x => { x.data = data; }) && await Q.reply(q.id, 'client', `بدّلت الموعد: ${txt}${note ? `\n${note}` : ''}`)
+        : await Q.create({ ...base, kind: 'sign', req: r.id, data, text: `${Q.lastFor(r.id, 'sign') ? 'نحب نبدّل موعد الإمضاء: ' : 'نحب نمضي العقد في '}${txt}${note ? `\n${note}` : ''}` });
+      if (!ok) return failed();
       return done('الموعد وصلنا. نكلّموك باش نأكّدوه');
     }
     if (k === 'paid') {
       if (!stepIs(r, 'paid')) return late();
       if (Q.openFor(r.id, 'paid')) return late(PAID_SENT);
       const method = f.method.value, d = f.day.value || iso10(new Date()), note = f.note.value.trim(), amount = G.totals(r.order).first;
-      Q.create({ ...base, kind: 'paid', req: r.id, data: { method, day: d, amount }, text: `خلّصت ${G.dt(amount)}، ${G.PAYS[method]}، نهار ${dayTxt(d)}.${note ? `\n${note}` : ''}` });
+      if (!(await Q.create({ ...base, kind: 'paid', req: r.id, data: { method, day: d, amount }, text: `خلّصت ${G.dt(amount)}، ${G.PAYS[method]}، نهار ${dayTxt(d)}.${note ? `\n${note}` : ''}` }))) return failed();
       return done('شكرًا! نثبّتو ونعلموك');
     }
     if (k === 'mode') {
@@ -982,26 +1008,27 @@
       if (Q.openFor(r.id, 'mode')) return late(MODE_SENT);
       const to = (f.querySelector('[name=mode]:checked') || {}).value, from = r.order.mode, note = f.note.value.trim();
       if (!to || to === from) return bad('mode', 'هاذي طريقتك توّا. اختار وحدة أخرى.');
-      Q.create({ ...base, kind: 'mode', req: r.id, data: { from, to }, text: `نحب نبدّل من «${G.MODES[from].t}» لـ «${G.MODES[to].t}».${note ? `\n${note}` : ''}` });
+      if (!(await Q.create({ ...base, kind: 'mode', req: r.id, data: { from, to }, text: `نحب نبدّل من «${G.MODES[from].t}» لـ «${G.MODES[to].t}».${note ? `\n${note}` : ''}` }))) return failed();
       return done('طلبك وصل. نثبّتو ونجاوبوك');
     }
     if (k === 'visit') {
       const d = (f.querySelector('[name=day]:checked') || {}).value, people = Math.min(10, Math.max(1, +f.people.value || 1)), note = f.note.value.trim();
       if (!d) return bad('day', 'اختار نهار.');
-      Q.create({ ...base, kind: 'visit', req: about(), data: { day: d, people }, text: `نحب نزورو الضيعة نهار ${dayTxt(d)}، ${many(people, 'وحدي', 'زوز', 'أشخاص', 'شخص')}.${note ? `\n${note}` : ''}` });
+      if (!(await Q.create({ ...base, kind: 'visit', req: about(), data: { day: d, people }, text: `نحب نزورو الضيعة نهار ${dayTxt(d)}، ${many(people, 'وحدي', 'زوز', 'أشخاص', 'شخص')}.${note ? `\n${note}` : ''}` }))) return failed();
       return done('طلب الزيارة وصل. نأكّدولك الموعد');
     }
     if (k === 'msg') {
       const text = f.text.value.trim();
       if (text.length < 3) return bad('text', 'اكتب رسالتك.');
-      const q = Q.create({ ...base, kind: 'question', req: about(), text });
+      const q = await Q.create({ ...base, kind: 'question', req: about(), text });
+      if (!q) return failed();
       sheet.close();
       location.hash = `#messages/${q.id}`;
       return toast('رسالتك وصلت');
     }
     if (k === 'tree') {
       const no = f.no.value, nm = f.name.value.trim();
-      A.update(me.phone, a => { a.names = { ...(a.names || {}) }; if (nm) a.names[no] = nm; else delete a.names[no]; });
+      if (!(await A.update(me.phone, a => { a.names = { ...(a.names || {}) }; if (nm) a.names[no] = nm; else delete a.names[no]; }))) return failed();
       return done(nm ? `زيتونتك ولّى اسمها «${esc(nm)}»` : 'الاسم تنحّى');
     }
   };
@@ -1014,14 +1041,16 @@
       if (!text) return;
       f.text.value = '';                                               // before the store redraws the page
       // closed while they were writing (we answered and closed it): the page shows it closed, with the way to a new message
-      if (!myAsks().some(q => q.id === f.dataset.id) || !Q.reply(f.dataset.id, 'client', text)) { paint(false); toast('الموضوع هذا تسكّر توّا. ابعث رسالة جديدة'); }
+      if (myAsks().some(q => q.id === f.dataset.id) && await Q.reply(f.dataset.id, 'client', text)) return;
+      if ((Q.get(f.dataset.id) || {}).status === 'open') { f.text.value = text; return toast('رسالتك ما وصلتش: الاتصال تقطع. عاود.'); }
+      paint(false); toast('الموضوع هذا تسكّر توّا. ابعث رسالة جديدة');
       return;
     }
     if (k === 'profile') {
       const email = f.email.value.trim();
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return setErr(f, 'email', 'تثبّت من الإيمايل.');
       setErr(f, 'email', '');
-      A.update(me.phone, a => { a.email = email; a.gov = f.gov.value; });
+      if (!(await A.update(me.phone, a => { a.email = email; a.gov = f.gov.value; }))) return toast('معلوماتك ما تسجّلوش: الاتصال تقطع. عاود.');
       return toast('معلوماتك تسجّلت');
     }
     if (k === 'password') {
@@ -1030,7 +1059,7 @@
       if (!cur) return setErr(f, 'cur', 'اكتب كلمة السرّ الحالية.');
       if (!pwOk(pw)) return setErr(f, 'pw', '8 حروف على الأقل، فيها أرقام وحروف.');
       if (!(await A.verify(me.phone, cur))) return setErr(f, 'cur', 'كلمة السرّ الحالية غالطة.');
-      if (!(await A.setPassword(me.phone, pw))) return;                // signed out meanwhile: nothing was saved, and the page already says so
+      if (!(await A.setPassword(me.phone, pw))) { if (me && S.get()) toast('كلمة السرّ ما تبدّلتش: الاتصال تقطع. عاود.'); return; }   // signed out meanwhile: the page already says so
       f.reset();
       f.querySelector('.meter').dataset.s = '0';
       f.querySelector('.meter span').textContent = '';
@@ -1199,7 +1228,7 @@
     }
     if (a === 'change') { auth.step = 'phone'; auth.check = null; auth.proof = ''; smsHide(); return renderAuth(); }
     if (a === 'forgot') return startOtp('reset');
-    if (a === 'tologin') { auth.check = A.check(auth.phone); return route(); }
+    if (a === 'tologin') return A.check(auth.phone).then(c => { auth.check = c; route(); });
     if (a === 'resend') return sendCode(true);
     if (a === 'smsfill') return smsFill();
     if (a === 'logout') return logout();
@@ -1296,8 +1325,8 @@
     toast(d.same ? 'طلبك كيف ما هو: ما تبدّل فيه شي' : d.edited ? 'طلبك تبدّل. نثبّتو فيه معاك كي نكلّموك' : 'طلبك وصلنا! نكلّموك قريب باش نأكّدوه');
   };
   // not signed in: the door shows the request (sent: what the popup just did with it), with the way into the space
-  const door = (r, sent) => {
-    auth.phone = r.client.phone; auth.check = A.check(auth.phone); auth.req = r; pickId = r.id;
+  const door = async (r, sent) => {
+    auth.phone = r.client.phone; auth.check = await A.check(auth.phone); auth.req = r; pickId = r.id;
     auth.sent = !sent || sent.id !== r.id || sent.same || sent.closed ? '' : sent.edited ? 'edit' : 'new';
     auth.step = /^(blocked|wait)$/.test(auth.check.state) ? 'info' : 'req';
     renderAuth();
@@ -1322,17 +1351,20 @@
   // coming from the order popup on the site: the request just sent or changed is handed over in this tab only
   let sent = null;
   try { sent = JSON.parse(sessionStorage.getItem('gc-sent') || 'null'); sessionStorage.removeItem('gc-sent'); } catch (e) {}
-  if (!sent || !store.get(sent.id)) sent = null;
-  readHash();
-  me = S.get();
-  if (me) {
-    enter();
-    if (sent && mine().some(r => r.id === sent.id)) sentToast(sent);
-  } else {
-    // a request sent from this browser is shown at the door, with the way in (its phone never travels in the address)
-    const own = id => (id && G.mine.all().includes(id) && store.get(id)) || null;
-    const r = own(sent && sent.id) || own(pickId) || own(G.mine.last());
-    if (r && r.status !== 'rejected') door(r, sent);
-    else renderAuth();
-  }
+  // the space opens once the server has said who is here and what they may read
+  G.ready.then(() => {
+    if (!sent || !store.get(sent.id)) sent = null;
+    readHash();
+    me = S.get();
+    if (me) {
+      enter();
+      if (sent && mine().some(r => r.id === sent.id)) sentToast(sent);
+    } else {
+      // a request sent from this browser is shown at the door, with the way in (its phone never travels in the address)
+      const own = id => (id && G.mine.all().includes(id) && store.get(id)) || null;
+      const r = own(sent && sent.id) || own(pickId) || own(G.mine.last());
+      if (r && r.status !== 'rejected') door(r, sent);
+      else renderAuth();
+    }
+  });
 })();

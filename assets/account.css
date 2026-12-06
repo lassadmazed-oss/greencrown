@@ -103,6 +103,18 @@
 .au-fl.f1{top:6%;inset-inline-start:2%}
 .au-fl.f2{top:36%;inset-inline-end:0;animation-delay:-2s}
 .au-fl.f3{bottom:12%;inset-inline-start:6%;animation-delay:-4s}
+.au-glow,.au-ground{pointer-events:none}
+/* a laptop: the forest side keeps to the screen's height and stays put while the form scrolls, and the tree takes the
+   room left under the words. (The tree asked for 412px whatever the screen: at 1366 × 650 the page grew past the screen
+   and the card «زيت في العام» was cut at the fold.) Words that need more than the screen still get it (min-content) */
+@media (min-width:981px) and (min-height:560px){
+  .au-side{position:sticky;top:0;height:100dvh;min-height:min-content}
+  .au-art{min-height:0;container-type:size}
+  .au-tree{width:min(430px,78cqw,100cqh)}
+  .au-glow{width:min(420px,80cqw,100cqh)}
+  .au-ground{width:min(70%,92cqh)}
+  @container (max-height:170px){.au-fl{display:none}}
+}
 @keyframes float{50%{translate:0 -10px}}
 
 .au-main{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 24px}
@@ -138,6 +150,7 @@
 .au-who span:last-child{display:inline-flex;align-items:center;gap:6px;margin-inline-start:2px;padding:6px 12px;border-radius:99px;background:var(--forest);color:#fff;font:700 12.5px var(--font-d);transition:background .25s}
 .au-who span:last-child svg{width:14px;height:14px;color:var(--leaf-2)}
 .au-who:hover{border-color:var(--forest)}
+@media (max-width:350px){.au-who{gap:6px;padding-inline:10px 4px}.au-who>svg{display:none}}   /* the narrowest phones: «بدّل الرقم» stays on one line */
 .au-who:hover span:last-child{background:var(--leaf)}
 .au-found{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 6px;border-radius:99px;background:rgba(124,188,79,.18);color:var(--forest-3);font:700 13px var(--font-d);animation:pop .6s var(--ease-out) .15s backwards}
 .au-found svg{width:20px;height:20px;padding:3px;border-radius:50%;background:var(--leaf-2);color:var(--forest)}
@@ -217,7 +230,7 @@ a.au-link{text-decoration:none}
 .sp-me{position:relative;display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:rgba(255,255,255,.07)}
 .sp-me>i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--leaf-2);color:var(--forest);font:800 16px var(--font-d);font-style:normal}
 .sp-me div{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
-.sp-me b{align-self:flex-start;max-width:100%;overflow:hidden;color:#fff;font:700 13.5px var(--font-d);white-space:nowrap;text-overflow:ellipsis}   /* dir=auto: a Latin name is cut at its end, not its beginning; the box hugs the name, so it stays on the page's side */
+.sp-me b{align-self:flex-start;max-width:100%;color:#fff;font:700 13.5px/1.4 var(--font-d);overflow-wrap:anywhere}   /* a long name takes a second line (it was cut with «…»). dir=auto: the box hugs the name, so a Latin one stays on the page's side */
 .sp-me small{color:var(--on-dark-mut);font:600 11.5px var(--font-d);text-align:end}
 .sp-me button{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:10px;background:none;color:var(--on-dark-mut);cursor:pointer;transition:background .2s,color .2s}
 .sp-me button:hover{background:rgba(255,255,255,.1);color:#fff}
@@ -261,13 +274,13 @@ a.au-link{text-decoration:none}
 .qs-no{background:rgba(192,83,58,.12);color:#9a3a24}
 
 /* ───────── home ───────── */
-/* several requests: one row of tabs, and the home follows the one picked */
-.sw{display:flex;gap:8px;margin-bottom:14px;padding:2px;overflow-x:auto;scrollbar-width:none}
-.sw::-webkit-scrollbar{display:none}
-.sw a{flex:none;display:inline-flex;align-items:center;gap:11px;min-height:54px;padding:7px 14px;border:1.5px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);text-decoration:none;white-space:nowrap;transition:border-color .2s,background .2s,color .2s}
-.sw a>span:not(.nw){display:flex;flex-direction:column;line-height:1.4}
+/* several requests: tabs, and the home follows the one picked. They wrap onto as many rows as they need: in one
+   scrolling row the next request was cut at the row's end, its words with it */
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.sw a{flex:0 1 auto;display:inline-flex;align-items:center;gap:11px;min-width:0;max-width:100%;min-height:54px;padding:7px 14px;border:1.5px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);text-decoration:none;white-space:nowrap;transition:border-color .2s,background .2s,color .2s}
+.sw a>span:not(.nw){display:flex;flex-direction:column;min-width:0;line-height:1.4}
 .sw a b{color:var(--forest);font:700 14px var(--font-d)}
-.sw a small{color:var(--muted);font:500 12px var(--font-b)}
+.sw a small{color:var(--muted);font:500 12px var(--font-b);white-space:normal}
 .sw a .nw{padding:1px 9px;border-radius:99px;background:var(--cream);color:var(--forest);font:700 11.5px/1.7 var(--font-d);letter-spacing:.03em}
 .sw-d{flex:none;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(240,181,74,.24)}
 .sw-d.d-done{background:var(--leaf-2);box-shadow:0 0 0 4px rgba(124,188,79,.24)}
@@ -277,16 +290,17 @@ a.au-link{text-decoration:none}
 .sw a[aria-current] b{color:#fff}
 .sw a[aria-current] small{color:var(--leaf-3)}
 .sw a[aria-current] .nw{background:rgba(255,255,255,.14);color:#fff}
-/* the last item starts another request; a request that waits for the client says «دورك» */
-.sw-w{display:flex;align-items:stretch;gap:8px;margin-bottom:14px}
-.sw-w .sw{flex:0 1 auto;min-width:0;margin-bottom:0}
-.sw-new{flex:none;display:inline-flex;align-items:center;gap:8px;margin:2px 0;padding:7px 16px;border:1.5px dashed rgba(11,40,24,.3);border-radius:18px;color:var(--forest);font:700 14px var(--font-d);text-decoration:none;white-space:nowrap;transition:border-color .2s,background .2s}
+/* the last item starts another request (it follows the last tab, on its row when there is room); a request that
+   waits for the client says «دورك» */
+.sw-w{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin-bottom:14px}
+.sw-w .sw{display:contents}
+.sw-new{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 16px;border:1.5px dashed rgba(11,40,24,.3);border-radius:18px;color:var(--forest);font:700 14px var(--font-d);text-decoration:none;white-space:nowrap;transition:border-color .2s,background .2s}
 .sw-new svg{width:17px;height:17px}
 .sw-new i{font-style:normal}
 .sw-new:hover{border-color:var(--forest);border-style:solid;background:#fff}
-@media (max-width:560px){.sw-new{padding:7px 13px}.sw-new i{display:none}}   /* a phone: «+ جديد», so the request picked keeps its room */
-/* a narrow phone: the request picked shows whole, «دورك» included (it was cut at the row's end): «+» alone opens a new
-   one, and under 350px the request's number stays on its card just below */
+/* a phone: a request takes the width of its row, and «+ جديد» sits beside the last one */
+@media (max-width:560px){.sw a{flex:1 1 auto}.sw a .nw{margin-inline-start:auto}.sw-new{padding:7px 13px}.sw-new i{display:none}}
+/* a narrow phone: «+» alone opens a new one, and under 350px the request's number stays on its card just below */
 @media (max-width:420px){
   .sw a{gap:9px;padding-inline:12px}
   .sw-new{padding:7px 12px}
@@ -397,7 +411,7 @@ a.au-link{text-decoration:none}
 .qa-g small{color:var(--muted);font-size:12.5px}
 
 /* ───────── news ───────── */
-.chips{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}   /* they wrap: in one scrolling row the last kind was cut at the edge of a phone */
 .chips button{height:38px;padding:0 16px;border:1.5px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:700 13px var(--font-d);white-space:nowrap;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
 .chips button:hover{border-color:var(--forest)}
 .chips button[aria-selected="true"]{border-color:var(--forest);background:var(--forest);color:#fff}
@@ -441,6 +455,15 @@ a.au-link{text-decoration:none}
 .pc.me svg{width:100%;height:100%}
 .pc.me.up{background:linear-gradient(150deg,#e8f4d6,#b9de8c)}
 @keyframes pcIn{from{scale:.3;opacity:0}}
+/* a phone: the whole plot in view. (It kept 520px in a sideways scroller: its last columns were cut at the edge, and
+   the rows' letters were out of sight.) */
+@media (max-width:600px){
+  .pl-wrap{overflow:visible;padding:4px 0 2px}
+  .pl{grid-template-columns:14px repeat(var(--c),minmax(0,1fr));gap:3px;min-width:0}
+  .pl-n,.pl-r{font-size:10px}
+  .pc{border-radius:6px}
+  .pc.me{padding:1px}
+}
 .pl-out{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:13px}
 .pl-out svg{flex:none;width:17px;height:17px;color:var(--leaf)}
 .mode{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:14px}
@@ -722,10 +745,17 @@ button.card-more{padding:0;border:0;background:none;cursor:pointer}
   .gr-tag{top:auto;bottom:18px}
   .hm-act .b{flex:1 1 auto}
   .ob-g{grid-template-columns:minmax(0,1fr)}
-  .jr{padding-inline:0}
+  /* the road runs from one edge of its card to the other and scrolls sideways, a whole number of steps at a time:
+     three on a phone, up to the eight of them on a tablet (at 92px each, the fourth was cut in half at the edge).
+     .card.jr: the card's own padding, set further down, no longer wins over this one */
+  .card.jr{padding-inline:0;container-type:inline-size}
   .jr .card-h{padding-inline:18px}
-  .jr-l{display:flex;gap:0;padding:4px 10px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-  .jr-l li{flex:0 0 92px;scroll-snap-align:start}
+  .jr-l{display:flex;gap:0;padding:4px 0 6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .jr-l li{flex:0 0 calc(100cqi / 3);scroll-snap-align:start}
+  @container (min-width:400px){.jr-l li{flex-basis:calc(100cqi / 4)}}
+  @container (min-width:520px){.jr-l li{flex-basis:calc(100cqi / 5)}}
+  @container (min-width:640px){.jr-l li{flex-basis:calc(100cqi / 6)}}
+  @container (min-width:760px){.jr-l li{flex-basis:calc(100cqi / 8)}}
   .jr-l::before,.jr-l::after{display:none}
   .jr-l li::before{content:"";position:absolute;z-index:-1;top:17px;inset-inline-start:50%;width:100%;height:3px;background:var(--line)}
   .jr-l li:last-child::before{display:none}

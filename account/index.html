@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../assets/styles.css?v=27">
 <link rel="stylesheet" href="../assets/order.css?v=27">
-<link rel="stylesheet" href="../assets/account.css?v=19">
+<link rel="stylesheet" href="../assets/account.css?v=22">
 <script>
 (() => {
   /* hold the opening until our own fonts are in, so no stand-in font ever shows (2.5 s at most) */
@@ -24,10 +24,14 @@
   window.gcFonts = Promise.race([fonts, new Promise(ok => setTimeout(ok, 2500))]).catch(() => {}).then(() => r.classList.remove('wf'));
 })();
 </script>
-<script src="../assets/gc-core.js?v=12"></script>
-<script src="../assets/account.js?v=23" defer></script>
+<!-- the data: the project's address, the Supabase client (this version only, checked by its hash), the core, and the live layer that reads the server -->
+<script src="../assets/gc-config.js?v=1" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous" defer></script>
+<script src="../assets/gc-core.js?v=15" defer></script>
+<script src="../assets/gc-live.js?v=2" defer></script>
+<script src="../assets/account.js?v=24" defer></script>
 <!-- the order popup, the same one as on the site: here it changes a request or adds one without leaving the space -->
-<script src="../assets/order.js?v=23" defer></script>
+<script src="../assets/order.js?v=25" defer></script>
 </head>
 <body class="ac">
 

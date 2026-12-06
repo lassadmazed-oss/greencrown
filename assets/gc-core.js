@@ -1,11 +1,21 @@
 /* Green Crown · the shared core, used by the site (order.js), the client's space (account.js)
-   and the admin (admin.js, admin-hub.js): the price model, the plot of trees, words and numbers, the life of
+   and the admin (admin.js, admin-hub.js): the prices, the plot of trees, words and numbers, the life of
    a request and its steps after the confirmation, and the stores: requests, accounts, news, messages.
-   There is no server yet: requests are kept in this browser (localStorage), so the admin opened in the
-   same browser sees every request the site receives, live. The store's API stays the same when a
-   server takes over. The words are in Tunisian, like the rest of the site. */
+   The data lives on the server (the Supabase project named in assets/gc-config.js). assets/gc-live.js, loaded
+   right after this file, reads what the visitor may read into the lists below and sends every change to the
+   server, which decides. The readers here (store.all, asks.forClient, clients…) read those lists, so the pages
+   draw from them as they always did; they wait for GC.ready before their first drawing.
+   The writers in this file are the browser-only stand-in: they run on a developer's machine only (localhost, with
+   localStorage 'gc-backend' set to 'local'), where the pages' rule checks run on dev/gc-samples.js.
+   The words are in Tunisian, like the rest of the site. */
 (() => {
-  /* ───────── the price model: a right is priced from the oil a tree is expected to give ───────── */
+  /* where the lists are kept. LIVE: in memory, as the server gave them (never in this browser's storage).
+     Otherwise, on a developer's machine: in this browser's localStorage */
+  const LOCAL = (() => { try { return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && localStorage.getItem('gc-backend') === 'local'; } catch (e) { return false; } })();
+  const LIVE = !LOCAL, mem = {};
+  const stored = k => { if (LIVE) return mem[k]; try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const keep = (k, v) => { if (LIVE) { mem[k] = v; return; } try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  /* ───────── the two types of plantation, the ways a share comes, the terms ───────── */
   const TYPES = {
     int: { t: 'مكثّف سقوي', short: 'مكثّف', d: 500, y: 9.5, first: [3, 4], s: 'شجر متباعد: يعيش أكثر وحبّو أكبر.' },
     super: { t: 'فائق الكثافة', short: 'فائق الكثافة', d: 1250, y: 10.6, first: [2, 3], s: 'شجر متقارب في صفوف: تجني بكري.' },
@@ -18,15 +28,48 @@
   const TERMS = [10, 20];
   const GOVS = ['تونس', 'أريانة', 'بن عروس', 'منوبة', 'نابل', 'زغوان', 'بنزرت', 'باجة', 'جندوبة', 'الكاف', 'سليانة', 'سوسة',
     'المنستير', 'المهدية', 'صفاقس', 'القيروان', 'القصرين', 'سيدي بوزيد', 'قابس', 'مدنين', 'تطاوين', 'قفصة', 'توزر', 'قبلي'];
-  const OIL = [.15, .2], PRICE_KG = 1.5, CARE_KG = 4.5, CARE_MIN = 10, PLANT = 2027, MAXQ = 1000, SELF_MAX = 24;
-
+  const OIL = [.15, .2], PLANT = 2027, MAXQ = 1000, SELF_MAX = 24;
+  // the oil one tree is expected to give in a year, in litres: [low, high]
   const oil = k => { const kg = TYPES[k].y * 1000 / TYPES[k].d; return [kg * OIL[0], kg * OIL[1]]; };
-  const midOil = k => { const [a, b] = oil(k); return (a + b) / 2; };
-  const price = (k, y) => Math.round(midOil(k) * y * PRICE_KG);
-  const care = k => Math.max(CARE_MIN, Math.round(midOil(k) * CARE_KG));
-  // everything an order costs and gives, for an order {qty, type, term}
+
+  /* ───────── the prices, in د.ت for one tree, whatever its type: the participation, paid once, for each term
+     (10 or 20 productive years), and the care, each year. The admin sets them (admin/clients.html#prices), and the
+     site, the films, the order popup, the client's space and the admin all read them here. On the server they are
+     one row (public.prices), read by gc-live.js into this list and changed through it (prices.set); here, on a
+     developer's machine, the stand-in keeps them in this browser. 'gc:prices' says they changed. ───────── */
+  const PRICES_KEY = 'gc-prices-v1', PRICES0 = { term: { 10: 50, 20: 100 }, care: 15 };
+  const whole = (v, min) => Number.isInteger(+v) && +v >= min && +v <= 100000;
+  const pricesOk = p => !!p && !!p.term && TERMS.every(y => whole(p.term[y], 1)) && whole(p.care, 0);
+  const prices = {
+    get: () => { const v = stored(PRICES_KEY); return pricesOk(v) ? v : PRICES0; },
+    ok: pricesOk,
+    DEFAULT: PRICES0,
+    // the stand-in's writer: true, or false when the prices are not whole dinars in range. On the server, gc-live.js
+    // gives its own (a promise); without it nothing can be saved there, and the answer says so
+    set: p => {
+      if (LIVE) return Promise.reject(new Error('gc:offline'));
+      if (!pricesOk(p)) return false;
+      keep(PRICES_KEY, { term: Object.fromEntries(TERMS.map(y => [y, +p.term[y]])), care: +p.care, at: now() });
+      document.dispatchEvent(new CustomEvent('gc:prices'));
+      return true;
+    },
+  };
+  const price = (k, y) => +prices.get().term[y];
+  const care = () => +prices.get().care;
+  /* a request keeps the prices of the day it was sent (order.pt, order.ct). What is paid for changed (how many trees,
+     their type or the term) before its first confirmation, by the client or by us: it takes the prices of that day.
+     Confirmed once, they stay, except that another term takes that term's price of the day. A change of anything else
+     (a name, the mode, the trees picked) keeps them. was: the request as it was, or none for a new one. (The server
+     does the same, in a trigger on public.requests: supabase/migrations/20261206150000_gc_prices.sql.) */
+  const priced = (was, o) => {
+    const w = was && was.order, has = !!w && w.pt != null;
+    const conf = has && (!!was.locked || (was.history || []).some(e => e.kind === 'status' && e.to === 'confirmed'));
+    const same = has && w.qty === o.qty && w.type === o.type && w.term === o.term;
+    return { ...o, pt: same || (conf && w.term === o.term) ? w.pt : price(o.type, o.term), ct: has && w.ct != null && (same || conf) ? w.ct : care(o.type) };
+  };
+  // everything an order costs and gives, for an order {qty, type, term, pt?, ct?}: its own prices, or the day's
   const totals = o => {
-    const p = price(o.type, o.term), c = care(o.type), [a, b] = oil(o.type);
+    const p = o.pt != null ? +o.pt : price(o.type, o.term), c = o.ct != null ? +o.ct : care(o.type), [a, b] = oil(o.type);
     return { p, c, price: p * o.qty, care: c * o.qty, first: (p + c) * o.qty, oil: [a * o.qty, b * o.qty] };
   };
 
@@ -55,10 +98,11 @@
     return dateTxt(iso, { day: 'numeric', month: 'short' });
   };
 
-  /* ───────── the plot: 5 rows of 12 trees, some already taken; a tree is named like a seat ───────── */
+  /* ───────── the plot: 5 rows of 12 trees; a tree is named like a seat. taken: no longer free for anyone (the server's
+     word, read by gc-live.js: reserved by us, or given to a confirmed request) ───────── */
   const ROWS = 'ABCDE', COLS = 12, FIRST_NO = 401;
   const PLOT = Array.from({ length: ROWS.length * COLS }, (_, i) => ({
-    i, row: ROWS[Math.floor(i / COLS)], col: i % COLS + 1, no: pad6(FIRST_NO + i), taken: (i * 37 + 11) % 100 < 27,
+    i, row: ROWS[Math.floor(i / COLS)], col: i % COLS + 1, no: pad6(FIRST_NO + i), taken: false,
   }));
   const treeName = t => `${t.row}${t.col}`;
   // fill a hand-picked list up to q trees with the nearest free ones, or trim it
@@ -101,11 +145,12 @@
   const KEY = 'gc-requests-v1';
   const now = () => new Date().toISOString();
   const ago = h => new Date(Date.now() - h * 3600e3).toISOString();
-  const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
+  const read = () => { const v = stored(KEY); return Array.isArray(v) ? v : null; };
   /* the trees we choose are given when a request is confirmed, and kept on it (rec.trees): the next numbers after the
      plot A – E, never one twice. So nothing shifts later, two clients never read the same number, and the admin and the
      client read the same ones. A request that leaves the confirmation gives them back. Checked on every write (and on
-     reading requests confirmed before this was kept), so no path can forget it. Answers: did anything change */
+     reading requests confirmed before this was kept), so no path can forget it. Answers: did anything change.
+     (The server gives the trees itself, in the same way: this is the stand-in's.) */
   const settle = list => {
     let n = list.reduce((m, r) => Math.max(m, ...(r.trees || []).map(Number)), FIRST_NO + PLOT.length - 1), changed = false;
     list.slice().sort((a, b) => new Date(a.created) - new Date(b.created)).forEach(r => {
@@ -117,49 +162,16 @@
     });
     return changed;
   };
-  const save = list => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
+  const save = list => keep(KEY, list);
   const write = list => {
-    settle(list);
+    if (!LIVE) settle(list);
     save(list);
     document.dispatchEvent(new CustomEvent('gc:requests'));
   };
 
-  // a few requests to start from, so the admin is never an empty room
-  const seed = () => {
-    const P = (qty, type, term, mode, pick = 'auto', picked = []) => ({ qty, type, term, pick, picked, mode });
-    const C = (name, phone, gov = '', email = '') => ({ name, phone, gov, email });
-    const opened = h => ({ h, by: 'admin', kind: 'status', to: 'review', text: 'الطلب تحلّ، وبدات المراجعة' });
-    const okd = h => ({ h, by: 'admin', kind: 'status', to: 'confirmed', text: 'الطلب تأكّد بعد ما كلّمنا الحريف' });
-    const list = [
-      { n: 1031, h: .6, status: 'new', client: C('سلمى بن علي', '98765432', 'صفاقس', 'salma.benali@example.com'), order: P(5, 'int', 20, 'receive') },
-      { n: 1030, h: 2.4, status: 'new', client: C('يوسف الطرابلسي', '22418905', 'تونس'), order: P(12, 'super', 20, 'delegate', 'self', fitPicked([14, 15], 12)) },
-      { n: 1029, h: 7, status: 'new', client: C('مريم الشابي', '55102733', 'سوسة', 'mariem.c@example.com'), order: P(1, 'int', 10, 'season') },
-      { n: 1028, h: 20, status: 'review', client: C('أنيس القروي', '97330418', 'نابل'), order: P(20, 'int', 20, 'receive'),
-        log: [opened(19), { h: 18, by: 'admin', kind: 'edit', reason: 'الحريف طلب', note: 'كلّمنا وحب يضاعف العدد.', changes: [{ k: 'qty', from: '10 زيتونات', to: '20 زيتونة' }] }] },
-      { n: 1027, h: 30, status: 'review', client: C('هالة بن يوسف', '50677120', 'المنستير', 'hela.by@example.com'), order: P(3, 'super', 10, 'delegate'),
-        log: [opened(28), { h: 27, by: 'admin', kind: 'note', text: 'ما جاوبتش في أوّل تليفون. نعاودو غدوة الصباح.' }] },
-      { n: 1026, h: 52, status: 'confirmed', client: C('كريم الجلاصي', '23904561', 'أريانة'), order: P(50, 'super', 20, 'delegate'), account: true,
-        steps: { contract: ago(26) },
-        log: [opened(50), { h: 46, by: 'admin', kind: 'edit', reason: 'الحريف طلب', note: '', changes: [{ k: 'term', from: '10 سنين إنتاجية', to: '20 سنة إنتاجية' }] }, okd(45),
-          { h: 40, by: 'admin', kind: 'account', text: 'حلّينا حساب للحريف' }, { h: 26, by: 'admin', kind: 'step', step: 'contract', text: 'العقد حاضر' }] },
-      { n: 1025, h: 75, status: 'confirmed', client: C('نور الهدى السعيدي', '29811046', 'القيروان', 'nour.s@example.com'), order: P(10, 'int', 20, 'receive'),
-        log: [opened(73), okd(70)] },
-      { n: 1024, h: 98, status: 'rejected', client: C('محمد علي الزواري', '54220987', 'قابس'), order: P(100, 'super', 20, 'delegate'),
-        log: [opened(96), { h: 90, by: 'admin', kind: 'status', to: 'rejected', reason: 'الحريف حب يبطّل', text: 'الطلب تسكّر', note: 'يحب يبدا بعدد أقل في الموسم الجاي.' }] },
-      { n: 1023, h: 140, status: 'confirmed', client: C('إيناس المكني', '92017654', 'المهدية'), order: P(2, 'int', 10, 'receive'),
-        log: [opened(139), okd(120)] },
-    ];
-    return list.map(r => ({
-      id: `GC-${String(r.n).padStart(5, '0')}`, created: ago(r.h), status: r.status, seen: r.status !== 'new',
-      client: r.client, order: r.order, account: !!r.account, steps: r.steps || {},
-      history: [{ at: ago(r.h), by: 'client', kind: 'created', text: 'بعث الطلب من الموقع' }, ...(r.log || []).map(({ h, ...e }) => ({ at: ago(h), ...e }))],
-    }));
-  };
-
   const all = () => {
-    let list = read();
-    if (!list) { list = seed(); write(list); }
-    else if (settle(list)) save(list);
+    const list = read() || [];
+    if (!LIVE && settle(list)) save(list);
     return list.slice().sort((a, b) => new Date(b.created) - new Date(a.created));
   };
   const get = id => all().find(r => r.id === id) || null;
@@ -169,7 +181,7 @@
     const list = all(), at = now(), me = session.get();
     const rec = {
       id: nextId(list), created: at, status: 'new', seen: false, client: { ...client }, account: !!accGet(client.phone), owner: me ? me.phone : '', steps: {},
-      order: { qty: order.qty, type: order.type, term: order.term, pick: order.pick, picked: order.picked.slice(), mode: order.mode },
+      order: priced(null, { qty: order.qty, type: order.type, term: order.term, pick: order.pick, picked: order.picked.slice(), mode: order.mode }),
       history: [{ at, by: 'client', kind: 'created', text: 'بعث الطلب من الموقع' }],
     };
     list.push(rec);
@@ -189,13 +201,14 @@
      says what changed. Confirmed once, it is locked for them, for good: from there only we change it, with them on the
      phone (even if it comes back to review). Another request is always a new one, never a change of the first. */
   const isOpen = r => r.status === 'new' || r.status === 'review';
-  const canEdit = r => isOpen(r) && !r.history.some(e => e.kind === 'status' && e.to === 'confirmed');
+  const canEdit = r => isOpen(r) && !r.locked && !r.history.some(e => e.kind === 'status' && e.to === 'confirmed');   // locked: the server's word for "confirmed once"
   // whose request: an account's, by the phone on it, or because that account sent it (under any phone)
   const belongs = (r, phone) => !!phone && (r.client.phone === phone || r.owner === phone);
   const ofClient = phone => all().filter(r => belongs(r, phone));
   /* is this request the caller's to open? Signed in: their account's. Or one sent from this browser, while no account
-     stands behind it: once its phone has an account (or an account sent it), that account is the key, and signing in the way */
-  const theirs = r => { const me = session.get(); return (!!me && belongs(r, me.phone)) || (mine.all().includes(r.id) && !r.owner && !accGet(r.client.phone)); };
+     stands behind it: once its phone has an account (or an account sent it), that account is the key, and signing in the way.
+     (From the server, a request read with this browser's key says so itself: r.guest) */
+  const theirs = r => { const me = session.get(); return (!!me && belongs(r, me.phone)) || (mine.all().includes(r.id) && (LIVE ? r.guest === true : !r.owner && !accGet(r.client.phone))); };
   const MAX_OPEN = 3;                                                 // requests one sender can have waiting for us at a time
   const waiting = phone => all().filter(r => isOpen(r) && belongs(r, phone)).length;
   /* has the sender as many waiting as they may? Signed in: the ones their account sent, or that carry its phone and left
@@ -222,8 +235,11 @@
          full: the sender already has MAX_OPEN requests waiting (over).
      blocked (with denied): the phone's account is stopped.
      clash: trees chosen by hand that another request took meanwhile (their indexes).
-     The server applies the same rules once the store is Supabase. */
-  const send = ({ client, order, id }) => {
+     The server applies the same rules (gc_send_request): there, send answers later (a promise), and can also say
+     later (too many today, or the site is busy) or error (no answer). The request sent or changed is kept on this
+     browser's list (mine), so the site can always lead back to it. */
+  const send = a => { const res = sendNow(a); if (res.rec) mine.add(res.rec.id); return res; };
+  const sendNow = ({ client, order, id }) => {
     const me = session.get(), none = { edited: false, changes: [] };
     const was = id ? get(id) : null;
     if (id && !(was && theirs(was))) return { ...none, rec: null, denied: true };
@@ -233,7 +249,7 @@
     const clash = order.pick === 'self' ? order.picked.filter(i => busy.has(i) || !PLOT[i] || PLOT[i].taken) : [];
     if (clash.length) return { ...none, rec: null, clash };
     if (!was) return over(client.phone) ? { ...none, rec: null, full: true } : { ...none, rec: create({ client, order }) };
-    const o = { qty: order.qty, type: order.type, term: order.term, pick: order.pick, picked: order.picked.slice(), mode: order.mode };
+    const o = priced(was, { qty: order.qty, type: order.type, term: order.term, pick: order.pick, picked: order.picked.slice(), mode: order.mode });
     const c = { ...was.client, name: client.name, phone: client.phone, email: client.email || '', gov: client.gov || '' };
     const changes = [...diff(was.order, o, ['qty', 'type', 'term', 'pick', 'picked', 'mode']), ...diff(was.client, c, ['name', 'phone', 'email', 'gov'])];
     const rec = update(was.id, r => {
@@ -272,9 +288,29 @@
     });
     return { rec, lost };
   };
-  const reset = () => { const list = seed(); write(list); return list; };
-  // another tab (the site, or a second admin) changed the requests
-  addEventListener('storage', e => { if (e.key === KEY) document.dispatchEvent(new CustomEvent('gc:requests', { detail: { remote: true } })); });
+  // we open a request: a new one starts its review; one its client changed since we last looked is now seen
+  const openReq = id => {
+    const r = get(id);
+    if (!r) return null;
+    if (r.status === 'new') return (move(id, 'review', { text: 'الطلب تحلّ، وبدات المراجعة' }) || {}).rec || null;
+    return r.clientEdit ? update(id, rec => { delete rec.clientEdit; }) : r;
+  };
+  /* the client asked to change how their share comes (a 'mode' message), and we agree. Only an open one, on a request
+     that is still confirmed, for a mode it does not have: the request changes, its history says so, and the message
+     closes with our word. null: nothing was done (a button drawn before things changed) */
+  const approveMode = (askId, text = '') => {
+    const q = asks.get(askId), r = q && q.status === 'open' && q.kind === 'mode' ? get(q.req) : null, to = q && q.data && q.data.to;
+    if (!r || r.status !== 'confirmed' || !MODES[to] || r.order.mode === to) return null;
+    const from = r.order.mode;
+    const rec = update(r.id, x => { x.order.mode = to; return { kind: 'edit', reason: 'الحريف طلب', note: 'من فضاء الحريف', changes: [{ k: 'mode', from: MODES[from].t, to: MODES[to].t }] }; });
+    asks.close(q.id, 'done', text);
+    return rec;
+  };
+  // another tab (the site, or a second admin) changed the requests, or the prices
+  if (!LIVE) addEventListener('storage', e => {
+    if (e.key === KEY) document.dispatchEvent(new CustomEvent('gc:requests', { detail: { remote: true } }));
+    if (e.key === PRICES_KEY) document.dispatchEvent(new CustomEvent('gc:prices', { detail: { remote: true } }));
+  });
 
   // the requests sent from this browser, so the client never loses the way back to theirs
   const MINE = 'gc-mine-v1';
@@ -303,12 +339,12 @@
 
   /* ───────── more stores, the same pattern: accounts, news, the client's messages, and the SMS sent ───────── */
   const KEYS = { accounts: 'gc-accounts-v1', updates: 'gc-updates-v1', asks: 'gc-asks-v1', session: 'gc-session-v1', sms: 'gc-sms-v1' };
-  const readL = k => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
+  const readL = k => { const v = stored(k); return Array.isArray(v) ? v : null; };
   const saveL = (k, list, quiet) => {
-    try { localStorage.setItem(k, JSON.stringify(list)); } catch (e) {}
+    keep(k, list);
     if (!quiet) document.dispatchEvent(new CustomEvent('gc:data', { detail: { key: k } }));
   };
-  const listOf = (k, seedFn) => () => { let l = readL(k); if (!l) { l = seedFn(); saveL(k, l, true); } return l; };
+  const listOf = k => () => readL(k) || [];
   /* an id never comes back: a news item or a message removed leaves its number unused. (A number used again would
      look already read to whoever read the first one.) The last number given, per kind, is kept beside the lists */
   const SEQ = 'gc-seq-v1';
@@ -320,8 +356,8 @@
     return `${p}-${String(n).padStart(4, '0')}`;
   };
 
-  /* passwords and SMS codes are kept hashed (PBKDF2), never as typed.
-     This is the stand-in for the real sign-in (Supabase), which takes over with the same calls. */
+  /* the stand-in keeps passwords and SMS codes hashed (PBKDF2), never as typed.
+     The real sign-in is Supabase Auth's (gc-live.js), behind the same calls. */
   const enc = new TextEncoder();
   const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
   const salt = () => hex(crypto.getRandomValues(new Uint8Array(16)));
@@ -331,12 +367,7 @@
   };
 
   // the accounts: one per phone number, opened by the client once a request is confirmed (or by us, for them)
-  const seedAccounts = () => [
-    { phone: '23904561', name: 'كريم الجلاصي', email: '', gov: 'أريانة', created: ago(40), by: 'admin', salt: '', hash: '',
-      mustChange: false, blocked: false, tries: 0, waitUntil: null, seen: '', read: [], names: {},
-      log: [{ at: ago(40), by: 'admin', text: 'حلّينالو الحساب، خاطر ما يستعملش برشا الإنترنت، ووصلو SMS' }] },
-  ];
-  const accAll = listOf(KEYS.accounts, seedAccounts);
+  const accAll = listOf(KEYS.accounts);
   const accGet = phone => accAll().find(a => a.phone === phone) || null;
   const accPut = (phone, fn) => {
     const l = accAll(), a = l.find(x => x.phone === phone);
@@ -477,15 +508,7 @@
     report: { t: 'تقرير', i: 'report' },
     step: { t: 'طلبك', i: 'contract' },
   };
-  const seedUpdates = () => [
-    { id: 'U-0001', at: ago(150), kind: 'news', to: 'all', by: 'admin', title: 'مرحبا بيك في فضاء الحرفاء',
-      body: 'هنا تلقى كل جديد على زيتوناتك: الخطوات متاع طلبك، الغراسة، العناية، والجني. وأي سؤال، ابعثلنا من «رسايلي» ونجاوبوك.' },
-    { id: 'U-0002', at: ago(74), kind: 'planting', to: 'all', by: 'admin', title: 'بدينا نحضّرو الأرض في القيروان',
-      body: 'حرثنا وسوّينا القطعة A – E، وبدينا نركّبو قنوات السقي قطرة قطرة. كل شي يمشي باش نغرسو في موسم 2027.' },
-    { id: 'U-0003', at: ago(22), kind: 'care', to: 'all', by: 'admin', title: 'الشتلات في المشتل',
-      body: 'الشتلات اللي باش تولّي زيتوناتكم تكبر توّا في المشتل، تحت عين الفلّاح، باش تكون قوية نهار الغراسة.' },
-  ];
-  const updAll = listOf(KEYS.updates, seedUpdates);
+  const updAll = listOf(KEYS.updates);
   const updates = {
     all: () => updAll().slice().sort((a, b) => new Date(b.at) - new Date(a.at)),
     forPhone: phone => updates.all().filter(u => u.to === 'all' || u.to === phone),
@@ -499,31 +522,16 @@
     remove: id => saveL(KEYS.updates, updAll().filter(u => u.id !== id)),
   };
 
-  // what a client asks us, as a short thread: a question, a visit, a time to sign, "I paid", a change.
-  // 'code' is only for old threads, from before the codes came by SMS: nobody asks for one any more.
+  // what a client asks us, as a short thread: a question, a visit, a time to sign, "I paid", a change
   const ASKS = {
     question: { t: 'سؤال', i: 'hand' },
     visit: { t: 'زيارة للضيعة', i: 'pin' },
     sign: { t: 'موعد الإمضاء', i: 'contract' },
     paid: { t: 'خلّصت', i: 'card' },
     mode: { t: 'تبديل الإنتاج', i: 'handshake' },
-    code: { t: 'كود دخول', i: 'key' },
   };
   const ASK_STATUS = { open: 'مفتوح', done: 'تسكّر', no: 'ما تقبلش' };
-  const seedAsks = () => [];
-  const askAll = listOf(KEYS.asks, seedAsks);
-  // an old "give me a code" still open: closed, with the word that the code now comes by itself
-  (() => {
-    const l = readL(KEYS.asks);
-    if (!l || !l.some(q => q.kind === 'code' && q.status === 'open')) return;
-    const at = now();
-    l.forEach(q => {
-      if (q.kind !== 'code' || q.status !== 'open') return;
-      q.status = 'done'; q.closed = at; q.seen = { ...(q.seen || {}), admin: at };
-      q.thread.push({ at, by: 'admin', end: 'done', text: 'توّا الكود يوصلك وحدو في SMS: ادخل لـ «فضاءك» برقم تليفونك، ونبعثولك كود.' });
-    });
-    saveL(KEYS.asks, l, true);
-  })();
+  const askAll = listOf(KEYS.asks);
   const askPut = (id, fn) => {
     const l = askAll(), q = l.find(x => x.id === id);
     if (!q) return null;
@@ -573,14 +581,13 @@
   const lastAt = q => q.thread.length ? q.thread[q.thread.length - 1].at : q.at;
 
   /* ───────── SMS: the sign-in codes, and the alerts the admin sends ─────────
-     The pages only ever call sms.send(phone, kind, text) and sms.verifyCode(phone, code), and listen to
-     'gc:sms' if they show the phone. Everything behind those calls is the provider's:
-       · today, this browser: a code is hashed and kept 10 minutes, and a text is "delivered" by an event
-         (in this tab, and over a BroadcastChannel to the others), in memory only, so a code is never stored;
-       · later, Supabase: send(phone, 'code') becomes auth.signInWithOtp({ phone }), verifyCode becomes
+     The pages only ever call sms.send(phone, kind, text, request) and sms.verifyCode(phone, code). Behind those calls:
+       · on the server (gc-live.js): send(phone, 'code') is auth.signInWithOtp({ phone }), verifyCode is
          auth.verifyOtp({ phone, token, type: 'sms' }) (its session is the proof), and the alerts go through
-         WinSMS, called from the server (supabase/functions: the key never comes to the browser). The pages stay as they are.
-     The log (gc-sms-v1) keeps what was sent, to whom and when, never a code. */
+         WinSMS, called from the server (supabase/functions: the key never comes to the browser);
+       · in the stand-in below: a code is hashed and kept 10 minutes, and a text is "delivered" by an event
+         ('gc:sms', in this tab and over a BroadcastChannel to the others), in memory only, so a code is never stored.
+     The log keeps what was sent, to whom and when, never a code. */
   /* the gateway is WinSMS, and its sender name shows on the phone: AGRIZED, not ours. So every text starts by
      saying who writes («التاج الأخضر: »). Arabic texts are unicode: 70 characters for one SMS, 67 a part after
      that, and each part is paid; we keep them to two parts. The sign-in code is the same text as the server's hook. */
@@ -607,15 +614,7 @@
     paid: r => `${SMS_SIGN}خلاصك وصل، يعطيك الصحّة ${fname(r.client.name)}! زيتوناتك محجوزة، وتتغرس في موسم ${PLANT}.`,
     planted: r => `${SMS_SIGN}${fname(r.client.name)}، زيتوناتك تغرسو في القيروان! شوفهم في «فضاءك».`,
   };
-  const seedSms = () => {
-    const r = { id: 'GC-01026', client: { name: 'كريم الجلاصي', phone: '23904561' } };
-    return [
-      { id: 'S-0001', at: ago(45), phone: r.client.phone, kind: 'confirmed', by: 'admin', text: `${SMS_SIGN}${fname(r.client.name)}، طلبك ${r.id} تأكّد! حلّ حسابك من «فضاءك» في موقعنا، برقمك هذا.` },
-      { id: 'S-0002', at: ago(40), phone: r.client.phone, kind: 'account', by: 'admin', text: SMS_TEXT.account(r) },
-      { id: 'S-0003', at: ago(26), phone: r.client.phone, kind: 'contract', by: 'admin', text: SMS_TEXT.contract(r) },
-    ];
-  };
-  const smsAll = listOf(KEYS.sms, seedSms);
+  const smsAll = listOf(KEYS.sms);
   // the codes waiting to be typed, one per phone: only their hash, and when they stop being good
   const otpAll = () => readL(OTP_KEY) || [];
   const otpGet = phone => otpAll().find(o => o.phone === phone) || null;
@@ -658,7 +657,7 @@
     parts: t => sms.count(t).parts,
     /* send an SMS. kind 'code' makes the code itself (text is left out): only for a phone that can sign in or
        open an account, once a minute at most, five an hour. Answers { ok, again } or { ok: false, why, again } */
-    send: async (phone, kind, text = '') => {
+    send: async (phone, kind, text = '', req = '') => {               // req: the request an alert is about (the server texts that request's phone)
       if (!/^[2-9]\d{7}$/.test(String(phone))) return { ok: false, why: 'phone' };
       let body = sms.sign(text), code = '', o = null;
       if (kind === 'code') {
@@ -759,24 +758,32 @@ ${note}` : body });
     return [...by.values()].map(c => ({ ...c, reqs: c.reqs.sort((a, b) => new Date(b.created) - new Date(a.created)), acc: accGet(c.phone), asks: asks.forClient(c.phone) }));
   };
 
-  // the admin's "start again": every store back to the examples, and nobody signed in
-  const resetAll = () => {
-    saveL(KEYS.accounts, seedAccounts(), true);
-    saveL(KEYS.updates, seedUpdates(), true);
-    saveL(KEYS.asks, seedAsks(), true);
-    saveL(KEYS.sms, seedSms(), true);
-    try { localStorage.removeItem(OTP_KEY); localStorage.removeItem(SEQ); sessionStorage.removeItem(KEYS.session); localStorage.removeItem(KEYS.session); } catch (e) {}
-    const l = reset();
-    document.dispatchEvent(new CustomEvent('gc:data', { detail: { key: 'all' } }));
-    return l;
+  if (!LIVE) addEventListener('storage', e => { if (Object.values(KEYS).includes(e.key)) document.dispatchEvent(new CustomEvent('gc:data', { detail: { key: e.key, remote: true } })); });
+
+  /* the developer's run only: every list replaced at once, and nobody signed in (dev/gc-samples.js, the rule checks) */
+  const dev = {
+    load: ({ requests = [], accounts: accs = [], updates: news = [], asks: qs = [], sms: texts = [] } = {}) => {
+      saveL(KEYS.accounts, accs, true);
+      saveL(KEYS.updates, news, true);
+      saveL(KEYS.asks, qs, true);
+      saveL(KEYS.sms, texts, true);
+      try { localStorage.removeItem(OTP_KEY); localStorage.removeItem(SEQ); sessionStorage.removeItem(KEYS.session); localStorage.removeItem(KEYS.session); } catch (e) {}
+      write(requests);
+      document.dispatchEvent(new CustomEvent('gc:data', { detail: { key: 'all' } }));
+      return requests;
+    },
   };
-  addEventListener('storage', e => { if (Object.values(KEYS).includes(e.key)) document.dispatchEvent(new CustomEvent('gc:data', { detail: { key: e.key, remote: true } })); });
 
   window.GC = {
+    LIVE, down: false, ready: Promise.resolve(),                      // gc-live.js: ready once the lists are read; down: no server to talk to
+    staff: { is: () => !LIVE, name: () => '', phone: () => '' },      // gc-live.js: is the visitor signed in as one of us
+    ...(LIVE ? { _: { KEY, KEYS, put: saveL, putRequests: (list, quiet) => { save(list); if (!quiet) document.dispatchEvent(new CustomEvent('gc:requests')); },
+      // gc-live.js: the server's prices, as {term: {10, 20}, care, at}; the pages redraw what they show
+      putPrices: p => { if (!pricesOk(p)) return false; keep(PRICES_KEY, p); document.dispatchEvent(new CustomEvent('gc:prices')); return true; } } } : { dev }),
     TYPES, MODES, TERMS, GOVS, OIL, PLANT, MAXQ, SELF_MAX, STATUS, FIELDS,
-    oil, price, care, totals, num, dt, kg, olives, years, pad6, harvest, phoneTxt, dateTxt, timeTxt, rel,
+    prices, oil, price, care, totals, num, dt, kg, olives, years, pad6, harvest, phoneTxt, dateTxt, timeTxt, rel,
     ROWS, COLS, FIRST_NO, PLOT, treeName, fitPicked, trees,
     STEPS, nextStep, PAYS, PLACES, SEASON, NEWS, ASKS, ASK_STATUS, KEYS,
-    stepNews, store: { all, get, create, update, send, move, canMove, stepped, openOf, ofClient, belongs, theirs, isOpen, canEdit, waiting, over, MAX_OPEN, held, reset: resetAll, ofPhone, step: markStep, unstep }, mine, accounts, session, updates, asks, clients, sms,
+    stepNews, store: { all, get, create, update, send, priced, open: openReq, approveMode, move, canMove, stepped, openOf, ofClient, belongs, theirs, isOpen, canEdit, waiting, over, MAX_OPEN, held, ofPhone, step: markStep, unstep }, mine, accounts, session, updates, asks, clients, sms,
   };
 })();

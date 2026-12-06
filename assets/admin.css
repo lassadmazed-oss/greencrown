@@ -210,7 +210,9 @@ button.kpi:hover{translate:0 -2px;box-shadow:0 18px 30px -22px rgba(11,40,24,.55
 .cd-dark .tag{background:var(--gold);color:var(--forest)}
 
 /* the client */
-.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+/* two to a row while a cell holds the phone number and its copy button (170px), one to a row under that: on a
+   1366px laptop the cells were 152px, and the number ran under the button */
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(170px,calc(50% - 4px))),1fr));gap:8px;margin:0}
 .kv div{min-width:0;padding:8px 12px;border-radius:12px;background:var(--cream)}
 .kv dt{color:var(--muted);font-size:11.5px}
 .kv dd{display:flex;align-items:center;gap:6px;min-width:0;margin:0;color:var(--ink);font:700 14px/1.5 var(--font-d);overflow-wrap:anywhere}
@@ -375,6 +377,34 @@ button.kpi:hover{translate:0 -2px;box-shadow:0 18px 30px -22px rgba(11,40,24,.55
   .dt-act .b{flex:1 1 auto}
 }
 /* the sidebar folds to its icons */
+/* ───────── the way in (admin-gate.js): until the server says this visitor is one of us, the page waits under a card ───────── */
+body.gated{overflow:hidden}
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px 16px;overflow-y:auto;background:var(--forest);background-image:radial-gradient(circle 420px at 12% 8%,rgba(124,188,79,.22),transparent 70%),radial-gradient(circle 360px at 92% 96%,rgba(240,181,74,.14),transparent 70%)}
+.gate-c{display:grid;gap:14px;width:min(420px,100%);min-width:0;padding:28px 24px 24px;border-radius:26px;background:var(--cream);color:var(--ink);box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
+.gate-brand{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.gate-brand svg{flex:none;width:54px;height:auto;aspect-ratio:100/70}
+.gate-brand b{display:block;color:var(--forest);font:800 17px/1.2 var(--font-d)}
+.gate-brand small{color:var(--muted);font:600 12px var(--font-d)}
+.gate h1{color:var(--forest);font:800 22px/1.35 var(--font-d);overflow-wrap:anywhere}
+.gate p{color:var(--muted);font:500 14px/1.6 var(--font-b);overflow-wrap:anywhere}
+.gate p b{color:var(--ink);font-weight:700}
+.gate-f{display:grid;gap:12px;min-width:0}
+.gate-l{display:grid;gap:6px;min-width:0;color:var(--forest);font:600 13px var(--font-d)}
+.gate-in{display:flex;height:46px;min-width:0;overflow:hidden;border:1.5px solid var(--line);border-radius:14px;background:#fff;direction:ltr;transition:border-color .25s,box-shadow .25s}
+.gate-in b{flex:none;display:grid;place-items:center;padding:0 12px;border-right:1.5px solid var(--line);background:var(--cream);color:var(--forest);font:600 14px var(--font-d)}
+.gate-in input{flex:1 1 auto;width:100%;min-width:0;height:100%;padding:0 14px;border:0;background:none;color:var(--ink);font:600 16px var(--font-b);outline:none}
+.gate-in:focus-within{border-color:var(--leaf-2);box-shadow:0 0 0 3px rgba(124,188,79,.2)}
+.gate-in.bad{border-color:#c0533a;box-shadow:0 0 0 3px rgba(192,83,58,.14)}
+.gate p.gate-err{color:#c0533a;font:600 13px/1.5 var(--font-d)}
+.gate p.gate-err:empty{display:none}
+.gate .b{width:100%;height:48px;white-space:normal}
+.gate .b svg{flex:none;width:18px;height:18px}
+.gate p.gate-alt{padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.gate-alt a{color:var(--forest);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+/* the way out: in the sidebar, and on a phone at the top bar's corner. Hidden until someone is in */
+.ad-out{display:none}
+.ad-foot [hidden],.ad-out[hidden]{display:none}
+
 @media (max-width:1240px){
   .ad{grid-template-columns:76px minmax(0,1fr)}
   .ad-side{align-items:center;padding-inline:10px}
@@ -398,6 +428,8 @@ button.kpi:hover{translate:0 -2px;box-shadow:0 18px 30px -22px rgba(11,40,24,.55
   .ad-main{display:block}
   .ad-top{position:sticky;top:0;z-index:5;padding:12px 16px;background:rgba(245,242,234,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
   .ad-mlogo{display:block;width:38px;height:auto;aspect-ratio:100/70}
+  .ad-out{position:absolute;top:10px;inset-inline-end:14px;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1.5px solid var(--line);border-radius:50%;background:#fff;color:var(--forest);cursor:pointer}
+  .ad-out svg{width:18px;height:18px}
   .ad-ttl h1{font-size:20px}
   .ad-ttl p{display:none}
   .ad-search{order:4;width:100%}
@@ -417,6 +449,9 @@ button.kpi:hover{translate:0 -2px;box-shadow:0 18px 30px -22px rgba(11,40,24,.55
   .dt-empty{display:none}
   .edbar{bottom:10px}
   .toast{bottom:16px}
+}
+@media (max-width:520px),(max-width:860px) and (max-height:760px){
+  .ad-top{position:relative}
 }
 @media (max-width:520px){
   /* two to a row: the figure sits above its words (beside them, «6,395 د.ت» left the label 19px) */
@@ -566,8 +601,9 @@ button.kpi:hover{translate:0 -2px;box-shadow:0 18px 30px -22px rgba(11,40,24,.55
 .hb .bub .end-done p{box-shadow:inset 0 0 0 2px var(--leaf-2)}
 .hb .bub .end-no p{background:#7d2f1d}
 .hb .bub .sys{align-self:center;max-width:none;padding:3px 12px;border-radius:99px;background:var(--cream);color:var(--muted);font:600 12px var(--font-d)}
-.qr{display:flex;gap:6px;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none}
-.qr button{flex:none;max-width:300px;padding:6px 12px;overflow:hidden;border:1.5px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:600 12.5px var(--font-d);white-space:nowrap;text-overflow:ellipsis;cursor:pointer;transition:border-color .2s}
+/* the ready answers wrap, and a long one takes two lines: in one scrolling row the second was cut at the edge of a phone */
+.qr{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+.qr button{flex:0 1 auto;max-width:100%;padding:6px 12px;border:1.5px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font:600 12.5px/1.5 var(--font-d);text-align:start;cursor:pointer;transition:border-color .2s}
 .qr button:hover{border-color:var(--forest)}
 .hb .cmp{display:flex;flex-direction:column;gap:8px;margin:0 14px 14px;padding:8px;border:1.5px solid var(--line);border-radius:18px;background:var(--cream);transition:border-color .25s,box-shadow .25s}
 .hb .cmp:focus-within{border-color:var(--leaf-2);box-shadow:0 0 0 4px rgba(124,188,79,.16)}
@@ -606,7 +642,9 @@ button.kpi:hover{translate:0 -2px;box-shadow:0 18px 30px -22px rgba(11,40,24,.55
 .nf legend{margin-bottom:6px;color:var(--forest);font:700 13.5px var(--font-d)}
 .nf select,.nf textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:500 14px/1.6 var(--font-b);outline:none}
 .nf textarea{min-height:130px;resize:vertical}
-.nf select{height:42px;padding-block:0}
+/* a long name takes a second line where the browser sizes a field to its words (field-sizing), and ends in «…»
+   elsewhere: «name · number» was cut at the arrow */
+.nf select{height:auto;min-height:42px;padding-block:8px;white-space:normal;text-overflow:ellipsis;field-sizing:content}
 .nf select:focus,.nf textarea:focus{border-color:var(--leaf-2);box-shadow:0 0 0 3px rgba(124,188,79,.2)}
 .nf-see{position:sticky;top:16px;display:grid;gap:10px}
 .nf-l{display:flex;align-items:center;gap:6px;color:var(--muted);font:700 12.5px var(--font-d)}
@@ -625,6 +663,46 @@ button.kpi:hover{translate:0 -2px;box-shadow:0 18px 30px -22px rgba(11,40,24,.55
 .hub[data-view="news"] .ad-work{grid-template-columns:minmax(0,1fr) minmax(310px,400px)}
 .hub[data-view="news"] .ad-list{order:2;border-inline-end:0;border-inline-start:1px solid var(--line)}
 
+/* the prices (admin-hub.js #prices): no list and no search, the form takes the page */
+.hub[data-view="prices"] .ad-list,.hub[data-view="prices"] .ad-search{display:none}
+.hub[data-view="prices"] .ad-work{grid-template-columns:minmax(0,1fr)}
+.pf-dt{max-width:1120px}
+.pf{display:flex;flex-direction:column;gap:18px}
+.pf fieldset{min-width:0;margin:0;padding:0;border:0}
+.pf legend{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-bottom:10px;padding:0}
+.pf legend img{flex:none;width:26px;height:26px}
+.pf legend b{color:var(--forest);font:800 15.5px/1.4 var(--font-d)}
+.pf legend small{color:var(--muted);font:600 12.5px var(--font-d)}
+.pf-fs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+/* .ed-f>span wraps and aligns on the baseline: here the unit stays on the row */
+.ed-f>.pf-in{display:flex;flex-wrap:nowrap;align-items:stretch;gap:0;height:50px;overflow:hidden;border:1.5px solid var(--line);border-radius:14px;background:#fff;transition:border-color .25s,box-shadow .25s}
+.ed-f>.pf-in:focus-within{border-color:var(--leaf-2);box-shadow:0 0 0 3px rgba(124,188,79,.2)}
+.ed-f .pf-in input{flex:1 1 auto;width:auto;min-width:0;height:100%;padding:0 14px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--forest);font:800 20px var(--font-d);font-variant-numeric:tabular-nums}
+.pf-in b{display:grid;place-items:center;padding:0 14px;border-inline-start:1.5px solid var(--line);background:var(--cream);color:var(--forest);font:700 13px var(--font-d);white-space:nowrap}
+.pf-f.changed .pf-in{border-color:var(--gold)}
+.pf-f.bad .pf-in{border-color:#c0533a}
+.pf-m{min-height:18px;line-height:1.5}
+.pf-rules{display:grid;gap:8px;margin:0;padding:12px 14px;border-radius:16px;background:var(--cream);list-style:none}
+.pf-rules li{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.6}
+.pf-rules svg{flex:none;width:16px;height:16px;margin-top:3px;color:var(--leaf)}
+.pf-t{width:100%;border-collapse:collapse}
+.pf-t th,.pf-t td{padding:10px 6px;border-top:1px dashed var(--line);text-align:start;vertical-align:middle}
+.pf-t thead th,.pf-t thead td{padding-top:0;border-top:0;color:var(--muted);font:700 12.5px var(--font-d)}
+.pf-t thead th,.pf-t td{text-align:end}
+.pf-t tbody th{color:var(--ink);font:700 13.5px/1.4 var(--font-d)}
+.pf-t tbody th small{display:block;color:var(--muted);font:500 12px/1.4 var(--font-b)}
+.pf-t td{color:var(--forest);font:800 15px var(--font-d);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pf-t .tot th,.pf-t .tot td{border-top:1.5px solid var(--forest)}
+.pf-chg{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.pf-chg li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 12px;border-radius:14px;background:var(--cream);font:600 13.5px var(--font-d)}
+.pf-chg li>span{flex:1 1 100%;color:var(--ink)}   /* the label on its line, «from → to» together under it */
+.pf-chg s{color:var(--muted)}
+.pf-chg svg{flex:none;width:15px;height:15px;color:var(--leaf)}
+.pf-chg b{color:var(--forest);font-weight:800}
+@container det (max-width:420px){
+  .pf-fs{grid-template-columns:minmax(0,1fr)}
+}
+
 @container det (max-width:700px){
   .nw-cols{grid-template-columns:minmax(0,1fr)}
   .nf-see{position:static}
@@ -637,9 +715,20 @@ button.kpi:hover{translate:0 -2px;box-shadow:0 18px 30px -22px rgba(11,40,24,.55
   .hub-tabs a{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:99px;color:var(--muted);font:700 13px var(--font-d);text-decoration:none;white-space:nowrap}
   .hub-tabs a b,.hub-tabs a .tabAsk,.hub-tabs a .tabNew{min-width:18px;padding:0 5px;border-radius:99px;background:var(--gold);color:var(--forest);font:800 11px/18px var(--font-d);text-align:center}
   .hub-tabs a[aria-current="page"],.hub-tabs a.on{background:var(--forest);color:#fff}
+  /* a small phone: the five tabs share the row in equal parts, and a count rides on its tab's corner like a bubble
+     (beside the words, two counts pushed «الأسوام» out of a 320px screen) */
+  @media (max-width:400px){
+    .hub-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin-inline:0;overflow:visible}
+    .hub-tabs a{position:relative;justify-content:center;gap:0;min-width:0;padding:0 4px}
+    .hub-tabs a b,.hub-tabs a .tabAsk,.hub-tabs a .tabNew{position:absolute;top:-8px;inset-inline-end:0;min-width:16px;padding:0 4px;font-size:10.5px;line-height:16px;box-shadow:0 0 0 2px var(--cream)}
+  }
+  @media (max-width:350px){
+    .hub-tabs a{font-size:12.5px}
+  }
   .hub[data-view="news"] .ad-work{display:flex;flex-direction:column}
-  .hub[data-view="news"] .ad-det{position:static;visibility:visible;translate:none;overflow:visible;background:none}
+  .hub[data-view="news"] .ad-det{position:static;z-index:auto;visibility:visible;translate:none;overflow:visible;background:none}   /* z-index: in the flow it passes under the top bar (with the sliding panel's 20, its words ran over the bar's tabs) */
   .hub[data-view="news"] .ad-list{order:2;border:0}
+  .hub[data-view="prices"] .ad-det{position:static;z-index:auto;visibility:visible;translate:none;overflow:visible;background:none}
   .hb .bub{max-height:none}
   .dt-go{width:100%;margin:0}
   .dt-go .b{flex:1 1 auto}

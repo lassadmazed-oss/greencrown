@@ -25,7 +25,7 @@
   const REJECT_WHY = ['الحريف حب يبطّل', 'ما نجمناش نتّصلو بيه', 'الشجر ما يكفيش', 'معلومات غالطة', 'سبب آخر'];
   const OTHER = REJECT_WHY[REJECT_WHY.length - 1];
 
-  let list = [], sel = null, tab = 'all', query = '', draft = null, known = new Set(), edits = new Map();   // edits: each request's last change by its client
+  let list = [], sel = null, tab = 'all', query = '', draft = null, known = new Set(), edits = new Map(), started = false;   // edits: each request's last change by its client; started: the server said we are staff
   const cur = () => list.find(r => r.id === sel) || null;
   /* a confirmed request with a step done (the contract ready, signed, paid, planted) no longer goes back to review, where it
      could be changed or closed over a contract: the steps are taken back first, one by one («رجّع الخطوة اللي فاتت») */
@@ -188,9 +188,10 @@
   };
 
   const costView = r => {
-    const o = draft ? draft.order : r.order, now = G.totals(r.order), t = G.totals(o), moved = draft && t.first !== now.first;
+    // an edit is priced as its save will price it (store.priced: the day's prices while it was never confirmed)
+    const o = draft ? draft.order : r.order, now = G.totals(r.order), t = G.totals(draft ? store.priced(r, o) : o), moved = draft && t.first !== now.first;
     const v = (a, b) => `<span class="cs-v"><b>${G.dt(b)}</b>${a !== b ? `<s>كان ${G.dt(a)}</s>` : ''}</span>`;
-    return `<h3 class="cd-h">${ic('calculator', 26)}الكلفة التقريبية${moved ? '<span class="tag">بعد التبديل</span>' : ''}</h3>
+    return `<h3 class="cd-h">${ic('calculator', 26)}الكلفة${moved ? '<span class="tag">بعد التبديل</span>' : ''}</h3>
       <p class="cs"><span>كلفة المشاركة<small>مرّة برك · ${G.num(o.qty)} × ${G.dt(t.p)}</small></span>${v(now.price, t.price)}</p>
       <p class="cs"><span>الرعاية<small>كل عام · ${G.num(o.qty)} × ${G.dt(t.c)}</small></span>${v(now.care, t.care)}</p>
       <p class="cs tot"><span>العام الأوّل<small>يتخلّص بعد العقد</small></span>${v(now.first, t.first)}</p>
@@ -306,7 +307,8 @@
     o.qty = Math.min(G.MAXQ, Math.max(1, q | 0 || 1));
     if (o.qty > G.SELF_MAX && o.pick === 'self') o.pick = 'auto';
   };
-  const save = () => {
+  const save = async () => {
+    if (!draft) return;                                               // sent already: the answer is on its way
     // the request as the store has it this instant. Confirmed, closed or changed while the edit was open (another tab): nothing is saved over it
     const r = sel ? store.get(sel) : null, gone = !r || !store.isOpen(r);
     if (gone || sig(r) !== draft.sig) { draft = null; load(); render(); return toast(gone ? 'الطلب ما عادش يستنّى فينا. التبديل ما تسجّلش' : MOVED); }
@@ -317,14 +319,23 @@
     draft.bad = bad;
     if (Object.keys(bad).length) { detail(); $('#det .ed-f.bad input')?.focus(); return; }
     if (!ch.length) { draft = null; detail(); return; }
-    const { order: o, reason, note } = draft;
+    const { order: o, reason, note } = draft, keep = draft, id = sel;
     draft = null;                                                     // before the store redraws the page
-    store.update(sel, rec => {
-      rec.order = { qty: o.qty, type: o.type, term: o.term, mode: o.mode, pick: o.pick, picked: o.pick === 'self' ? G.fitPicked(o.picked, o.qty, store.held(sel)) : [] };
+    $('#det [data-save]')?.setAttribute('disabled', '');             // the edit stays on screen until the server answers
+    erred = false;
+    const done = await safe(() => store.update(id, rec => {
+      // the prices: the day's while it was never confirmed, else its own (store.priced)
+      rec.order = store.priced(r, { qty: o.qty, type: o.type, term: o.term, mode: o.mode, pick: o.pick, picked: o.pick === 'self' ? G.fitPicked(o.picked, o.qty, store.held(sel)) : [] });
       rec.client = { name: c.name.trim(), phone: c.phone, email: c.email.trim(), gov: c.gov };
       return { kind: 'edit', reason, note: note.trim(), changes: ch };
-    });
-    toast(`تسجّل ${many(ch.length, 'تبديل واحد', 'زوز تبديلات', 'تبديلات', 'تبديل')} في السجلّ`);
+    }));
+    if (done) return toast(`تسجّل ${many(ch.length, 'تبديل واحد', 'زوز تبديلات', 'تبديلات', 'تبديل')} في السجلّ`);
+    // not written. Cut off on the way: the edit comes back as it was, to send again. Refused: the request changed meanwhile
+    const now = sel === id && !draft ? cur() : null;
+    if (erred && now && store.isOpen(now) && sig(now) === keep.sig) draft = keep;
+    else if (!erred) toast(MOVED, null, true);
+    load();
+    render();
   };
 
   /* ───────── opening a request ───────── */
@@ -333,18 +344,15 @@
     draft = null;
     sel = id;
     const r = cur();
-    if (r && r.status === 'new') {                                   // opening a new request starts its review
-      store.move(id, 'review', { text: 'الطلب تحلّ، وبدات المراجعة' });
-      return;                                                         // the store's event redraws
-    }
-    // the client changed it since we last looked: opening it is seeing the change (it stays in the history)
-    if (r && r.clientEdit) store.update(id, rec => { delete rec.clientEdit; });
     history.replaceState(null, '', id ? `#${id}` : location.pathname);
     render();
     $('#det').scrollTop = 0;
+    /* opening it: a new one starts its review, and one not seen yet, or changed by its client since we last looked, is now
+       seen (the change stays in the history). The store's event redraws once the server has it */
+    if (r && (r.status === 'new' || r.clientEdit || r.seen === false)) safe(() => store.open(id));
   };
 
-  /* ───────── confirm, refuse, reset: one dialog ───────── */
+  /* ───────── confirm, refuse, a step, an account: one dialog ───────── */
   const dlg = $('#dlg');
   const sumHTML = r => { const o = r.order; return `<div class="dg-sum"><span>${G.olives(o.qty)}</span><span>${G.TYPES[o.type].t}</span><span>${G.years(o.term)}</span><span>${G.MODES[o.mode].t}</span><b>${G.dt(G.totals(o).first)}<small>العام الأوّل</small></b></div>`; };
   /* the SMS as it lands on the client's phone, under the gateway's sender name; with a box, «ابعثلو SMS زادة», on by default.
@@ -363,6 +371,10 @@
      another tab moves it on), the box closes and nothing is done: we never confirm what we did not see */
   const sig = r => JSON.stringify([r.status, r.order, r.client, r.steps || {}]);
   const STALE = 'الطلب تبدّل وإنت تثبّت. شوفو من جديد قبل ما تكمّل', MOVED = 'الطلب تبدّل وإنت تبدّل فيه. التبديل ما تسجّلش: شوف التفاصيل الجديدة وعاودو';
+  const NET = 'ما وصلش: الاتصال بالسيرفر تقطع. ثبّت من الإنترنت وعاود', REFUSED = 'السيرفر ما قبلش العملية هذي. حدّث الصفحة وعاود';
+  // what became of an SMS the admin asked for, as the server says it: sent · failed · skipped (SMS off for now, or not needed)
+  const smsOf = res => (res && (res.status || res.sms)) || (res && res.ok ? 'sent' : 'failed');
+  const smsNo = st => st === 'skipped' ? 'الـ SMS ما تبعثش' : 'الـ SMS ما خرجش: كلّمو بالتليفون';
   const ask = (kind, arg) => {
     const r = cur();
     if (kind === 'confirm') dlg.innerHTML = `<form class="dg" data-kind="confirm">
@@ -414,13 +426,7 @@
         <div class="dg-act"><button type="button" class="b b-ghost" data-x autofocus>بطّل</button><button type="submit" class="b b-ok"${k === 'paid' ? ' disabled' : ''}>${use('i-check')}${S.done}</button></div>
       </form>`;
     }
-    else dlg.innerHTML = `<form class="dg" data-kind="reset">
-        <span class="dg-ic warn">${use('i-reset')}</span>
-        <h2 id="dlgT">نرجّعو البيانات النموذجية؟</h2>
-        <p>الطلبات، الحسابات، الرسايل والأخبار المسجّلة في المتصفّح هذا تتفسخ، وترجع الأمثلة متاع البداية. الزرّ هذا يخدم كان قبل ما نربطو قاعدة البيانات.</p>
-        <div class="dg-act"><button type="button" class="b b-ghost" data-x autofocus>بطّل</button><button type="submit" class="b b-danger">${use('i-reset')}رجّعهم</button></div>
-      </form>`;
-    dlg.dataset.sig = kind === 'reset' || !r ? '' : sig(r);
+    dlg.dataset.sig = !r ? '' : sig(r);
     dlg.showModal();
   };
   const dlgReady = f => {
@@ -433,53 +439,74 @@
   dlg.addEventListener('input', e => e.target.form && dlgReady(e.target.form));
   dlg.addEventListener('input', e => { if (e.target.name === 'smstext') smsLive(e.target); });
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('[data-x]')) dlg.close(); });
-  dlg.addEventListener('submit', e => {
+  /* the box waits for the server's answer before it closes: the toast says what was written, and whether the SMS went
+     out. A change that came in meanwhile (another admin, the client) refuses it, and the box says so */
+  dlg.addEventListener('submit', async e => {
     e.preventDefault();
-    const f = e.target, k = f.dataset.kind, note = f.note ? f.note.value.trim() : '', sms = !!(f.sms && f.sms.checked);
-    if ($('[type=submit]', f).disabled) return;
+    const f = e.target, k = f.dataset.kind, note = f.note ? f.note.value.trim() : '', sms = !!(f.sms && f.sms.checked), go = $('[type=submit]', f);
+    if (go.disabled || f.dataset.busy) return;
     // the request as the store has it this instant, not as the page last drew it (another tab's change may still be on its way)
     const live = sel ? store.get(sel) : null;
-    if (dlg.dataset.sig && (!live || sig(live) !== dlg.dataset.sig)) { dlg.close(); load(); render(); return toast(STALE); }
+    if (dlg.dataset.sig && (!live || sig(live) !== dlg.dataset.sig)) { dlg.close(); load(); render(); return toast(STALE, null, true); }
     dlg.dataset.sig = '';                                             // from here the box itself changes the request
+    f.dataset.busy = '1';
+    go.disabled = true;
+    erred = false;
+    const id = sel, r = cur(), no = () => erred || toast(STALE, null, true);
     if (k === 'confirm') {
-      const r = cur();
-      if (!store.move(sel, 'confirmed', { text: 'الطلب تأكّد بعد ما كلّمنا الحريف', note, ...(sms ? { sms: true } : {}) })) toast(STALE);
+      const res = await safe(() => store.move(id, 'confirmed', { text: 'الطلب تأكّد بعد ما كلّمنا الحريف', note, ...(sms ? { sms: true } : {}) }));
+      if (!res) no();
+      else if (!sms) toast(G.accounts.get(r.client.phone) ? 'الطلب تأكّد. الخطوة الجاية: العقد' : 'الطلب تأكّد. الخطوة الجاية: الحريف يحلّ حسابو');
       else {
-        if (sms) G.sms.send(r.client.phone, 'confirmed', smsOut(f, G.sms.text('confirmed', r)));
-        toast(sms ? 'الطلب تأكّد، والحريف وصلو SMS' : G.accounts.get(r.client.phone) ? 'الطلب تأكّد. الخطوة الجاية: العقد' : 'الطلب تأكّد. الخطوة الجاية: الحريف يحلّ حسابو');
+        const st = smsOf(await G.sms.send(r.client.phone, 'confirmed', smsOut(f, G.sms.text('confirmed', r)), id).catch(() => null));
+        toast(st === 'sent' ? 'الطلب تأكّد، والحريف وصلو SMS' : `الطلب تأكّد. ${smsNo(st)}`, null, st !== 'sent');
       }
     } else if (k === 'openacc') {
-      const r = cur();
-      G.accounts.openFor(r.client.phone, smsOut(f, '')).then(res => toast(res.ok ? 'الحساب تحلّ، والحريف وصلو SMS باش يدخل' : 'ما نجمناش نحلّو الحساب: الطلب موش مأكّد'));
+      const res = await safe(() => G.accounts.openFor(r.client.phone, smsOut(f, '')));
+      const st = res && res.ok ? smsOf(res) : '';
+      if (st) toast(st === 'sent' ? 'الحساب تحلّ، والحريف وصلو SMS باش يدخل' : `الحساب تحلّ. ${smsNo(st)}`, null, st !== 'sent');
+      else if (res && res.why === 'exists') toast('الحريف عندو حساب من قبل', null, true);
+      else if (res && res.why === 'none') toast('ما نجمناش نحلّو الحساب: الطلب موش مأكّد', null, true);
+      else if (!erred) toast(NET, null, true);
     } else if (k === 'reject') {
       const why = f.querySelector('[name=why]:checked').value;
-      toast(store.move(sel, 'rejected', { reason: why, text: 'الطلب تسكّر', note }) ? 'الطلب ترفض، والسبب تسجّل في السجلّ' : STALE);
+      if (await safe(() => store.move(id, 'rejected', { reason: why, text: 'الطلب تسكّر', note }))) toast('الطلب ترفض، والسبب تسجّل في السجلّ');
+      else no();
     } else if (k === 'step') {
       const s = f.dataset.step, S = G.STEPS.find(x => x.k === s);
       const at = s === 'planted' && f.day.value ? new Date(`${f.day.value}T12:00`).toISOString() : undefined;
       const pay = s === 'paid' ? { method: f.querySelector('[name=method]:checked').value, amount: +f.amount.value } : null;
       // only the next step can be marked: one marked meanwhile (another tab) is not marked, or told, twice
-      toast(store.step(sel, s, { note, at, pay, sms: sms && smsOut(f, true) }) ? `${S.done}. الحريف وصلو الخبر في فضاءو${sms ? '، والـ SMS' : ''}` : STALE);
-    } else {
-      sel = null; draft = null; known = new Set();
-      store.reset();
-      history.replaceState(null, '', location.pathname);
-      toast('رجعت البيانات النموذجية');
+      const res = await safe(() => store.step(id, s, { note, at, pay, sms: sms && smsOut(f, true) }));
+      const st = res && sms ? smsOf({ status: res.sms || 'sent' }) : '';
+      if (!res) no();
+      else toast(`${S.done}. الحريف وصلو الخبر في فضاءو${!st ? '' : st === 'sent' ? '، والـ SMS' : `. ${smsNo(st)}`}`, null, !!st && st !== 'sent');
     }
-    dlg.close();
+    delete f.dataset.busy;
+    if (dlg.open) dlg.close();
   });
 
   /* ───────── the toast ───────── */
-  const toast = (msg, act) => {
+  // bad: something was not done (its icon says so). A long line stays long enough to be read
+  const toast = (msg, act, bad) => {
     const t = $('#toast');
-    t.innerHTML = `${use(act ? 'i-inbox' : 'i-check')}<span>${msg}</span>${act ? `<button type="button" data-open="${act}">حلّو</button>` : ''}`;
+    t.innerHTML = `${use(act ? 'i-inbox' : bad ? 'i-info' : 'i-check')}<span>${msg}</span>${act ? `<button type="button" data-open="${act}">حلّو</button>` : ''}`;
     t.classList.add('on');
     clearTimeout(t._t);
-    t._t = setTimeout(() => t.classList.remove('on'), act ? 7000 : 2800);
+    t._t = setTimeout(() => t.classList.remove('on'), act ? 7000 : Math.max(2800, String(msg).replace(/<[^>]+>/g, '').length * 80));
   };
+  /* the server could not be reached, or refused what the page did not see coming (gc-live.js says so): said here, and the
+     lists on screen are the server's again. erred: the action under way has already said why it was not done */
+  let erred = false;
+  document.addEventListener('gc:error', e => {
+    const d = e.detail || {};
+    if (d.what === 'write') erred = true;
+    toast(d.code === 'offline' ? NET : REFUSED, null, true);
+  });
+  const safe = async fn => { try { return await fn(); } catch (x) { erred = true; toast(NET, null, true); return null; } };
 
   /* ───────── events ───────── */
-  document.addEventListener('click', e => {
+  document.addEventListener('click', async e => {
     const b = e.target.closest('button, [data-id]');
     if (!b || dlg.contains(b)) return;
     if (b.dataset.tab) { tab = tab === b.dataset.tab && b.classList.contains('kpi') ? 'all' : b.dataset.tab; kpis(); tabs(); rows(); return; }
@@ -491,15 +518,25 @@
     if (b.hasAttribute('data-save')) return save();
     if (b.hasAttribute('data-confirm')) return ask('confirm');
     if (b.hasAttribute('data-reject')) return ask('reject');
-    if (b.hasAttribute('data-reset')) return ask('reset');
     if (b.hasAttribute('data-reopen')) {
       if (stepped(cur())) return toast('الأوّل رجّع الخطوات اللي تعدّات، ومن بعد رجّعو للمراجعة');
-      const res = store.move(sel, 'review', { text: 'رجع للمراجعة' });
-      if (!res) return toast(STALE);
+      if (b.disabled) return;
+      b.disabled = true;
+      erred = false;
+      const res = await safe(() => store.move(sel, 'review', { text: 'رجع للمراجعة' }));
+      b.disabled = false;
+      if (!res) return erred || toast(STALE, null, true);
       return toast(!res.lost ? 'الطلب رجع للمراجعة' : `الطلب رجع للمراجعة. ${many(res.lost, 'زيتونة وحدة', 'زوز زيتونات', 'زيتونات', 'زيتونة')} من اللي اختارهم محجوزة لغيرو توّا، ${res.rec.order.pick === 'self' ? 'وكمّلنالو بالأقرب' : 'والشجر المتوفّر ما عادش يكفي: الاختيار رجع لينا'}. ثبّت معاه`);
     }
     if (b.dataset.step) return ask('step', b.dataset.step);
-    if (b.hasAttribute('data-unstep')) { const l = store.unstep(sel); if (l) toast(`رجّعنا «${l.done}»، والخبر تنحّى من عند الحريف`); return; }
+    if (b.hasAttribute('data-unstep')) {
+      if (b.disabled) return;
+      b.disabled = true;
+      erred = false;
+      const l = await safe(() => store.unstep(sel));
+      b.disabled = false;
+      return l ? toast(`رجّعنا «${l.done}»، والخبر تنحّى من عند الحريف`) : erred || toast(STALE, null, true);
+    }
     if (b.dataset.openacc) return ask('openacc');
     if (b.dataset.dq) { setQty(draft.order.qty + +b.dataset.dq); return redraw(); }
     if (b.dataset.copy) { navigator.clipboard?.writeText(b.dataset.copy).then(() => toast('الرقم تنسخ'), () => {}); }
@@ -531,13 +568,19 @@
     if (draft.bad) delete draft.bad[t.name];
     redraw();
   });
-  det.addEventListener('submit', e => {
+  det.addEventListener('submit', async e => {
     if (e.target.id !== 'noteF') return;
     e.preventDefault();
-    const text = e.target.note.value.trim();
-    if (!text) return;
-    store.update(sel, () => ({ kind: 'note', text }));
-    toast('الملاحظة تسجّلت');
+    const text = e.target.note.value.trim(), go = $('button', e.target);
+    if (!text || go.dataset.busy) return;
+    go.dataset.busy = '1';
+    go.disabled = true;
+    erred = false;
+    const rec = await safe(() => store.update(sel, () => ({ kind: 'note', text })));
+    delete go.dataset.busy;
+    if (rec) return toast('الملاحظة تسجّلت');                        // the page is drawn again from the server's answer: the box is empty
+    go.disabled = false;                                              // not written: the words stay, to send again
+    if (!erred) toast(STALE, null, true);
   });
   det.addEventListener('keydown', e => {
     if (e.target.name === 'note' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.form.requestSubmit(); }
@@ -552,6 +595,7 @@
 
   // the store changed: here, or in another tab (a request just came in from the site)
   document.addEventListener('gc:requests', () => {
+    if (!started) return;
     load();
     if (dlg.open && dlg.dataset.sig && (!cur() || sig(cur()) !== dlg.dataset.sig)) { dlg.close(); toast(STALE); }
     // an edit started on a request that was confirmed, closed or changed meanwhile is dropped: it was written on what is no longer there
@@ -574,15 +618,20 @@
     render(known.size ? fresh : []);
   });
   // an account opened, a message from a client: the request's client card and the sidebar follow
-  document.addEventListener('gc:data', () => { navBadges(); if (!draft && cur() && !dlg.open) redraw(); });
+  document.addEventListener('gc:data', () => { if (started) { navBadges(); if (!draft && cur() && !dlg.open) redraw(); } });
   // times like "قبل 3 دق" stay true
-  setInterval(() => { if (!draft) { rows(); if (cur() && !dlg.open && !det.contains(document.activeElement)) detail(); } }, 60000);
+  setInterval(() => { if (started && !draft) { rows(); if (cur() && !dlg.open && !det.contains(document.activeElement)) detail(); } }, 60000);
 
-  /* ───────── start ───────── */
-  load();
-  known = new Set(list.map(r => r.id));
-  edits = new Map(list.map(r => [r.id, r.clientEdit || '']));
-  const fromHash = decodeURIComponent(location.hash.slice(1));
-  render();
-  if (fromHash && list.some(r => r.id === fromHash)) select(fromHash);
+  /* ───────── start: once the server has said who is here, and only for one of us (admin-gate.js shows anyone else the way
+     in). The lists are the server's: nothing is drawn before them ───────── */
+  G.ready.then(() => {
+    if (!G.staff.is()) return;
+    started = true;
+    load();
+    known = new Set(list.map(r => r.id));
+    edits = new Map(list.map(r => [r.id, r.clientEdit || '']));
+    const fromHash = decodeURIComponent(location.hash.slice(1));
+    render();
+    if (fromHash && list.some(r => r.id === fromHash)) select(fromHash);
+  });
 })();

@@ -14,10 +14,10 @@
 <link rel="stylesheet" href="assets/styles.css?v=27">
 <link rel="stylesheet" href="assets/heroes.css?v=5">
 <link rel="stylesheet" href="assets/films.css?v=18">
-<link rel="stylesheet" href="assets/explain.css?v=13">
+<link rel="stylesheet" href="assets/explain.css?v=14">
 <link rel="stylesheet" href="assets/order.css?v=27">
 <link rel="stylesheet" href="assets/i18n.css?v=20">
-<script src="assets/i18n.js?v=20"></script>
+<script src="assets/i18n.js?v=22"></script>
 <script>
 (() => {
   const r = document.documentElement;
@@ -812,9 +812,14 @@
 
 <script src="assets/heroes.js?v=2" defer></script>
 <script src="assets/main.js?v=15" defer></script>
-<script src="assets/films.js?v=17" defer></script>
-<script src="assets/explain.js?v=12" defer></script>
-<script src="assets/gc-core.js?v=12" defer></script>
-<script src="assets/order.js?v=23" defer></script>
+<!-- the core before the films: their prices are the admin's (GC.prices) -->
+<!-- the data: the project's address, the Supabase client (this version only, checked by its hash), the core, and the live layer that reads the server -->
+<script src="assets/gc-config.js?v=1" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous" defer></script>
+<script src="assets/gc-core.js?v=15" defer></script>
+<script src="assets/gc-live.js?v=2" defer></script>
+<script src="assets/films.js?v=19" defer></script>
+<script src="assets/explain.js?v=13" defer></script>
+<script src="assets/order.js?v=25" defer></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=block" rel="stylesheet">
 <link rel="stylesheet" href="../assets/styles.css?v=27">
-<link rel="stylesheet" href="../assets/admin.css?v=10">
+<link rel="stylesheet" href="../assets/admin.css?v=14">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="adm hub">
@@ -52,6 +52,7 @@
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l1 12.2a1.5 1.5 0 0 0 1.5 1.3h6a1.5 1.5 0 0 0 1.5-1.3l1-12.2M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
     <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.34-5.66M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M14 4.5h3.5A1.5 1.5 0 0 1 19 6v12a1.5 1.5 0 0 1-1.5 1.5H14M9.5 8l-4 4 4 4M5.5 12h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
@@ -68,13 +69,14 @@
       <a class="nv" href="clients.html#inbox" data-v="inbox"><span class="nv-ic"><img src="../assets/icons/hand.png" alt="" width="24" height="24"></span><span class="nv-t">الرسايل</span><b id="navAsk" hidden></b></a>
       <a class="nv" href="clients.html#clients" data-v="clients"><span class="nv-ic"><img src="../assets/icons/family.png" alt="" width="24" height="24"></span><span class="nv-t">الحرفاء</span></a>
       <a class="nv" href="clients.html#news" data-v="news"><span class="nv-ic"><img src="../assets/icons/sun.png" alt="" width="24" height="24"></span><span class="nv-t">الأخبار</span></a>
+      <a class="nv" href="clients.html#prices" data-v="prices"><span class="nv-ic"><img src="../assets/icons/coins.png" alt="" width="24" height="24"></span><span class="nv-t">الأسوام</span></a>
       <p class="nv-sep">قريب</p>
       <span class="nv soon" aria-disabled="true"><span class="nv-ic"><img src="../assets/icons/trees.png" alt="" width="24" height="24"></span><span class="nv-t">الضيعات والشجر</span></span>
       <span class="nv soon" aria-disabled="true"><span class="nv-ic"><img src="../assets/icons/report.png" alt="" width="24" height="24"></span><span class="nv-t">التقارير</span></span>
     </nav>
     <div class="ad-foot">
       <a href="../" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-out"/></svg><span>شوف الموقع</span></a>
-      <button type="button" data-reset><svg aria-hidden="true"><use href="#i-reset"/></svg><span>رجّع البيانات النموذجية</span></button>
+      <button type="button" data-signout hidden aria-label="اخرج" title="اخرج"><svg aria-hidden="true"><use href="#i-exit"/></svg><span>اخرج</span></button>
       <div class="ad-me"><i><svg aria-hidden="true"><use href="#i-user"/></svg></i><div><b>الإدارة</b><small>Green Crown</small></div></div>
     </div>
   </aside>
@@ -82,6 +84,7 @@
   <main class="ad-main">
     <header class="ad-top">
       <svg class="ad-mlogo" viewBox="0 0 100 70" aria-hidden="true"><use href="#logo"/></svg>
+      <button type="button" class="ad-out" data-signout hidden aria-label="اخرج" title="اخرج"><svg aria-hidden="true"><use href="#i-exit"/></svg></button>
       <div class="ad-ttl">
         <h1 id="vTitle">الحرفاء</h1>
         <p id="vSub"></p>
@@ -91,6 +94,7 @@
         <a href="#inbox" data-v="inbox">الرسايل<b id="tabAsk" hidden></b></a>
         <a href="#clients" data-v="clients">الحرفاء</a>
         <a href="#news" data-v="news">الأخبار</a>
+        <a href="#prices" data-v="prices">الأسوام</a>
       </nav>
       <label class="ad-search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="لوّج باسم ولا تليفون" autocomplete="off" aria-label="لوّج"></label>
     </header>
@@ -111,7 +115,13 @@
 <dialog class="ad-dlg" id="dlg" aria-labelledby="dlgT"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../assets/gc-core.js?v=12"></script>
-<script src="../assets/admin-hub.js?v=11" defer></script>
+<!-- the data: the project's address, the Supabase client (this version only, checked by its hash), the core, and the live layer that reads the server -->
+<script src="../assets/gc-config.js?v=1" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous" defer></script>
+<script src="../assets/gc-core.js?v=15" defer></script>
+<script src="../assets/gc-live.js?v=2" defer></script>
+<!-- the way in: staff only, by phone and password -->
+<script src="../assets/admin-gate.js?v=1" defer></script>
+<script src="../assets/admin-hub.js?v=16" defer></script>
 </body>
 </html>

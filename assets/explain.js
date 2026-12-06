@@ -6,7 +6,8 @@
    · drag the bar: the picture follows to the exact moment, the bubble names the chapter and the time;
    · swipe sideways across the picture (a vertical swipe still scrolls the page);
    · double-tap a side of the picture to jump 5 seconds; tap once to pause or play;
-   · arrows ±5 s, Home / End, 0–9 for 0 % – 90 %, and the chapter chips under the player.
+   · arrows ±5 s, Home / End, 0–9 for 0 % – 90 %, Page Up / Page Down from chapter to chapter; the bar marks the
+     chapters, and names the one under the pointer.
    Every moment can be reached because each scene's CSS animations are set to the exact time with the
    Web Animations API, and a pause really stops them. */
 (window.GCI18N ? GCI18N.ready : Promise.resolve()).then(() => {
@@ -56,13 +57,13 @@
     'كلفة المشاركة': 'Coût de participation', 'مرّة وحدة': 'Une seule fois', 'تخلّصو كي تمضي العقد': 'Payé à la signature du contrat',
     'معلوم الرعاية': 'Frais d’entretien', 'كل عام': 'Chaque année', 'السقي، الرعاية والجني': 'Irrigation, soins et récolte',
     'تخلّص حاجتين برك: كلفة المشاركة مرّة وحدة، ومعلوم الرعاية كل عام.': 'Vous payez deux choses : le coût de participation une seule fois, et les frais d’entretien chaque année.',
-    'مثال: 5 زيتونات · مكثّف سقوي · 20 سنة': 'Exemple : 5 oliviers · intensif irrigué · 20 ans',
-    'الرعاية': 'Entretien', '100 د.ت × 5 · مرّة وحدة': '100 DT × 5 · une seule fois', '15 د.ت × 5 · في العام': '15 DT × 5 · par an',
+    'مثال: 5 زيتونات · 20 سنة': 'Exemple : 5 oliviers · 20 ans',
+    'الرعاية': 'Entretien', '{0} د.ت × 5 · مرّة وحدة': '{0} DT × 5 · une seule fois', '{0} د.ت × 5 · في العام': '{0} DT × 5 · par an',
     'العام الأوّل': 'La première année', 'د.ت': 'DT',
-    'مثال: 5 زيتونات: 500 د.ت مرّة وحدة، و75 د.ت في العام.': 'Exemple, 5 oliviers : 500 DT une seule fois, et 75 DT par an.',
+    'مثال: 5 زيتونات: {0} د.ت مرّة وحدة، و{1} د.ت في العام.': 'Exemple, 5 oliviers : {0} DT une seule fois, et {1} DT par an.',
     'كلفة المشاركة · مرّة وحدة': 'Coût de participation · une fois', 'الرعاية · كل عام': 'Entretien · chaque année', 'العام': 'An',
-    'من العام الثاني: 75 د.ت برك': 'Dès la 2e année : 75 DT seulement',
-    'العام الأوّل فيه كلفة المشاركة والرعاية. ومن العام الثاني، تخلّص كان الرعاية: 75 د.ت.': 'La première année, le coût de participation et l’entretien. Dès la deuxième, seulement l’entretien : 75 DT.',
+    'من العام الثاني: {0} د.ت برك': 'Dès la 2e année : {0} DT seulement',
+    'العام الأوّل فيه كلفة المشاركة والرعاية. ومن العام الثاني، تخلّص كان الرعاية: {0} د.ت.': 'La première année, le coût de participation et l’entretien. Dès la deuxième, seulement l’entretien : {0} DT.',
     'ملخّص طلبك': 'Récapitulatif', 'الرعاية في العام': 'Entretien par an', 'مصاريف أخرى': 'Autres frais',
     'مصاريف مخبّية': 'frais cachés', 'تشوف كل شي قبل ما تمضي': 'Vous voyez tout avant de signer',
     'ما فمّا حتى مصروف مخبّي: كل شي يبان في الملخّص قبل ما تمضي.': 'Aucun frais caché : tout apparaît dans le récapitulatif avant de signer.',
@@ -75,8 +76,8 @@
     'حب تعرف قدّاش باش تخلّص إنت؟ جرّب المحاكي، وتعرف في دقيقة.': 'Vous voulez savoir combien vous paierez ? Essayez le simulateur : une minute suffit.',
 
     'المشاركة، بالساهل': 'La participation, simplement', 'الكلفة، بالساهل': 'Le coût, simplement',
-    'شوف الشرح': 'Voir l’explication', 'فيديو': 'vidéo', 'شغّل': 'Lire', 'وقّف': 'Pause', 'الشاشة الكاملة': 'Plein écran',
-    'وين وصلت في الفيديو': 'Position dans la vidéo', 'فصول الفيديو': 'Chapitres', 'عاود تفرّج': 'Revoir',
+    'فيديو': 'vidéo', 'شغّل': 'Lire', 'وقّف': 'Pause', 'الشاشة الكاملة': 'Plein écran',
+    'وين وصلت في الفيديو': 'Position dans la vidéo', 'عاود تفرّج': 'Revoir',
     'الشرح الجاي: الكلفة': 'Ensuite : le coût', 'كمّلت الشرح': 'Explication terminée', 'متوقّف': 'En pause',
     '{0} ثواني': '{0} s',
   };
@@ -224,22 +225,28 @@
         P(50, 60, `<div class="x-sides">${SIDE('field', 'الغراسة والرعاية', 'علينا', .8)}<span class="x-seal fx-pop" style="--d:1.5s">${logo()}</span>${SIDE('oil', 'الصابة', 'من نصيبك', 1.1)}</div>`, { w: 70 }) },
   ];
 
-  /* ───────── film B · the price, clear from the start ───────── */
+  /* ───────── film B · the price, clear from the start. Its numbers are the admin's prices (GC.prices, gc-core.js),
+     for an example of 5 trees over 20 years; the scenes that show them are drawn again when they change ───────── */
+  const money = () => {
+    const p = window.GC && GC.prices ? GC.prices.get() : { term: { 10: 50, 20: 100 }, care: 15 }, pt = +p.term[20], ct = +p.care;
+    return { pt, ct, part: pt * 5, care: ct * 5, first: (pt + ct) * 5 };
+  };
   const PAY = (icon, t, badge, s, d, loop, up) => `<div class="x-pay fx-up" style="--d:${up}s">${tile(icon, 'sm')}<b>${T(t)}</b>
     <span class="x-badge fx-pop" style="--d:${d}s">${loop ? use('i-loop', 'fx-spin') : '<em>1×</em>'}${T(badge)}</span><small>${T(s)}</small></div>`;
   const DT = `<i>${T('د.ت')}</i>`;
-  const RC = `<div class="x-rc">
-    <div class="r fx-up" style="--d:1s"><span>${T('كلفة المشاركة')}<small>${T('100 د.ت × 5 · مرّة وحدة')}</small></span><b>${count(0, 500, 1.1, 1.1, { plain: 1 })} ${DT}</b></div>
-    <div class="r fx-up" style="--d:1.9s"><span>${T('الرعاية')}<small>${T('15 د.ت × 5 · في العام')}</small></span><b>${count(0, 75, 2, 1, { plain: 1 })} ${DT}</b></div>
+  const RC = m => `<div class="x-rc">
+    <div class="r fx-up" style="--d:1s"><span>${T('كلفة المشاركة')}<small>${T('{0} د.ت × 5 · مرّة وحدة', fmt(m.pt))}</small></span><b>${count(0, m.part, 1.1, 1.1)} ${DT}</b></div>
+    <div class="r fx-up" style="--d:1.9s"><span>${T('الرعاية')}<small>${T('{0} د.ت × 5 · في العام', fmt(m.ct))}</small></span><b>${count(0, m.care, 2, 1)} ${DT}</b></div>
     <hr class="fx-growX" style="--d:2.9s">
-    <div class="r tot fx-up" style="--d:3.2s"><span>${T('العام الأوّل')}</span><b>${count(0, 575, 3.3, 1.2, { plain: 1 })} ${DT}</b></div></div>`;
-  const BARS = `<div class="x-bars">${[575, 75, 75, 75, 75].map((v, i) => `<div>
-      <small class="fx-up" style="--d:${(1 + i * .35).toFixed(2)}s">${v}</small>
-      <i class="fx-grow ob" style="--h:${i ? 13 : 100}%;--d:${(.4 + i * .35).toFixed(2)}s">${i ? '' : '<em style="--h:13%"></em>'}</i>
-      <b>${T('العام')} ${i + 1}</b></div>`).join('')}<div class="more"><i></i><i></i><i></i></div></div>`;
-  const SUM = `<div class="x-sum"><div class="x-sum-h">${logo()}<b>${T('ملخّص طلبك')}</b></div>
-    <div class="r"><span>${T('كلفة المشاركة')}</span><b>500 ${DT}</b></div>
-    <div class="r"><span>${T('الرعاية في العام')}</span><b>75 ${DT}</b></div>
+    <div class="r tot fx-up" style="--d:3.2s"><span>${T('العام الأوّل')}</span><b>${count(0, m.first, 3.3, 1.2)} ${DT}</b></div></div>`;
+  // the first year, then the care alone: each bar as tall as what it costs
+  const BARS = m => { const h = Math.max(4, Math.round(m.care / m.first * 100)); return `<div class="x-bars">${[m.first, m.care, m.care, m.care, m.care].map((v, i) => `<div>
+      <small class="fx-up" style="--d:${(1 + i * .35).toFixed(2)}s">${fmt(v)}</small>
+      <i class="fx-grow ob" style="--h:${i ? h : 100}%;--d:${(.4 + i * .35).toFixed(2)}s">${i ? '' : `<em style="--h:${h}%"></em>`}</i>
+      <b>${T('العام')} ${i + 1}</b></div>`).join('')}<div class="more"><i></i><i></i><i></i></div></div>`; };
+  const SUM = m => `<div class="x-sum"><div class="x-sum-h">${logo()}<b>${T('ملخّص طلبك')}</b></div>
+    <div class="r"><span>${T('كلفة المشاركة')}</span><b>${fmt(m.part)} ${DT}</b></div>
+    <div class="r"><span>${T('الرعاية في العام')}</span><b>${fmt(m.care)} ${DT}</b></div>
     <div class="r z"><span>${T('مصاريف أخرى')}</span><b>0 ${DT}</b></div>
     <span class="x-scan fx-scan">${ic('search')}</span></div>`;
   const PATH = `<div class="x-path"><i class="x-line fx-growX" style="--d:.6s;--t:2.8s"></i>${[
@@ -254,22 +261,23 @@
       art: glow(800, 450, 470, 'xgGlowL'),
       html: P(50, 50, `<div class="x-pays">${PAY('key', 'كلفة المشاركة', 'مرّة وحدة', 'تخلّصو كي تمضي العقد', 1.3, 0, .3)}${PAY('watering-can', 'معلوم الرعاية', 'كل عام', 'السقي، الرعاية والجني', 2.3, 1, 1.3)}</div>`, { w: 77 }) },
 
-    { d: 7.2, sky: 'cream', ch: 'مثال', cap: 'مثال: 5 زيتونات: 500 د.ت مرّة وحدة، و75 د.ت في العام.',
-      art: glow(800, 520, 460, 'xgGlowL'),
-      html: P(50, 12, chip('olives', 'مثال: 5 زيتونات · مكثّف سقوي · 20 سنة'), { c: 'fx-up', d: .2 }) +
-        P(50, 57, RC, { c: 'fx-zoom', w: 52, d: .5 }) },
+    // the scenes with numbers: live(m) gives their pieces, and their caption when it has numbers (in the page's language)
+    { d: 7.2, sky: 'cream', ch: 'مثال', art: glow(800, 520, 460, 'xgGlowL'),
+      live: m => ({ cap: T('مثال: 5 زيتونات: {0} د.ت مرّة وحدة، و{1} د.ت في العام.', fmt(m.part), fmt(m.care)),
+        html: P(50, 12, chip('olives', 'مثال: 5 زيتونات · 20 سنة'), { c: 'fx-up', d: .2 }) +
+          P(50, 57, RC(m), { c: 'fx-zoom', w: 52, d: .5 }) }) },
 
-    { d: 6.8, sky: 'day', ch: 'العام الجاي', cap: 'العام الأوّل فيه كلفة المشاركة والرعاية. ومن العام الثاني، تخلّص كان الرعاية: 75 د.ت.',
-      art: glow(800, 500, 460),
-      html: P(50, 11, `<div class="x-keys"><span><i class="k1"></i>${T('كلفة المشاركة · مرّة وحدة')}</span><span><i class="k2"></i>${T('الرعاية · كل عام')}</span></div>`, { c: 'fx-up', d: .2 }) +
-        P(50, 58, BARS, { w: 70 }) +
-        P(X(40), 41, chip('', 'من العام الثاني: 75 د.ت برك', 'ok'), { c: 'fx-pop', d: 3.4 }) },
+    { d: 6.8, sky: 'day', ch: 'العام الجاي', art: glow(800, 500, 460),
+      live: m => ({ cap: T('العام الأوّل فيه كلفة المشاركة والرعاية. ومن العام الثاني، تخلّص كان الرعاية: {0} د.ت.', fmt(m.care)),
+        html: P(50, 11, `<div class="x-keys"><span><i class="k1"></i>${T('كلفة المشاركة · مرّة وحدة')}</span><span><i class="k2"></i>${T('الرعاية · كل عام')}</span></div>`, { c: 'fx-up', d: .2 }) +
+          P(50, 58, BARS(m), { w: 70 }) +
+          P(X(40), 41, `<span class="x-chip ok"><span>${T('من العام الثاني: {0} د.ت برك', fmt(m.care))}</span></span>`, { c: 'fx-pop', d: 3.4 }) }) },
 
     { d: 6.2, sky: 'cream', ch: 'من غير مفاجآت', cap: 'ما فمّا حتى مصروف مخبّي: كل شي يبان في الملخّص قبل ما تمضي.',
       art: glow(560, 460, 420, 'xgGlowL'),
-      html: P(X(36), 45, SUM, { c: 'fx-zoom', w: 40, d: .2 }) +
+      live: m => ({ html: P(X(36), 45, SUM(m), { c: 'fx-zoom', w: 40, d: .2 }) +
         P(X(78), 45, `<div class="x-big">${count(3, 0, 1.2, 2, { plain: 1, lin: 1 })}<small>${T('مصاريف مخبّية')}</small></div>`, { c: 'fx-up', d: .8 }) +
-        P(50, 87, chip('shield', 'تشوف كل شي قبل ما تمضي', 'lf'), { c: 'fx-pop', d: 3.4 }) },
+        P(50, 87, chip('shield', 'تشوف كل شي قبل ما تمضي', 'lf'), { c: 'fx-pop', d: 3.4 }) }) },
 
     { d: 6.6, sky: 'dawn', ch: 'وقتاش تخلّص', cap: 'تبعث طلبك ببلاش، نكلّموك، وما تخلّص حتى مليم قبل ما تمضي العقد.',
       art: glow(800, 420, 460),
@@ -288,7 +296,7 @@
     price: { t: T('الكلفة، بالساهل'), scenes: PRICE },
   };
   Object.values(FILMS).forEach(f => {
-    f.scenes.forEach(s => { s.ch = T(s.ch); s.cap = T(s.cap); });
+    f.scenes.forEach(s => { s.ch = T(s.ch); if (s.cap) s.cap = T(s.cap); if (s.live) Object.assign(s, s.live(money())); });
     f.total = f.scenes.reduce((a, s) => a + s.d, 0);
   });
 
@@ -307,7 +315,8 @@
     const F = FILMS[key];
     const starts = []; let acc = 0; F.scenes.forEach(s => { starts.push(acc); acc += s.d; });
     const total = F.total;
-    const sceneHTML = (s, k) => `<div class="sc${s.dk ? ' dk' : ''}" data-k="${k}">${s.art ? `<svg class="art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s.art}</svg>` : ''}${s.html || ''}</div>`;
+    const inner = s => `${s.art ? `<svg class="art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s.art}</svg>` : ''}${s.html || ''}`;
+    const sceneHTML = (s, k) => `<div class="sc${s.dk ? ' dk' : ''}" data-k="${k}">${inner(s)}</div>`;
     const nx = F.next && FILMS[F.next];
 
     box.innerHTML = `
@@ -315,7 +324,7 @@
         <div class="fp-stage xv-stage paused" data-sky="dark">${DEFS}${AMB}${F.scenes.map(sceneHTML).join('')}</div>
         <div class="xv-bub" aria-hidden="true"><b></b><small></small></div>
         <span class="xv-tap" data-side="a" aria-hidden="true"></span><span class="xv-tap" data-side="b" aria-hidden="true"></span>
-        <button type="button" class="xv-big"><span class="xv-big-ic">${use('i-play')}</span><span class="xv-big-t"><b>${F.t}</b><small><span>${T('شوف الشرح')}</span> · <span dir="ltr">${mmss(total)}</span></small></span></button>
+        <button type="button" class="xv-big" aria-label="${T('شغّل')} · ${F.t}"><span class="xv-big-ic">${use('i-play')}</span></button>
         <div class="xv-held" aria-hidden="true"><span>${use('i-play')}<b>${T('متوقّف')}</b></span></div>
         <div class="xv-end"><div class="xv-end-in">
           <b class="xv-end-t">${T('كمّلت الشرح')}</b>
@@ -333,8 +342,7 @@
         </div>
         <span class="xv-time" dir="ltr">0:00 / ${mmss(total)}</span>
         <button type="button" class="xv-b xv-fs" aria-label="${T('الشاشة الكاملة')}">${use('i-full')}</button>
-      </div>
-      <nav class="xv-chaps" aria-label="${T('فصول الفيديو')}">${F.scenes.map((s, k) => `<button type="button" class="xv-ch" data-k="${k}" title="${s.ch}"><small>${pad(k + 1)}</small>${s.ch}</button>`).join('')}</nav>`;
+      </div>`;
     box.tabIndex = 0;
     box.setAttribute('role', 'region');
     box.setAttribute('aria-roledescription', T('فيديو'));
@@ -343,7 +351,6 @@
     const pic = $('.xv-pic', box), stage = $('.xv-stage', box), amb = $('.fp-amb', stage), sceneEls = $$('.sc', stage);
     const cap = $('.xv-cap', box), track = $('.xv-track', box), rail = $('.xv-rail', box), tip = $('.xv-tip', box);
     const time = $('.xv-time', box), playBtn = $('.xv-play', box), fsBtn = $('.xv-fs', box), bub = $('.xv-bub', box);
-    const chips = $$('.xv-ch', box), chapsEl = $('.xv-chaps', box);
 
     let t = 0, si = -1, playing = false, started = false, ended = false, raf = 0, last = 0;
     let counters = [], autoPaused = false, userPaused = false, seenOnce = false, inView = false;
@@ -360,7 +367,6 @@
     setCap(F.scenes[0].cap);
 
     const activate = k => {
-      const prev = si;
       si = k;
       sceneEls.forEach((el, j) => {
         if (j === k) return;
@@ -375,12 +381,6 @@
       setCap(s.cap);
       counters = $$('.fcount', el).map(c => ({ el: c, from: +c.dataset.from, to: +c.dataset.to, d: +c.dataset.d || 0, t: +c.dataset.t || 1.5,
         plain: c.dataset.plain !== undefined, lin: c.dataset.lin !== undefined, last: null }));
-      chips.forEach((b, j) => { b.classList.toggle('on', j === k); b.classList.toggle('done', j < k); b.setAttribute('aria-current', j === k ? 'step' : 'false'); });
-      const c = chips[k];
-      if (c && prev !== k) {                                 // the lit chip stays in view inside its own row (never scrolls the page)
-        const cr = chapsEl.getBoundingClientRect(), br = c.getBoundingClientRect();
-        chapsEl.scrollBy({ left: (br.left + br.width / 2) - (cr.left + cr.width / 2), behavior: reduce ? 'auto' : 'smooth' });
-      }
     };
 
     const render = () => {
@@ -566,7 +566,6 @@
       o.restart();
     });
     const go = k => { seek(starts[k] + .001); if (!playing && !userPaused) play(); };
-    chips.forEach((b, k) => b.addEventListener('click', () => { seek(starts[k] + .001); if (!playing) play(); }));
     if (box.requestFullscreen) fsBtn.addEventListener('click', () => {
       if (document.fullscreenElement) return document.exitFullscreen();
       box.requestFullscreen().then(() => {
@@ -598,6 +597,16 @@
     vio.observe(box);
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (playing) pause(true); } else resume(); });
     document.addEventListener('gc:order', e => { if (e.detail) { if (playing) pause(true); } else resume(); });
+
+    if (F.scenes.some(s => s.live)) document.addEventListener('gc:prices', () => {
+      const m = money();
+      F.scenes.forEach((s, k) => {
+        if (!s.live) return;
+        Object.assign(s, s.live(m));
+        sceneEls[k].innerHTML = inner(s);
+        if (k === si) { activate(k); setAt(sceneEls[k], (t - starts[k]) * 1000, playing); render(); }
+      });
+    });
 
     // the poster rests on the title's last frame
     requestAnimationFrame(() => { sceneEls[0].classList.add('on'); setAt(sceneEls[0], F.scenes[0].d * 1000, false); amb.getAnimations({ subtree: true }).forEach(a => a.play()); });

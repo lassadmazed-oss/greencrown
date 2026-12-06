@@ -234,10 +234,19 @@
   </div></div>`;
   const REPORT = `<div class="f-rep"><div class="f-rep-h">${ic('report')}<b>${T('تقرير الموسم')}</b></div><div class="f-bars">${[38, 52, 46, 70, 64].map((h, i) => `<i class="fx-grow ob" style="--h:${h}%;--d:${(2.9 + i * .12).toFixed(2)}s"></i>`).join('')}</div><small>${T('نصيبك، موسم بعد موسم')}</small></div>`;
   const twoPart = s => { const [a, b] = T(s).split(' · '); return b ? `${a}<i> · ${b}</i>` : a; };
-  const RECEIPT = `<div class="f-rc"><small>${T('مثال: 5 زيتونات · مكثّف سقوي · 20 سنة')}</small>
-    <div class="r fx-up" style="--d:2.5s"><span>${twoPart('كلفة المشاركة · مرّة برك')}</span><b>${count(0, 500, 2.6, 1.1, { plain: 1 })} ${T('د.ت')}</b></div>
-    <div class="r fx-up" style="--d:2.9s"><span>${twoPart('الرعاية · في العام')}</span><b>${count(0, 75, 3, 1, { plain: 1 })} ${T('د.ت')}</b></div>
-    <div class="r tot fx-up" style="--d:3.5s"><span>${T('المجموع مع أوّل عام')}</span><b>${count(0, 575, 3.6, 1.1, { plain: 1 })} ${T('د.ت')}</b></div>
+  /* the prices are the admin's (GC.prices, gc-core.js): one tree for 10 or 20 years, and its care each year; the
+     receipt shows them for an example of 5 trees over 20 years. A scene made with live(m) is drawn again when they
+     change. n0: a number as the Arabic writes it (1,250); the language layer rewrites it in French */
+  const money = () => {
+    const p = window.GC && GC.prices ? GC.prices.get() : { term: { 10: 50, 20: 100 }, care: 15 }, pt = +p.term[20], ct = +p.care;
+    return { p, pt, ct, part: pt * 5, care: ct * 5, first: (pt + ct) * 5 };
+  };
+  const n0 = v => Math.round(v).toLocaleString('en-US');
+  const live = make => Object.assign(make(money()), { live: m => { const x = make(m); return { html: x.html, cap: T(x.cap) }; } });
+  const RECEIPT = m => `<div class="f-rc"><small>${T('مثال: 5 زيتونات · 20 سنة')}</small>
+    <div class="r fx-up" style="--d:2.5s"><span>${twoPart('كلفة المشاركة · مرّة برك')}</span><b>${count(0, m.part, 2.6, 1.1)} ${T('د.ت')}</b></div>
+    <div class="r fx-up" style="--d:2.9s"><span>${twoPart('الرعاية · في العام')}</span><b>${count(0, m.care, 3, 1)} ${T('د.ت')}</b></div>
+    <div class="r tot fx-up" style="--d:3.5s"><span>${T('المجموع مع أوّل عام')}</span><b>${count(0, m.first, 3.6, 1.1)} ${T('د.ت')}</b></div>
     <span class="f-stamp fx-stamp" style="--d:4.4s">${T('قبل الإمضاء')}</span></div>`;
   const TITLE = (h, s, cap, ch = 'البداية') => ({ d: 3.8, sky: 'dark', dk: 1, ch, cap,
     art: `${glow(800, 330, 470)}${LEAVES()}`, html: h + s });
@@ -263,9 +272,9 @@
     QA('شنوّة تاخو في المقابل؟', 'نصيبك من <b>الإنتاج الفعلي</b>: تاخذو زيت، ولا تخلّينا نبيعوهولك.',
       P(15.5, 47, tile('oil', 'lg'), { c: 'fx-pop', d: 2.3 }) + P(33, 47, REPORT, { c: 'fx-up', w: 17, d: 2.6 }),
       'ومع كل موسم يوصلك تقرير يورّيك قدّاش أنتجت زيتوناتك وشنوّة نصيبك.'),
-    QA('قدّاش تخلّص؟', '<b>كلفة المشاركة</b> مرّة برك، و<b>معلوم الرعاية</b> كل عام. تشوفهم الزوز قبل ما تلتزم.',
-      P(25, 50, RECEIPT, { c: 'fx-zoom', w: 31, d: 2.2 }),
-      'الكلفة تتحدّد حسب قدّاش نتوقّعو الزيتونات تنتج. والأرقام هاذي تقديرية وتتوضّح في العقد.'),
+    live(m => QA('قدّاش تخلّص؟', '<b>كلفة المشاركة</b> مرّة برك، و<b>معلوم الرعاية</b> كل عام. تشوفهم الزوز قبل ما تلتزم.',
+      P(25, 50, RECEIPT(m), { c: 'fx-zoom', w: 31, d: 2.2 }),
+      `كلفة المشاركة للزيتونة: ${n0(m.p.term[10])} د.ت لـ 10 سنين، ولا ${n0(m.p.term[20])} د.ت لـ 20 سنة، مرّة برك. والرعاية ${n0(m.ct)} د.ت في العام.`)),
     QA('هل الإنتاج مضمون؟', '<b>لا.</b> الصابة وسوم الزيت يتبدّلو من موسم لموسم، وما نحبّوش نوعدوك بحاجة موش مضمونة.',
       P(25, 42, `<div class="f-chart">${[56, 72, 44, 80, 62, 50].map((h, i) => `<i style="--h:${h}%;--d:${(-i * .4).toFixed(1)}s"></i>`).join('')}</div>`, { c: 'fx-up', w: 26, d: 2.3 }) +
       P(25, 68, chip('shield', 'نحكيو معاك بصراحة', 'lf'), { c: 'fx-pop', d: 3.2 }),
@@ -704,6 +713,24 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { if (playing) { pause(); autoPaused = true; } }
     else if (autoPaused && inView) start();
+  });
+  /* the admin changed the prices: the scenes that show them are made again; in the film on screen, that scene is drawn
+     again too, and if it is the one playing it goes on from the same moment */
+  document.addEventListener('gc:prices', () => {
+    const m = money();
+    FILMS.forEach((f, i) => f.scenes.forEach((s, k) => {
+      if (!s.live) return;
+      Object.assign(s, s.live(m));
+      if (i !== fi || !sceneEls[k]) return;
+      // the chapter list says the caption to screen readers: it follows too
+      const vh = chapBtns[k] && chapBtns[k].querySelector('.vh');
+      if (vh) vh.innerHTML = `: ${s.cap}`;
+      const keep = sceneEls[k].className;
+      sceneEls[k].outerHTML = sceneHTML(s, k);
+      sceneEls = $$('.sc', stage);
+      sceneEls[k].className = keep;
+      if (k === si) { activate(k); setAt(sceneEls[k], (t - starts[k]) * 1000, playing); render(); }
+    }));
   });
   // the order popup covers the page: the film rests while it is open
   document.addEventListener('gc:order', e => {
