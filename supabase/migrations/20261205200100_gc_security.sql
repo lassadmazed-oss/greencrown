@@ -323,7 +323,7 @@ create policy own_update on public.profiles for update to authenticated
   with check (id = (select auth.uid()));
 
 -- a client: the requests of their phone or sent from their account, their steps, their trees. Read only.
--- (History is staff only: it holds internal notes. The client's space reads requests.confirmed_at instead.)
+-- (History is staff only: it holds internal notes. The client's space reads its story with gc_request_story.)
 -- A client with no request yet simply reads nothing here; their profile and the news still work.
 create policy own_read on public.requests for select to authenticated
   using (phone = (select private.my_phone()) or profile_id = (select private.my_id()));

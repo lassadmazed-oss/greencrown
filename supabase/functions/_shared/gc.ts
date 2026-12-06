@@ -78,6 +78,8 @@ export const ip = (req: Request) =>
 
 // ───────── SMS (WinSMS Pro, API manual V4.0) ─────────
 // SMS_ENABLED=true sends for real (every SMS is paid); anything else only logs 'skipped'.
+// SMS_ONLY_TO (optional): comma list of 8-digit numbers. While the site is still being tried, real SMS go only to
+// these; any other number is logged 'skipped', as with SMS off. Empty = every number: clear it to go live.
 // SMS_PROVIDER=winsms. WINSMS_API_URL is the send URL with {key} {from} {to} {text} where the values go:
 //   https://www.winsmspro.com/sms/sms/api?action=send-sms&api_key={key}&to={to}&from={from}&sms={text}&response=json
 // ({to} = 216XXXXXXXX, no + or 00; {to8} = the 8 digits). WINSMS_SENDER = one of the account's unlocked sender
@@ -120,6 +122,8 @@ const winsmsError = (j: Record<string, unknown> | null, scrub: (s: string) => st
 export const sendSms = async (p8: string, text: string): Promise<Sent> => {
   const provider = env('SMS_PROVIDER') || 'winsms';
   if (env('SMS_ENABLED') !== 'true') return { status: 'skipped', provider, ref: '', error: 'SMS_ENABLED is not true' };
+  const only = env('SMS_ONLY_TO').split(',').map((s) => local8(s)).filter(Boolean);
+  if (only.length && !only.includes(p8)) return { status: 'skipped', provider, ref: '', error: 'not in SMS_ONLY_TO' };
   if (provider !== 'winsms') return { status: 'failed', provider, ref: '', error: `unknown SMS_PROVIDER ${provider}` };
   const { tpl, key, scrub } = winsms(), from = env('WINSMS_SENDER');
   if (!tpl || !key || !from) return { status: 'failed', provider, ref: '', error: 'WINSMS_API_URL, WINSMS_API_KEY or WINSMS_SENDER not set' };

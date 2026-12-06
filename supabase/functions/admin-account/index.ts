@@ -28,12 +28,20 @@ Deno.serve(async (req) => {
     const { data: ok } = await client.from('requests').select('id').eq('phone', phone).eq('status', 'confirmed').limit(1);
     if (!ok?.length) return reply(req, { error: 'no_confirmed' }, 409);
 
-    const made = await client.auth.admin.createUser({
-      phone: e164(phone), phone_confirm: true, app_metadata: { created_by: 'admin', opened_by: me.id },
-    });
+    const meta = { created_by: 'admin', opened_by: me.id };
+    const made = await client.auth.admin.createUser({ phone: e164(phone), phone_confirm: true, app_metadata: meta });
     if (made.error) {
-      console.error('admin-account createUser', made.error.message);
-      return reply(req, { error: 'create_failed' }, 500);
+      // the client began opening their own account on the site and stopped before the SMS code: auth-start left
+      // an unconfirmed user on that phone. Take it over: mark it ours first, then confirm the phone, so the
+      // profile trigger (on phone_confirmed_at) sees created_by = admin and names the profile from the request.
+      const { data: s } = await client.rpc('gc_auth_state', { p_phone: phone });
+      const id = s?.user_id && !s.confirmed && !s.profile ? String(s.user_id) : '';
+      const step1 = id ? await client.auth.admin.updateUserById(id, { app_metadata: meta }) : null;
+      const step2 = step1 && !step1.error ? await client.auth.admin.updateUserById(id, { phone_confirm: true }) : null;
+      if (!step2 || step2.error) {
+        console.error('admin-account createUser', made.error.message, step1?.error?.message ?? '', step2?.error?.message ?? '');
+        return reply(req, { error: 'create_failed' }, 500);
+      }
     }
     let sms = null;
     if (b.notify !== false) {

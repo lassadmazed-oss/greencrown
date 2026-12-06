@@ -12,6 +12,9 @@ $P -d gc_check -f checks/stub-supabase.sql 2>&1 | grep -iv "wal_level\|HINT"
 for f in migrations/*.sql; do $P -d gc_check -f "$f" || { echo "MIGRATION FAILED: $f"; exit 1; }; done
 $P -d gc_check -f seed.sql > /dev/null || { echo "SEED FAILED"; exit 1; }
 out=$($P -d gc_check -f checks/rls-checks.sql 2>&1)
+# the prices (migration 5): who reads and sets them, and the prices a request keeps
+out="$out"$'
+'"$($P -d gc_check -f checks/prices-checks.sql 2>&1)"
 # the API's login (authenticator) with no claims must never count as staff (skipped if it cannot log in here)
 a=$(psql -X -Atq -h "${PGHOST:-localhost}" -p "${PGPORT:-5432}" -U authenticator -d gc_check \
       -c "set role authenticated" -c "select private.is_admin()" 2>/dev/null | tail -1)

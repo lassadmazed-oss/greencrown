@@ -34,6 +34,6 @@ Deno.serve(async (req) => {
   // unicode SMS (≤ 70 characters: 62 with a 6-digit code, so one credit). Valid 10 minutes, as set in the dashboard.
   const r = await smsAndLog(client, { phone, kind: 'code', by: 'system' },
     `${BRAND}: الكود متاعك ${otp}. صالح 10 دقايق، ما تعطيه لحد.`);
-  if (r.status !== 'sent') return fail(503, r.status === 'skipped' ? 'SMS is off (SMS_ENABLED)' : 'SMS not sent');
+  if (r.status !== 'sent') return fail(503, r.status === 'skipped' ? `SMS is off (${r.error})` : 'SMS not sent');
   return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } });
 });

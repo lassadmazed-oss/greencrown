@@ -7,8 +7,23 @@
 create function private.govs() returns text[]
 language sql immutable set search_path = '' as $$
   select array['تونس', 'أريانة', 'بن عروس', 'منوبة', 'نابل', 'زغوان', 'بنزرت', 'باجة', 'جندوبة', 'الكاف', 'سليانة', 'سوسة',
-               'المنستير', 'المهدية', 'صفاقس', 'القيروان', 'القصرين', 'سيدي بوزيد', 'قابس', 'مدنين', 'تطاوين', 'قفصة', 'توزر', 'قبلي'];
+               'المنستير', 'المهدية', 'صفاقس', 'القيروان', 'القصرين', 'سيدي بوزيد', 'قابس', 'مدنين', 'تطاوين', 'قفصة', 'توزر', 'قبلي',
+               'برّا تونس'];                                  -- GC.GOVS + the forms' «برّا تونس» (a client abroad)
 $$;
+
+-- the client's details as the forms check them: the order popup (store.send) and staff correcting a request.
+-- Null = not given: not checked. gc:name / gc:phone / gc:email / gc:gov.
+create function private.check_client(p_name text, p_phone text, p_email text, p_gov text) returns void
+language plpgsql set search_path = '' as $$
+begin
+  if p_name is not null and (char_length(p_name) < 2 or char_length(p_name) > 60) then perform private.fail('name'); end if;
+  if p_phone is not null and p_phone !~ '^[2-9][0-9]{7}$' then perform private.fail('phone'); end if;
+  if p_email is not null and p_email <> ''
+     and (char_length(p_email) > 80 or p_email !~ '^[^\s@]+@[^\s@]+\.[^\s@]{2,}$') then
+    perform private.fail('email');
+  end if;
+  if p_gov is not null and p_gov <> '' and not (p_gov = any (private.govs())) then perform private.fail('gov'); end if;
+end $$;
 
 create function private.step_list() returns text[]
 language sql immutable set search_path = '' as $$
@@ -238,12 +253,7 @@ begin
   end if;
 
   -- the client: what the form asks
-  if char_length(v_name) < 2 or char_length(v_name) > 60 then perform private.fail('name'); end if;
-  if v_phone !~ '^[2-9][0-9]{7}$' then perform private.fail('phone'); end if;
-  if v_email <> '' and (char_length(v_email) > 80 or v_email !~ '^[^\s@]+@[^\s@]+\.[^\s@]{2,}$') then
-    perform private.fail('email');
-  end if;
-  if v_gov <> '' and not (v_gov = any (private.govs())) then perform private.fail('gov'); end if;
+  perform private.check_client(v_name, v_phone, v_email, v_gov);
 
   -- the order
   begin
@@ -451,6 +461,32 @@ begin
   return t;
 end $$;
 
+-- the story of the caller's requests, for their space (account.js story / journey / waitFor). request_history
+-- itself is staff only (it holds internal notes), so this gives the client their requests' lines as said to them:
+-- no staff note (kind 'note'; the note on a status or an edit line), no internal words (text), no actor, no news id.
+-- reason: on a step, its payment words; on a status or an edit, only one of the fixed reasons the space says to the
+-- client (account.js WHY), else ''. note: only on a step (the word the admin wrote for the client).
+-- Only the requests that belong to the caller (their phone, or owned by their account; none if blocked); staff get
+-- nothing more here (they read the table). p_ids null = all of them. Ordered by request, time, line.
+create function public.gc_request_story(p_ids text[] default null)
+returns table (request_id text, at timestamptz, by_role text, kind text, to_status text, reason text, note text,
+               changes jsonb, step text, undo boolean)
+language sql stable security definer set search_path = '' as $$
+  select h.request_id, h.at, h.by_role, h.kind, h.to_status,
+         case when h.kind = 'step'
+                or h.reason = any (array['الحريف طلب', 'تصحيح منّا', 'توفّر الشجر', 'الحريف حب يبطّل',
+                                         'ما نجمناش نتّصلو بيه', 'الشجر ما يكفيش', 'معلومات غالطة'])
+              then h.reason else '' end,
+         case when h.kind = 'step' then h.note else '' end,
+         h.changes, h.step, h.undo
+    from public.requests r
+    join public.request_history h on h.request_id = r.id
+   where (r.phone = private.my_phone() or r.profile_id = private.my_id())
+     and (p_ids is null or r.id = any (p_ids))
+     and h.kind <> 'note'
+   order by h.request_id, h.at, h.id;
+$$;
+
 -- ───────── staff: the life of a request ─────────
 
 -- staff act on the request as they saw it: p_version is requests.version as the page read it (status, order, client
@@ -569,6 +605,10 @@ declare
   v_pick   text;
   v_qty    integer;
   v_picked integer[];
+  v_name   text;
+  v_phone  text;
+  v_email  text;
+  v_gov    text;
 begin
   perform private.require_admin();
   select * into before from public.requests q where q.id = p_id for update;
@@ -576,6 +616,14 @@ begin
   perform private.check_version(before, p_version);
   p_client := coalesce(p_client, '{}');
   p_order  := coalesce(p_order, '{}');
+
+  -- the client's details sent are checked as the order form checks them (the keys not sent stay as they are)
+  v_name  := btrim(p_client ->> 'name');
+  v_phone := regexp_replace(p_client ->> 'phone', '\D', '', 'g');
+  if v_phone ~ '^216[0-9]{8}$' then v_phone := right(v_phone, 8); end if;
+  v_email := lower(btrim(p_client ->> 'email'));
+  v_gov   := btrim(p_client ->> 'gov');
+  perform private.check_client(v_name, v_phone, v_email, v_gov);
 
   v_qty  := coalesce((p_order ->> 'qty')::integer, before.qty);
   v_pick := coalesce(p_order ->> 'pick', before.pick);
@@ -590,10 +638,10 @@ begin
   end if;
 
   update public.requests q
-     set name   = coalesce(btrim(p_client ->> 'name'), q.name),
-         phone  = coalesce(regexp_replace(p_client ->> 'phone', '\D', '', 'g'), q.phone),
-         email  = coalesce(lower(btrim(p_client ->> 'email')), q.email),
-         gov    = coalesce(p_client ->> 'gov', q.gov),
+     set name   = coalesce(v_name, q.name),
+         phone  = coalesce(v_phone, q.phone),
+         email  = coalesce(v_email, q.email),
+         gov    = coalesce(v_gov, q.gov),
          qty    = v_qty,
          type   = coalesce(p_order ->> 'type', q.type),
          term   = coalesce((p_order ->> 'term')::integer, q.term),
@@ -829,6 +877,11 @@ declare
   p public.profiles;
 begin
   perform private.require_admin();
+  -- staff sign in by phone like clients, so they have a profile too: never stop a staff account from here
+  -- (it would ban their sign-in); take them out of public.admins first
+  if p_on and exists (select 1 from public.profiles x join public.admins a on a.user_id = x.id where x.phone = p_phone) then
+    perform private.fail('staff_account', p_phone);
+  end if;
   update public.profiles x
      set blocked = p_on, blocked_at = case when p_on then now() end,
          blocked_reason = case when p_on then coalesce(p_reason, '') else '' end
@@ -843,13 +896,15 @@ end $$;
 
 -- ───────── staff: every account, also the ones with no request yet (the clients list) ─────────
 -- One row per profile, with what Auth knows (a password chosen? last sign-in) and its requests counted:
--- the requests of its phone or sent from it. requests = 0 means an account that has not ordered yet.
+-- the requests of its phone or sent from it. requests = 0 means an account that has not ordered yet. staff = a staff
+-- member's own account (they sign in by phone too): the clients list leaves those out.
 -- Needs auth.users, which no client may read: so a function, and staff only.
 create function public.gc_accounts(p_phone text default null)
 returns table (id uuid, phone text, name text, email text, gov text, created_by text,
                blocked boolean, blocked_at timestamptz, blocked_reason text, created_at timestamptz,
                last_seen_at timestamptz, last_sign_in_at timestamptz, has_password boolean,
-               requests integer, open_requests integer, confirmed_requests integer, last_request_at timestamptz)
+               requests integer, open_requests integer, confirmed_requests integer, last_request_at timestamptz,
+               staff boolean)
 language plpgsql stable security definer set search_path = '' as $$
 #variable_conflict use_column
 begin
@@ -858,7 +913,8 @@ begin
   select p.id, p.phone, p.name, p.email, p.gov, p.created_by,
          p.blocked, p.blocked_at, p.blocked_reason, p.created_at,
          p.last_seen_at, u.last_sign_in_at, coalesce(u.encrypted_password, '') <> '',
-         coalesce(q.n, 0), coalesce(q.n_open, 0), coalesce(q.n_conf, 0), q.last_at
+         coalesce(q.n, 0), coalesce(q.n_open, 0), coalesce(q.n_conf, 0), q.last_at,
+         exists (select 1 from public.admins a where a.user_id = p.id)
     from public.profiles p
     left join auth.users u on u.id = p.id
     left join lateral (
@@ -938,6 +994,7 @@ revoke execute on all functions in schema private from public, anon, authenticat
 grant execute on function public.gc_plot(), public.gc_send_request(jsonb, jsonb, uuid[], text), public.gc_request_view(text, uuid)
   to anon, authenticated;
 grant execute on function public.gc_me(), public.gc_set_my_name(text), public.gc_open_thread(text, text, text, jsonb),
+                          public.gc_request_story(text[]),
                           public.gc_assign_trees(text), public.gc_set_status(text, text, text, text, text, integer),
                           public.gc_edit_request(text, jsonb, jsonb, text, text, jsonb, integer), public.gc_add_note(text, text),
                           public.gc_mark_seen(text),

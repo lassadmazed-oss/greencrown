@@ -379,6 +379,23 @@ select t.ok('first password: logged as chosen after an SMS code', exists (select
 update auth.users set encrypted_password = 'y' where id = 'a0000000-0000-4000-8000-000023904561';
 select t.ok('a new password: logged as changed', exists (select 1 from account_log where phone = '23904561' and text = 'بدّل كلمة السرّ بكود SMS'));
 select t.ok('auth state: now login', (public.gc_auth_state('23904561') ->> 'password')::boolean);
+-- Supabase Auth gives every user it creates a random password hash of its own: not a password the client chose
+insert into auth.users (id, aud, role, phone, phone_confirmed_at, encrypted_password, raw_app_meta_data, created_at)
+values ('c1000000-0000-4000-8000-000020333666', 'authenticated', 'authenticated', '21620333666', now(),
+        '$2a$10$' || repeat('r', 53), '{}', now());
+select t.ok('an account made with Auth''s own random hash: no password yet (claim; and none in the staff list)',
+  (select (s ->> 'profile')::boolean and not (s ->> 'password')::boolean from public.gc_auth_state('20333666') s)
+  and not (select has_password from public.gc_accounts('20333666')));
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"c1000000-0000-4000-8000-000020333666"}', false);
+set role authenticated;
+select t.fails($$update public.profiles set has_password = true where id = 'c1000000-0000-4000-8000-000020333666'$$, '42501');
+reset role; select set_config('request.jwt.claims', '', false);
+update auth.users set encrypted_password = '$2a$10$' || repeat('c', 53) where id = 'c1000000-0000-4000-8000-000020333666';
+select t.ok('the password it then chose: logged as its first one, and now login (and in the staff list)',
+  (select array_agg(text) from account_log where phone = '20333666' and text like '%كلمة السرّ%') = array['دخل أوّل مرّة بكود SMS، واختار كلمة السرّ']
+  and (public.gc_auth_state('20333666') ->> 'password')::boolean
+  and (select has_password from public.gc_accounts('20333666')));
+delete from auth.users where id = 'c1000000-0000-4000-8000-000020333666';
 insert into auth.users (id, aud, role, phone, phone_confirmed_at, raw_app_meta_data, created_at)
 values ('d0000000-0000-4000-8000-000020555666', 'authenticated', 'authenticated', '21620555666', now(), '{}', now());
 select t.ok('a signup with no request: profile with no name yet', (select name from profiles where phone = '20555666') = '');
@@ -723,3 +740,87 @@ reset role; select set_config('request.jwt.claims', '', false);
 select set_config('request.headers', '', false);
 select t.ok('the IP is kept as a hash only', not exists (select 1 from private.rate_hits where key like '%203.0.113.7%')
   and exists (select 1 from private.rate_hits where key = 'send-ip:' || md5('203.0.113.7')));
+
+-- ═════════ the story of a request in the client's space (gc_request_story) ═════════
+update public.profiles set blocked = false where phone = '23904561';
+insert into public.request_history (request_id, at, by_role, kind, text, note) values
+  ('GC-01026', now() + interval '1 hour', 'admin', 'note', 'سرّ بيناتنا', 'داخلي');
+insert into public.request_history (request_id, at, by_role, kind, to_status, text, reason, note) values
+  ('GC-01026', now() + interval '2 hours', 'admin', 'status', 'review', 'رجع للمراجعة', 'سبب آخر', 'داخلي');
+insert into public.request_history (request_id, at, by_role, kind, reason, note, changes) values
+  ('GC-01026', now() + interval '3 hours', 'admin', 'edit', 'تصحيح منّا', 'داخلي', '[{"k":"qty","from":1,"to":2}]');
+insert into public.request_history (request_id, at, by_role, kind, step, text, reason, note) values
+  ('GC-01026', now() + interval '4 hours', 'admin', 'step', 'planted', 'تغرسو', 'بالتحويل', 'كلمة للحريف');
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"a0000000-0000-4000-8000-000023904561"}', false);
+set role authenticated;
+select t.ok('story: a client reads the history table as empty, not an error (an embedded request_history comes back [])',
+  (select count(*) from public.request_history) = 0);
+select t.ok('story: the lines of his requests, and only his', (select count(*) from public.gc_request_story()) > 0
+  and not exists (select 1 from public.gc_request_story() s where s.request_id not in (select id from public.requests)));
+select t.ok('story: never a staff note', not exists (select 1 from public.gc_request_story(array['GC-01026']) where kind = 'note'));
+select t.ok('story: a status line keeps no note, nor a reason that is not one said to the client', exists (select 1
+  from public.gc_request_story(array['GC-01026']) where kind = 'status' and to_status = 'review' and reason = '' and note = ''
+   and at > now() + interval '90 minutes'));
+select t.ok('story: an edit line keeps its fixed reason and its changes, not its note', exists (select 1
+  from public.gc_request_story(array['GC-01026']) where kind = 'edit' and reason = 'تصحيح منّا' and note = ''
+   and changes = '[{"k":"qty","from":1,"to":2}]'::jsonb));
+select t.ok('story: a step keeps the word for the client and the payment words', exists (select 1
+  from public.gc_request_story(array['GC-01026']) where kind = 'step' and step = 'planted' and reason = 'بالتحويل' and note = 'كلمة للحريف'));
+select t.ok('story: ordered by request, then time', (select bool_and(ok) from (
+  select coalesce(request_id > lag(request_id) over w or (request_id = lag(request_id) over w and at >= lag(at) over w), true) as ok
+    from public.gc_request_story() with ordinality as s(request_id, at, by_role, kind, to_status, reason, note, changes, step, undo, n)
+  window w as (order by n)) x));
+select t.ok('story: another client''s request gives nothing', not exists (select 1 from public.gc_request_story(array['GC-01023'])));
+reset role; select set_config('request.jwt.claims', '', false);
+update public.profiles set blocked = true where phone = '23904561';
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"a0000000-0000-4000-8000-000023904561"}', false);
+set role authenticated;
+select t.ok('story: a stopped account reads none', not exists (select 1 from public.gc_request_story()));
+reset role; select set_config('request.jwt.claims', '', false);
+update public.profiles set blocked = false where phone = '23904561';
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"b0000000-0000-4000-8000-0000000000ad"}', false);
+set role authenticated;
+select t.ok('story: staff get nothing more here (they read the table)', not exists (select 1 from public.gc_request_story()));
+reset role; select set_config('request.jwt.claims', '{"role":"anon"}', false);
+set role anon;
+select t.fails($$select * from public.gc_request_story()$$, '42501');
+reset role; select set_config('request.jwt.claims', '', false);
+
+-- ═════════ staff who sign in by phone (so they have a profile) ═════════
+insert into auth.users (instance_id, id, aud, role, phone, phone_confirmed_at, encrypted_password, raw_app_meta_data, created_at, updated_at)
+values ('00000000-0000-0000-0000-000000000000', 'e1000000-0000-4000-8000-000025123123', 'authenticated', 'authenticated',
+        '21625123123', now(), 'x', '{}', now(), now());
+insert into public.admins (user_id, role, name) values ('e1000000-0000-4000-8000-000025123123', 'staff', 'Salma');
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"b0000000-0000-4000-8000-0000000000ad"}', false);
+set role authenticated;
+select t.ok('a staff member signing in by phone has a profile, marked staff in gc_accounts (the clients list leaves it out)',
+  (select staff from public.gc_accounts('25123123')) and not (select staff from public.gc_accounts('23904561')));
+select t.ok('stopping a staff account: refused', t.err($$select public.gc_block_account('25123123', true, '')$$) = 'gc:staff_account|25123123');
+select t.ok('and it stays open', not (select blocked from public.profiles where phone = '25123123'));
+reset role; select set_config('request.jwt.claims', '', false);
+select set_config('t.nreq', (select count(*)::text from public.requests), false);
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"e1000000-0000-4000-8000-000025123123"}', false);
+set role authenticated;
+select t.ok('signed in by phone, staff are staff (gc_me says so, and they read every request)', (public.gc_me() ->> 'admin')::boolean
+  and (select count(*) from public.requests) = current_setting('t.nreq')::bigint);
+reset role; select set_config('request.jwt.claims', '', false);
+
+-- ═════════ a client abroad, and staff corrections checked as the form checks them ═════════
+select set_config('request.headers', '', false);
+select set_config('request.jwt.claims', '{"role":"anon"}', false);
+set role anon;
+select t.ok('«برّا تونس», offered by the forms: the request is filed', (public.gc_send_request('{"name":"Amel","phone":"22333444","gov":"برّا تونس"}',
+  '{"qty":1,"type":"int","term":10,"mode":"receive"}') -> 'request' -> 'client' ->> 'gov') = 'برّا تونس');
+select t.ok('a governorate no form offers: refused', t.err($$select public.gc_send_request('{"name":"Amel","phone":"22333555","gov":"Paris"}',
+  '{"qty":1,"type":"int","term":10,"mode":"receive"}')$$) = 'gc:gov|');
+reset role; select set_config('request.jwt.claims', '{"role":"authenticated","sub":"b0000000-0000-4000-8000-0000000000ad"}', false);
+set role authenticated;
+select t.ok('staff correcting a request: a phone that is not a Tunisian mobile is refused',
+  t.err($$select public.gc_edit_request('GC-01027', '{"phone":"12345"}')$$) = 'gc:phone|');
+select t.ok('a governorate no form offers: refused', t.err($$select public.gc_edit_request('GC-01027', '{"gov":"Paris"}')$$) = 'gc:gov|');
+select t.ok('a malformed e-mail: refused', t.err($$select public.gc_edit_request('GC-01027', '{"email":"x@y"}')$$) = 'gc:email|');
+select t.ok('a one-letter name: refused', t.err($$select public.gc_edit_request('GC-01027', '{"name":" a "}')$$) = 'gc:name|');
+select t.ok('+216 and spaces are cleaned, «برّا تونس» taken, the keys not sent stay',
+  (select phone = '29111222' and gov = 'برّا تونس' and name = (select name from public.requests where id = 'GC-01027')
+     from public.gc_edit_request('GC-01027', '{"phone":"+216 29 111 222","gov":"برّا تونس"}')));
+reset role; select set_config('request.jwt.claims', '', false);
