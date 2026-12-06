@@ -120,7 +120,7 @@
   /* ───────── film 1 · the story of one olive ───────── */
   const tap = d => `<i class="tap" style="--d:${d}s"></i>`;
   const PHONE = `<div class="ph"><div class="ph-scr">
-    <div class="ph-top">${logo()}<span>${T('طلب مشاركة')}</span></div>
+    <div class="ph-top">${logo()}<span>${T('طلب غراسة')}</span></div>
     <p class="ph-q">${T('قدّاش من زيتونة؟')}</p>
     <div class="ph-step"><span class="ph-b ph-plus">+${tap(.72)}${tap(1.17)}${tap(1.62)}${tap(2.07)}</span>${count(1, 5, .6, 1.8, { plain: 1, lin: 1, c: 'ph-n' })}<span class="ph-b">−</span></div>
     <p class="ph-q sm">${T('قدّاش من عام؟')}</p>
@@ -139,7 +139,7 @@
         P(50, 63, `<h3 class="f-h">${T('حكاية <em>زيتونة</em>')}</h3>`, { c: 'fx-up', d: .8 }) +
         P(50, 74, `<p class="f-s">${T('من الشتلة للقارورة، في أقلّ من دقيقة')}</p>`, { c: 'fx-up', d: 1.1 }) },
 
-    { d: 5.6, sky: 'cream', ch: 'تختار', cap: 'إنت تختار قدّاش من زيتونة، والمدّة متاع المشاركة: 10 ولا 20 سنة.',
+    { d: 5.6, sky: 'cream', ch: 'تختار', cap: 'إنت تختار قدّاش من زيتونة، والمدّة متاع الغراسة: 10 ولا 20 سنة.',
       art: `${glow(480, 420, 330, 'fgGlowL')}
         <rect x="930" y="300" width="560" height="300" rx="40" fill="#fff" opacity=".75" class="fx-zoom" style="--d:.1s"/>
         <path d="M975 548H1445" stroke="#c29e70" stroke-width="14" stroke-linecap="round" class="fx-growX" style="--d:.15s"/>
@@ -244,7 +244,7 @@
   const n0 = v => Math.round(v).toLocaleString('en-US');
   const live = make => Object.assign(make(money()), { live: m => { const x = make(m); return { html: x.html, cap: T(x.cap) }; } });
   const RECEIPT = m => `<div class="f-rc"><small>${T('مثال: 5 زيتونات · 20 سنة')}</small>
-    <div class="r fx-up" style="--d:2.5s"><span>${twoPart('كلفة المشاركة · مرّة برك')}</span><b>${count(0, m.part, 2.6, 1.1)} ${T('د.ت')}</b></div>
+    <div class="r fx-up" style="--d:2.5s"><span>${twoPart('كلفة الغراسة · مرّة برك')}</span><b>${count(0, m.part, 2.6, 1.1)} ${T('د.ت')}</b></div>
     <div class="r fx-up" style="--d:2.9s"><span>${twoPart('الرعاية · في العام')}</span><b>${count(0, m.care, 3, 1)} ${T('د.ت')}</b></div>
     <div class="r tot fx-up" style="--d:3.5s"><span>${T('المجموع مع أوّل عام')}</span><b>${count(0, m.first, 3.6, 1.1)} ${T('د.ت')}</b></div>
     <span class="f-stamp fx-stamp" style="--d:4.4s">${T('قبل الإمضاء')}</span></div>`;
@@ -254,12 +254,12 @@
   const F2 = [
     TITLE(P(50, 31, `<span class="f-qm">${T('؟')}</span>`, { c: 'fx-pop pk', d: .2 }) + P(50, 60, `<h3 class="f-h">${T('أسئلتك <em>وإجاباتنا</em>')}</h3>`, { c: 'fx-up', d: .6 }),
       P(50, 71, `<p class="f-s">${T('7 أسئلة نسمعوهم برشا')}</p>`, { c: 'fx-up', d: .9 }), '7 أسئلة نسمعوهم برشا، وجاوبنا عليهم بكل وضوح.'),
-    QA('نشري أرض ولا شجرة؟', 'لا. تشارك معانا في الغراسة، ويكون عندك <b>نصيب من صابة</b> الزيتونات اللي اخترتهم.',
+    QA('نشري أرض ولا شجرة؟', 'لا. تغرس معانا، ويكون عندك <b>نصيب من صابة</b> الزيتونات اللي اخترتهم.',
       P(25, 33, tile('key', 'xl'), { c: 'fx-pop', d: 2.3 }) +
       P(25, 58, `<span class="f-chip no"><span>${T('تملك الأرض ولا الشجرة')}</span><i class="strike fx-growX" style="--d:3.1s"></i></span>`, { c: 'fx-up', d: 2.6 }) +
       P(25, 70, `<span class="f-chip lf">${check}<span>${T('نصيب من الصابة')}</span></span>`, { c: 'fx-pop', d: 3.5 }),
       'ما تشريش الأرض ولا الشجرة: عندك نصيب من صابة زيتونات معيّنة، حسب العقد.'),
-    QA('شنوّة بالضبط باش يولّي عندك؟', 'عقد مشاركة: زيتونات معروفة <b>برقمها وموقعها</b>، ونصيب من صابتها.',
+    QA('شنوّة بالضبط باش يولّي عندك؟', 'عقد غراسة: زيتونات معروفة <b>برقمها وموقعها</b>، ونصيب من صابتها.',
       P(25, 50, IDCARD, { c: 'fx-zoom', w: 30, d: 2.3 }),
       'كل زيتونة عندها بطاقة خاصة بيها: رقم، تصاور وموقع. تلقاها في حسابك.'),
     QA('قدّاش تدوم المدّة؟', '<b>10 ولا 20 سنة إنتاجية</b>، تختارها إنت وقت الطلب.',
@@ -272,15 +272,15 @@
     QA('شنوّة تاخو في المقابل؟', 'نصيبك من <b>الإنتاج الفعلي</b>: تاخذو زيت، ولا تخلّينا نبيعوهولك.',
       P(15.5, 47, tile('oil', 'lg'), { c: 'fx-pop', d: 2.3 }) + P(33, 47, REPORT, { c: 'fx-up', w: 17, d: 2.6 }),
       'ومع كل موسم يوصلك تقرير يورّيك قدّاش أنتجت زيتوناتك وشنوّة نصيبك.'),
-    live(m => QA('قدّاش تخلّص؟', '<b>كلفة المشاركة</b> مرّة برك، و<b>معلوم الرعاية</b> كل عام. تشوفهم الزوز قبل ما تلتزم.',
+    live(m => QA('قدّاش تخلّص؟', '<b>كلفة الغراسة</b> مرّة برك، و<b>معلوم الرعاية</b> كل عام. تشوفهم الزوز قبل ما تلتزم.',
       P(25, 50, RECEIPT(m), { c: 'fx-zoom', w: 31, d: 2.2 }),
-      `كلفة المشاركة للزيتونة: ${n0(m.p.term[10])} د.ت لـ 10 سنين، ولا ${n0(m.p.term[20])} د.ت لـ 20 سنة، مرّة برك. والرعاية ${n0(m.ct)} د.ت في العام.`)),
+      `كلفة الغراسة للزيتونة: ${n0(m.p.term[10])} د.ت لـ 10 سنين، ولا ${n0(m.p.term[20])} د.ت لـ 20 سنة، مرّة برك. والرعاية ${n0(m.ct)} د.ت في العام.`)),
     QA('هل الإنتاج مضمون؟', '<b>لا.</b> الصابة وسوم الزيت يتبدّلو من موسم لموسم، وما نحبّوش نوعدوك بحاجة موش مضمونة.',
       P(25, 42, `<div class="f-chart">${[56, 72, 44, 80, 62, 50].map((h, i) => `<i style="--h:${h}%;--d:${(-i * .4).toFixed(1)}s"></i>`).join('')}</div>`, { c: 'fx-up', w: 26, d: 2.3 }) +
       P(25, 68, chip('shield', 'نحكيو معاك بصراحة', 'lf'), { c: 'fx-pop', d: 3.2 }),
       'كل شي يكون واضح قدّامك قبل ما تمضي، وكل موسم يوصلك تقرير على إنتاج زيتوناتك.'),
     TITLE(P(50, 34, `<h3 class="f-h">${T('عندك سؤال <em>آخر</em>؟')}</h3>`, { c: 'fx-up', d: .2 }) + P(50, 48, `<p class="f-s">${T('جرّب قدّم طلب، من غير ما تخلّص ومن غير حتى التزام.')}</p>`, { c: 'fx-up', d: .5 }),
-      P(50, 63, `<span class="f-btn">${T('شارك معانا')}<svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span>`, { c: 'fx-pop', d: 1 }),
+      P(50, 63, `<span class="f-btn">${T('اغرس معانا')}<svg viewBox="0 0 24 24"><use href="#i-arrow"/></svg></span>`, { c: 'fx-pop', d: 1 }),
       'عندك سؤال آخر؟ جرّب قدّم طلب، من غير ما تخلّص ومن غير حتى التزام.', 'عندك سؤال آخر؟'),
   ];
 
@@ -298,7 +298,7 @@
     return h;
   })();
   const PLAN = [['2027', '100 ألف', 2.5], ['2028', '900 ألف', 22.5], ['2029', '2 مليون', 50], ['2030', '3 ملايين', 75], ['2031', '4 ملايين', 100]];
-  const WINS = [['win-partners', 'sapling', 'السبب الأوّل', 'شارك في الفلاحة', 75], ['win-tunisia', 'pin', 'السبب الثاني', 'زيتونة تعرفها', 50], ['win-you', 'oil', 'السبب الثالث', 'صابتها من نصيبك', 25]];
+  const WINS = [['win-partners', 'sapling', 'السبب الأوّل', 'اغرس معانا', 75], ['win-tunisia', 'pin', 'السبب الثاني', 'زيتونة تعرفها', 50], ['win-you', 'oil', 'السبب الثالث', 'صابتها من نصيبك', 25]];
 
   const F3 = [
     TITLE(P(50, 41, `<h3 class="f-h">${T('من شتلة<br><em>لعشرة ملايين</em>')}</h3>`, { c: 'fx-up', d: .3 }),
@@ -314,12 +314,12 @@
       art: glow(800, 420, 480),
       html: P(50, 15, `<div class="f-count sm">${count(100000, 10000000, .6, 4.4, { lin: 1 })}<small>${T('زيتونة مع موفّى 2031')}</small></div>`, { c: 'fx-up', d: .2 }) +
         P(50, 57, `<div class="f-plan">${PLAN.map(([y, n, h], i) => `<div><small class="fx-up" style="--d:${(1 + i * .7).toFixed(1)}s">${T(n)}</small><i class="fx-grow ob" style="--h:${h};--d:${(.6 + i * .7).toFixed(1)}s"></i><b>${y}</b></div>`).join('')}</div>`, { w: 60 }) },
-    { d: 6.6, sky: 'dark', dk: 1, ch: 'ثلاثة أسباب', cap: 'وعلاش زيتونة؟ تشارك في الفلاحة، تعرف زيتونتك، وصابتها من نصيبك.',
+    { d: 6.6, sky: 'dark', dk: 1, ch: 'ثلاثة أسباب', cap: 'وعلاش زيتونة؟ تغرس معانا، تعرف زيتونتك، وصابتها من نصيبك.',
       art: `${glow(800, 200, 380)}${[1200, 800, 400].map((x, i) => `<path d="M800 180C800 250 ${x} 240 ${x} 305" fill="none" stroke="#a8d77a" stroke-width="3" stroke-linecap="round" pathLength="1" class="fx-draw" style="--d:${(.5 + i * .15).toFixed(2)}s;--t:.8s"/>`).join('')}`,
       html: P(50, 14, `<span class="f-seal">${logo()}</span>`, { c: 'fx-pop', d: .15 }) +
         WINS.map(([img, i, t, h, x], k) => P(X(x), 56, `<div class="f-win"><img src="assets/img/${img}.webp" alt=""><div>${chip(i, t)}<b>${T(h)}</b></div></div>`, { c: 'fx-up', w: 22, d: 1 + k * .4 })).join('') },
-    TITLE(P(50, 33, logo(), { c: 'fx-pop', w: 13, d: .2 }) + P(50, 62, `<h3 class="f-h">${T('ثلاثة أسباب <em>باش تشارك</em>')}</h3>`, { c: 'fx-up', d: .6 }),
-      P(50, 73, `<p class="f-s">${T('<span lang="en">GREEN CROWN</span> · التاج الأخضر')}</p>`, { c: 'fx-up', d: .9 }), 'عندك ثلاثة أسباب باش تشارك.', 'الخاتمة'),
+    TITLE(P(50, 33, logo(), { c: 'fx-pop', w: 13, d: .2 }) + P(50, 62, `<h3 class="f-h">${T('ثلاثة أسباب <em>باش تغرس معانا</em>')}</h3>`, { c: 'fx-up', d: .6 }),
+      P(50, 73, `<p class="f-s">${T('<span lang="en">GREEN CROWN</span> · التاج الأخضر')}</p>`, { c: 'fx-up', d: .9 }), 'عندك ثلاثة أسباب باش تغرس معانا.', 'الخاتمة'),
   ];
   F3[5].art = `${glow(800, 330, 470)}${LEAVES()}${RING(800, 300, 168)}`;
 
@@ -563,7 +563,7 @@
         : `<p class="fe-t">${T('شفت الفيديوات الثلاثة. يعيشك على وقتك.')}</p>`}
       <div class="fe-row">
         <button type="button" class="fe-btn" data-replay><svg aria-hidden="true"><use href="#i-loop"/></svg>${T('عاود تفرّج')}</button>
-        <a class="btn btn-leaf fe-cta" href="#how" data-order><span>${T('شارك معانا')}</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-leaf fe-cta" href="#how" data-order><span>${T('اغرس معانا')}</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
     </div>`;
     const next = $('[data-next]', endEl);

@@ -192,7 +192,7 @@
     const o = draft ? draft.order : r.order, now = G.totals(r.order), t = G.totals(draft ? store.priced(r, o) : o), moved = draft && t.first !== now.first;
     const v = (a, b) => `<span class="cs-v"><b>${G.dt(b)}</b>${a !== b ? `<s>كان ${G.dt(a)}</s>` : ''}</span>`;
     return `<h3 class="cd-h">${ic('calculator', 26)}الكلفة${moved ? '<span class="tag">بعد التبديل</span>' : ''}</h3>
-      <p class="cs"><span>كلفة المشاركة<small>مرّة برك · ${G.num(o.qty)} × ${G.dt(t.p)}</small></span>${v(now.price, t.price)}</p>
+      <p class="cs"><span>كلفة الغراسة<small>مرّة برك · ${G.num(o.qty)} × ${G.dt(t.p)}</small></span>${v(now.price, t.price)}</p>
       <p class="cs"><span>الرعاية<small>كل عام · ${G.num(o.qty)} × ${G.dt(t.c)}</small></span>${v(now.care, t.care)}</p>
       <p class="cs tot"><span>العام الأوّل<small>يتخلّص بعد العقد</small></span>${v(now.first, t.first)}</p>
       <div class="cs-x">
