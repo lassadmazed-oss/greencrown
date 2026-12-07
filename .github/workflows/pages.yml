@@ -1,0 +1,45 @@
+# Green Crown · publishes the site to GitHub Pages on every push to main:
+# https://lassadmazed-oss.github.io/greencrown/
+# Only the pages and what they load go out (index.html, assets, account, admin, request):
+# never supabase/, archive/, concepts/, dev/, the README or any .env.
+name: Deploy the site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# one deploy at a time; a newer push waits for the one running
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gather the site
+        run: |
+          mkdir _site
+          cp -r index.html assets account admin request _site/
+          find _site -name '.env*' -delete
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

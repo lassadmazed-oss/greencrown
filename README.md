@@ -19,7 +19,9 @@ python -m http.server 3450
 
 ## النشر
 
-موقع ثابت: يتنشر كما هو على أيّ استضافة ثابتة (Vercel، Netlify، GitHub Pages). الصفحة اليوم ما تقرا حتّى مفتاح.
+موقع ثابت، على GitHub Pages: **https://lassadmazed-oss.github.io/greencrown/**. كل push لـ`main` يتنشر وحدو (`.github/workflows/pages.yml`، تبّعو في Actions). يخرج كان `index.html` و`assets/` و`account/` و`admin/` و`request/`: لا `supabase/`، لا `archive/`، لا `concepts/`، لا `dev/`، ولا حتّى `.env`. الصفحة ما تقرا حتّى مفتاح سرّي.
+
+الـ Edge Functions ما تجاوب كان العناوين اللي في `ALLOWED_ORIGINS` (+ `localhost:3450`)، وروابط الـ SMS تاخو `SITE_URL`: الاثنين مركّزين على عنوان GitHub Pages. كي يتبدّل العنوان (دومين خاص مثلاً)، بدّلهم في Supabase مع بعض.
 
 ## المفاتيح (`.env`)
 
