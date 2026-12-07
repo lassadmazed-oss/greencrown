@@ -16,8 +16,9 @@
 <link rel="stylesheet" href="assets/films.css?v=18">
 <link rel="stylesheet" href="assets/explain.css?v=14">
 <link rel="stylesheet" href="assets/order.css?v=27">
+<link rel="stylesheet" href="assets/roi.css?v=9">
 <link rel="stylesheet" href="assets/i18n.css?v=20">
-<script src="assets/i18n.js?v=22"></script>
+<script src="assets/i18n.js?v=25"></script>
 <script>
 (() => {
   const r = document.documentElement;
@@ -89,6 +90,7 @@
   <nav class="menu" aria-label="الأقسام">
     <a href="#top" class="is-on">المشروع</a>
     <a href="#model">النموذج</a>
+    <a href="#returns">المردودية</a>
     <a href="#plan">الغراسات</a>
     <a href="#how">اغرس</a>
     <a href="#impact">علاش زيتونة؟</a>
@@ -136,11 +138,12 @@
   <nav class="mnav-links" aria-label="القائمة">
     <a href="#top"><small>01</small><span>المشروع</span></a>
     <a href="#model"><small>02</small><span>النموذج</span></a>
-    <a href="#plan"><small>03</small><span>الغراسات</span></a>
-    <a href="#how"><small>04</small><span>اغرس</span></a>
-    <a href="#impact"><small>05</small><span>علاش زيتونة؟</span></a>
-    <a href="#why"><small>06</small><span>علاش نحنا؟</span></a>
-    <a href="account/"><small>07</small><span>حسابك</span></a>
+    <a href="#returns"><small>03</small><span>المردودية</span></a>
+    <a href="#plan"><small>04</small><span>الغراسات</span></a>
+    <a href="#how"><small>05</small><span>اغرس</span></a>
+    <a href="#impact"><small>06</small><span>علاش زيتونة؟</span></a>
+    <a href="#why"><small>07</small><span>علاش نحنا؟</span></a>
+    <a href="account/"><small>08</small><span>حسابك</span></a>
   </nav>
   <div class="mnav-foot">
     <a class="btn btn-leaf" href="#how" data-order><span>اغرس معانا</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -397,6 +400,177 @@
           <div class="xv" data-xv="price"></div>
         </article>
       </div>
+    </div>
+  </section>
+
+  <!-- ───────── RETURNS: the profitability study of GREEN CROWN Super Intensif, a simulator (assets/roi.js, assets/roi.css).
+       Three offers that differ only by how long the client gets the harvest: GREEN 10, 20, 30. ───────── -->
+  <section class="roi-sec" id="returns">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="kicker reveal"></span>
+        <h2 class="reveal">قدّاش تجيبلك <em>زيتونتك؟</em></h2>
+        <p class="reveal" style="--d:.1s">نموذج واحد وواضح لـ GREEN CROWN Super Intensif: تخلّص ثمن حق الإنتاج مرّة وحدة، ومعلوم الرعاية كل عام. والفرق الوحيد بين العروض هو مدّة الانتفاع بالإنتاج.</p>
+      </div>
+
+      <div class="roi reveal" style="--d:.15s" data-roi>
+        <!-- the three offers: each is also the simulator's term -->
+        <fieldset class="roi-offers">
+          <legend class="roi-lbl">مدّة الانتفاع بالإنتاج <small>اختار العرض</small></legend>
+          <button type="button" class="roi-offer" data-term="10" aria-pressed="false">
+            <span class="of-n" translate="no">GREEN 10</span>
+            <span class="of-p"><b translate="no" data-o="p10">50</b> <small>د.ت</small></span>
+            <span class="of-y">10 سنين إنتاجية</span>
+            <span class="of-c"><span translate="no">+ <span data-o="c10">10</span></span> <span>د.ت في العام · الرعاية الشاملة</span></span>
+            <span class="of-r"><b translate="no" data-o="n10">0</b> <span>د.ت صافي للزيتونة</span></span>
+          </button>
+          <button type="button" class="roi-offer" data-term="20" aria-pressed="true">
+            <span class="of-n" translate="no">GREEN 20</span>
+            <span class="of-p"><b translate="no" data-o="p20">100</b> <small>د.ت</small></span>
+            <span class="of-y">20 سنة إنتاجية</span>
+            <span class="of-c"><span translate="no">+ <span data-o="c20">10</span></span> <span>د.ت في العام · الرعاية الشاملة</span></span>
+            <span class="of-r"><b translate="no" data-o="n20">0</b> <span>د.ت صافي للزيتونة</span></span>
+          </button>
+          <button type="button" class="roi-offer" data-term="30" aria-pressed="false">
+            <span class="of-n" translate="no">GREEN 30</span>
+            <span class="of-p"><b translate="no" data-o="p30">150</b> <small>د.ت</small></span>
+            <span class="of-y">30 سنة إنتاجية</span>
+            <span class="of-c"><span translate="no">+ <span data-o="c30">10</span></span> <span>د.ت في العام · الرعاية الشاملة</span></span>
+            <span class="of-r"><b translate="no" data-o="n30">0</b> <span>د.ت صافي للزيتونة</span></span>
+          </button>
+        </fieldset>
+
+        <!-- what the visitor moves -->
+        <div class="roi-ctl">
+          <div class="roi-field">
+            <label class="roi-lbl" for="roiQty">عدد الزيتونات <input class="roi-num" id="roiQty" type="number" inputmode="numeric" min="1" max="1000" step="1" value="10" translate="no"></label>
+            <input class="roi-range" id="roiQtyR" type="range" min="1" max="100" step="1" value="10" aria-label="عدد الزيتونات">
+          </div>
+          <div class="roi-field">
+            <label class="roi-lbl" for="roiYield">إنتاج الهكتار عند النضج <span class="roi-val"><b translate="no" data-o="yieldT">9</b> طن</span></label>
+            <input class="roi-range" id="roiYield" type="range" min="5" max="13" step="0.5" value="9">
+            <p class="roi-hint"><span>يعني</span> <b translate="no" data-o="kgTree">7.2</b> <span>كغ زيتون للزيتونة، بـ1,250 زيتونة في الهكتار.</span></p>
+          </div>
+          <div class="roi-field">
+            <label class="roi-lbl" for="roiExt">نسبة استخراج الزيت <span class="roi-val"><b translate="no" data-o="ext">18%</b></span></label>
+            <input class="roi-range" id="roiExt" type="range" min="14" max="22" step="0.5" value="18">
+          </div>
+          <div class="roi-field">
+            <label class="roi-lbl" for="roiPx">سعر كغ الزيت في بداية الانتفاع <span class="roi-val"><b translate="no" data-o="px">12</b> د.ت</span></label>
+            <input class="roi-range" id="roiPx" type="range" min="8" max="25" step="0.5" value="12">
+            <div class="roi-ticks" aria-hidden="true">
+              <span class="roi-tick" data-at="10.2"><i></i><span>المعاصر</span></span>
+              <span class="roi-tick" data-at="13.3"><i></i><span>التصدير</span></span>
+            </div>
+            <p class="roi-hint">في 2026: السعر المرجعي في المعاصر 10.2 د.ت للكغ، ومعدّل سعر التصدير قريب من 13.3 د.ت.</p>
+          </div>
+          <div class="roi-pair">
+            <div class="roi-field">
+              <label class="roi-lbl" for="roiOilG">ارتفاع سعر الزيت سنوياً <span class="roi-val"><b translate="no" data-o="oilG">3%</b></span></label>
+              <input class="roi-range" id="roiOilG" type="range" min="0" max="8" step="0.5" value="3">
+            </div>
+            <div class="roi-field">
+              <label class="roi-lbl" for="roiCareG">ارتفاع معلوم الرعاية سنوياً <span class="roi-val"><b translate="no" data-o="careG">3%</b></span></label>
+              <input class="roi-range" id="roiCareG" type="range" min="0" max="8" step="0.5" value="3">
+            </div>
+          </div>
+          <label class="roi-check"><input type="checkbox" id="roiFull"><span class="ck" aria-hidden="true"></span><span>بداية احتساب العقد عند بلوغ الإنتاج الكامل عوض أوّل محصول</span></label>
+        </div>
+
+        <!-- what it gives -->
+        <div class="roi-out">
+          <div class="roi-hero">
+            <span class="rh-l">النتيجة الاقتصادية التراكمية للحريف</span>
+            <b class="rh-v"><span translate="no" data-o="net" aria-live="polite">0</span> <small>د.ت</small></b>
+            <p class="rh-s" data-o="scope">10 زيتونات على 20 سنة إنتاجية</p>
+            <div class="rh-b">
+              <div><small>المردودية التراكمية الاسمية</small><b translate="no" data-o="roi">0%</b></div>
+              <div><small>استرجاع المصاريف</small><b data-o="pbYes"><span>الحملة</span> <span translate="no" data-o="pb">1</span></b><b data-o="pbNo" hidden>موش في المدّة هاذي</b></div>
+              <div><small>نتيجة الزيتونة الواحدة</small><b><span translate="no" data-o="perTree">0</span> <small>د.ت</small></b></div>
+            </div>
+          </div>
+          <dl class="roi-sum">
+            <div><dt>ثمن حق الإنتاج</dt><dd><span translate="no" data-o="right">0</span> <small>د.ت</small></dd></div>
+            <div><dt>إجمالي الرعاية</dt><dd><span translate="no" data-o="care">0</span> <small>د.ت</small></dd></div>
+            <div class="tot"><dt>إجمالي المدفوعات</dt><dd><span translate="no" data-o="paid">0</span> <small>د.ت</small></dd></div>
+            <div class="val"><dt>إجمالي قيمة الزيت</dt><dd><span translate="no" data-o="value">0</span> <small>د.ت</small></dd></div>
+            <div class="oil"><dt>إنتاج الزيت</dt><dd><span translate="no" data-o="oil">0</span> <small>كغ</small></dd></div>
+          </dl>
+        </div>
+
+        <!-- the two sums, campaign by campaign: where the oil passes what was paid, the money is back -->
+        <figure class="roi-chart">
+          <figcaption>
+            <h3>قيمة الزيت قدّام المدفوعات، حملة بحملة</h3>
+            <ul class="roi-legend">
+              <li><i class="k-val"></i>قيمة الزيت</li>
+              <li><i class="k-paid"></i>المدفوعات</li>
+            </ul>
+          </figcaption>
+          <div class="roi-plot" data-plot tabindex="0" role="img" aria-label="قيمة الزيت قدّام المدفوعات، حملة بحملة">
+            <svg aria-hidden="true"></svg>
+            <span class="roi-pin" hidden>هنا ترجع مصاريفك</span>
+            <div class="roi-tip" aria-hidden="true">
+              <b class="tip-y"><span>الحملة</span> <span translate="no" data-t="y">1</span></b>
+              <p><i class="k-val"></i><b translate="no" data-t="val">0</b><span>قيمة الزيت</span></p>
+              <p><i class="k-paid"></i><b translate="no" data-t="paid">0</b><span>المدفوعات</span></p>
+              <p class="tip-bal"><i></i><b translate="no" data-t="bal">0</b><span>النتيجة</span></p>
+            </div>
+          </div>
+        </figure>
+
+        <details class="roi-table">
+          <summary>عرض الدراسة سنة بسنة</summary>
+          <div class="roi-tw">
+            <table>
+              <thead><tr><th scope="col">الحملة</th><th scope="col">الرعاية للزيتونة (د.ت)</th><th scope="col">سعر كغ الزيت (د.ت)</th><th scope="col">زيت (كغ)</th><th scope="col">قيمة الزيت (د.ت)</th><th scope="col">المدفوعات (د.ت)</th><th scope="col">النتيجة التراكمية (د.ت)</th></tr></thead>
+              <tbody translate="no"></tbody>
+              <tfoot><tr><th scope="row">المجموع</th><td></td><td></td><td><bdi dir="ltr" translate="no" data-o="tOil"></bdi></td><td><bdi dir="ltr" translate="no" data-o="tVal"></bdi></td><td><bdi dir="ltr" translate="no" data-o="tPaid"></bdi></td><td><bdi dir="ltr" translate="no" data-o="tNet"></bdi></td></tr></tfoot>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <!-- the care: what it covers and how it is revised; the reference numbers of the study -->
+      <div class="roi-more">
+        <article class="roi-care reveal">
+          <h3>الرعاية الشاملة: <span translate="no" data-o="care0">10</span> د.ت للزيتونة في العام</h3>
+          <ul class="roi-incl">
+            <li>السقي</li><li>الحرث</li><li>التسميد</li><li>الأدوية</li><li>التقليم</li><li>الصيانة</li><li>الجني</li><li>العصر</li><li>النقل الأساسي</li>
+          </ul>
+          <p>ثمن حق الإنتاج ثابت من نهار إمضاء العقد. أمّا معلوم الرعاية فيتحيّن مرّة وحدة في العام، بالزيادة ولا بالنقصان، حسب التكاليف الفعلية: الماء والطاقة واليد العاملة والأسمدة والأدوية والصيانة والجني والعصر والنقل. وقبل كل موسم، تاخو بيان واضح ومعلّل بالتكاليف وبالتعريفة الجديدة.</p>
+          <div class="roi-idx">
+            <table>
+              <caption><span>مثال حسابي: الرعاية تطلع بـ</span><b translate="no" data-o="xCare">3%</b><span>، والزيت بـ</span><b translate="no" data-o="xOil">3%</b><span> في العام</span></caption>
+              <thead><tr><th scope="col">السنة</th><th scope="col">الرعاية للزيتونة (د.ت)</th><th scope="col">سعر كغ الزيت (د.ت)</th></tr></thead>
+              <tbody translate="no"></tbody>
+            </table>
+            <p class="roi-small">سيناريو افتراضي، موش توقّع للأسوام. سعر الزيت ما يطلعش بالضرورة كيف المصاريف: يتبع الإنتاج والعرض والطلب في العالم.</p>
+          </div>
+        </article>
+
+        <article class="roi-ref reveal" style="--d:.1s">
+          <h3>المعطيات المرجعية للدراسة</h3>
+          <dl>
+            <div><dt>نوع الغراسة</dt><dd translate="no">Super Intensif</dd></div>
+            <div><dt>الكثافة</dt><dd><span translate="no" data-o="rDen">1,250</span> زيتونة في الهكتار</dd></div>
+            <div><dt>الإنتاج عند النضج</dt><dd><span translate="no" data-o="rYield">9,000</span> كغ في الهكتار</dd></div>
+            <div><dt>إنتاج الزيتونة</dt><dd><span translate="no" data-o="rKg">7.2</span> كغ زيتون</dd></div>
+            <div><dt>نسبة استخراج الزيت</dt><dd translate="no" data-o="rExt">18%</dd></div>
+            <div><dt>إنتاج الزيت</dt><dd><span translate="no" data-o="rOil">1.296</span> كغ</dd></div>
+            <div><dt>سعر الزيت المفترض</dt><dd><span translate="no" data-o="rPx">12</span> د.ت للكغ</dd></div>
+            <div><dt>قيمة الإنتاج السنوي عند النضج</dt><dd><span translate="no" data-o="rVal">15.552</span> د.ت</dd></div>
+            <div><dt>الرعاية الشاملة</dt><dd><span translate="no" data-o="rCare">10</span> د.ت</dd></div>
+            <div class="tot"><dt>المتبقي السنوي عند النضج</dt><dd><span translate="no" data-o="rLeft">5.552</span> د.ت</dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <ul class="roi-notes reveal">
+        <li>تفترض المحاكاة أنّ الشركة تتحمّل تكاليف الرعاية قبل بداية العقد، وأنّ الإنتاج يكبر شوية بشوية: 10% ثمّ 35% ثمّ 65% من الإنتاج الكامل في أوّل 3 حملات.</li>
+        <li>النتائج بالدينار الاسمي، قبل الضرائب وقبل خصم القيمة الزمنية للنقود. الإنتاج والسعر موش مضمونين: يتبعو المطر والسقي والسوق، والقيمة تتحسب على الإنتاج الفعلي وسعر البيع المحقّق.</li>
+        <li>استمرار الغراسة فائقة الكثافة بنفس المردودية لمدّة 30 سنة يحتاج تحقّقاً فنياً خاصاً.</li>
+      </ul>
     </div>
   </section>
 
@@ -675,7 +849,7 @@
         <span class="brand-word" lang="en">GREEN<br>CROWN</span>
       </a>
       <nav class="foot-nav" aria-label="روابط">
-        <a href="#top">المشروع</a><a href="#model">النموذج</a><a href="#plan">الغراسات</a><a href="#how">اغرس</a><a href="#impact">علاش زيتونة؟</a><a href="#why">علاش نحنا؟</a><a href="#partners">الشركاء</a>
+        <a href="#top">المشروع</a><a href="#model">النموذج</a><a href="#returns">المردودية</a><a href="#plan">الغراسات</a><a href="#how">اغرس</a><a href="#impact">علاش زيتونة؟</a><a href="#why">علاش نحنا؟</a><a href="#partners">الشركاء</a>
       </nav>
     </div>
     <div class="foot-bottom">
@@ -811,15 +985,16 @@
 </template>
 
 <script src="assets/heroes.js?v=2" defer></script>
-<script src="assets/main.js?v=15" defer></script>
+<script src="assets/main.js?v=16" defer></script>
 <!-- the core before the films: their prices are the admin's (GC.prices) -->
 <!-- the data: the project's address, the Supabase client (this version only, checked by its hash), the core, and the live layer that reads the server -->
 <script src="assets/gc-config.js?v=1" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous" defer></script>
 <script src="assets/gc-core.js?v=15" defer></script>
 <script src="assets/gc-live.js?v=2" defer></script>
-<script src="assets/films.js?v=19" defer></script>
-<script src="assets/explain.js?v=13" defer></script>
-<script src="assets/order.js?v=25" defer></script>
+<script src="assets/roi.js?v=7" defer></script>
+<script src="assets/films.js?v=20" defer></script>
+<script src="assets/explain.js?v=14" defer></script>
+<script src="assets/order.js?v=26" defer></script>
 </body>
 </html>

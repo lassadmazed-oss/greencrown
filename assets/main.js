@@ -190,7 +190,7 @@
       links.forEach(a => a.classList.toggle('is-on', a.getAttribute('href') === '#' + en.target.id));
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
-  ['top', 'model', 'plan', 'how', 'impact', 'why', 'space'].forEach(id => { const s = document.getElementById(id); if (s) spy.observe(s); });
+  ['top', 'model', 'returns', 'plan', 'how', 'impact', 'why', 'space'].forEach(id => { const s = document.getElementById(id); if (s) spy.observe(s); });
 
   let ticking = false;
   addEventListener('scroll', () => {

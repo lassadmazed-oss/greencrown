@@ -1,0 +1,245 @@
+/* Green Crown · the profitability study of GREEN CROWN Super Intensif (#returns, drawn by assets/roi.js).
+   One card: the three offers across the top, what the visitor moves on the start side, what it gives on the other,
+   then the chart and the table; under it, the care and the study's reference numbers.
+   The chart is two sums: the oil's value (leaf, the story) and what is paid (neutral gray, the context). */
+
+.roi-sec{padding-block:var(--sec-sm)}
+.roi-sec h2 em{font-style:normal;color:var(--leaf)}
+
+.roi{--surf:#fffdf8;--hair:#ebe5d8;--val:#4e9a2e;--paid:#6e7177;
+  display:grid;grid-template-columns:minmax(280px,5fr) minmax(0,7fr);gap:clamp(20px,2.6vw,40px);
+  padding:clamp(16px,2.4vw,34px);background:var(--surf);border-radius:var(--r);
+  box-shadow:0 40px 80px -50px rgba(11,40,24,.45),0 0 0 1px rgba(16,35,26,.06)}
+.roi>*{min-width:0}   /* the open table scrolls in its own box, it never widens the card */
+.roi :is(b,dd,td,output,.roi-num){font-variant-numeric:tabular-nums}
+/* a number keeps its sign before it, in Arabic too: «−1,250», «+88%» */
+.roi :is(span,b,bdi,small)[translate="no"],.roi td bdi{direction:ltr;unicode-bidi:isolate}
+
+/* ───────── what the visitor moves ───────── */
+.roi-ctl{display:flex;flex-direction:column;gap:28px;padding:clamp(2px,.6vw,8px)}
+.roi fieldset{border:0;margin:0;padding:0;min-width:0}
+.roi-lbl{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0;margin-bottom:12px;font:600 15.5px/1.4 var(--font-d);color:var(--ink)}
+.roi-lbl small{font:400 13px var(--font-b);color:var(--muted)}
+
+/* the three offers, across the card: each is also the study's term */
+.roi-offers{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.roi-offers legend{float:inline-start}   /* lets the legend sit in the grid's first row */
+.roi-offers .roi-lbl{grid-column:1/-1;justify-content:flex-start;align-items:baseline;margin-bottom:0}
+.roi-offer{appearance:none;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:18px 20px 16px;text-align:start;
+  border-radius:22px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;
+  transition:border-color .25s,background .25s,color .25s,box-shadow .35s,translate .35s var(--ease)}
+.roi-offer:hover{translate:0 -2px;border-color:var(--leaf-2)}
+.of-n{font:700 12.5px/1.4 var(--font-d);letter-spacing:.14em;color:var(--leaf)}
+.of-p{margin-top:2px;font-size:14px;color:var(--muted)}
+.of-p b{font:800 clamp(28px,2.6vw,34px)/1.15 var(--font-d);color:var(--ink)}
+.of-y{font:600 15.5px/1.4 var(--font-d)}
+.of-c{font-size:12.5px;line-height:1.5;color:var(--muted)}
+.of-r{width:100%;margin-top:12px;padding-top:11px;border-top:1px solid var(--hair);font-size:13px;line-height:1.4;color:var(--muted)}
+.of-r b{font:700 18px var(--font-d);color:var(--leaf)}
+.of-r b.neg{color:#b5502c}
+.roi-offer[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:#fff;box-shadow:0 22px 40px -24px rgba(11,40,24,.9)}
+.roi-offer[aria-pressed="true"] .of-n{color:var(--leaf-3)}
+.roi-offer[aria-pressed="true"] .of-p b{color:#fff}
+.roi-offer[aria-pressed="true"] :is(.of-p,.of-c,.of-r){color:var(--on-dark-mut)}
+.roi-offer[aria-pressed="true"] .of-r{border-top-color:rgba(255,255,255,.14)}
+.roi-offer[aria-pressed="true"] .of-r b{color:var(--leaf-3)}
+.roi-offer[aria-pressed="true"] .of-r b.neg{color:#ffb39a}
+.roi-offer:focus-visible{outline:3px solid var(--leaf-2);outline-offset:3px}
+
+.roi-num{width:92px;height:44px;padding:0 10px;text-align:center;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--forest);font:700 19px var(--font-d);-moz-appearance:textfield}
+.roi-num::-webkit-inner-spin-button,.roi-num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.roi-num:focus{outline:none;border-color:var(--leaf)}
+.roi-val{font:400 14px var(--font-b);color:var(--muted)}
+.roi-val b{font:700 21px var(--font-d);color:var(--forest)}
+
+/* the slider: a thin track, filled up to the thumb (--p, set by roi.js), following the page's direction */
+.roi-range{--p:50%;-webkit-appearance:none;appearance:none;display:block;width:100%;height:30px;margin:0;background:transparent;cursor:pointer}
+.roi-range::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(to right,var(--leaf) var(--p),var(--cream-2) var(--p))}
+[dir="rtl"] .roi-range::-webkit-slider-runnable-track{background:linear-gradient(to left,var(--leaf) var(--p),var(--cream-2) var(--p))}
+.roi-range::-moz-range-track{height:8px;border-radius:8px;background:var(--cream-2)}
+.roi-range::-moz-range-progress{height:8px;border-radius:8px;background:var(--leaf)}
+.roi-range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid var(--leaf);box-shadow:0 6px 14px -6px rgba(11,40,24,.6);transition:scale .2s}
+.roi-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--leaf);box-shadow:0 6px 14px -6px rgba(11,40,24,.6)}
+.roi-range:active::-webkit-slider-thumb{scale:1.12}
+.roi-range:focus-visible{outline:none}
+.roi-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 6px rgba(124,188,79,.35)}
+
+/* two marks under the price: where the market stands */
+.roi-ticks{position:relative;height:26px;margin-top:2px}
+.roi-tick{--t:0;position:absolute;top:0;inset-inline-start:calc(13px + (100% - 26px) * var(--t));translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;line-height:1.3;color:var(--muted);white-space:nowrap}
+[dir="rtl"] .roi-tick{translate:50% 0}
+.roi-tick i{width:1.5px;height:7px;border-radius:2px;background:var(--muted)}
+.roi-hint{margin-top:8px;font-size:13px;line-height:1.7;color:var(--muted)}
+
+
+/* the two rates side by side, their sliders on one line whatever the labels' length */
+.roi-pair{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.roi-pair .roi-field{display:flex;flex-direction:column;justify-content:flex-end}
+.roi-pair .roi-lbl{align-items:flex-end;font-size:14.5px}
+.roi-pair .roi-val b{font-size:19px}
+
+/* counting from the first full campaign: a checkbox drawn in the page's style */
+.roi-check{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px var(--hair);cursor:pointer;font-size:14px;line-height:1.6;color:var(--ink);transition:box-shadow .25s}
+.roi-check input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.roi-check .ck{flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:1px;border-radius:7px;border:1.5px solid var(--line);background:#fff;transition:background .2s,border-color .2s}
+.roi-check .ck::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;rotate:45deg;translate:0 -1px;opacity:0;transition:opacity .15s}
+.roi-check input:checked+.ck{background:var(--leaf);border-color:var(--leaf)}
+.roi-check input:checked+.ck::after{opacity:1}
+.roi-check input:focus-visible+.ck{box-shadow:0 0 0 4px rgba(124,188,79,.35)}
+.roi-check:has(input:checked){box-shadow:inset 0 0 0 1.5px var(--leaf)}
+
+/* ───────── what it gives ───────── */
+.roi-out{display:grid;gap:14px;align-content:start;min-width:0}
+.roi-hero{position:relative;isolation:isolate;overflow:hidden;padding:clamp(22px,2.6vw,34px);border-radius:calc(var(--r) - 6px);color:#fff;
+  background:radial-gradient(120% 140% at 100% 0%,#1f5c37 0%,var(--forest) 58%)}
+.roi-hero::after{content:"";position:absolute;z-index:-1;inset-block:-10%;inset-inline-end:-12%;width:55%;
+  background:url("img/olive-branch.webp") center/cover no-repeat;opacity:.16;mix-blend-mode:screen;
+  -webkit-mask:linear-gradient(to left,#000 30%,transparent);mask:linear-gradient(to left,#000 30%,transparent)}
+[dir="rtl"] .roi-hero::after{-webkit-mask:linear-gradient(to right,#000 30%,transparent);mask:linear-gradient(to right,#000 30%,transparent)}
+.rh-l{display:block;font-size:14.5px;color:var(--on-dark-mut)}
+.rh-v{display:block;margin-top:2px;font:800 clamp(42px,5.4vw,68px)/1.1 var(--font-d);letter-spacing:-.01em;color:#fff;white-space:nowrap}
+.rh-v small{font-size:.38em;font-weight:600;color:var(--leaf-3)}
+.rh-v.neg [data-o="net"]{color:#ffb39a}
+.rh-s{margin-top:4px;font-size:15px;color:var(--on-dark-mut)}
+.rh-b{display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;border-radius:18px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.rh-b>div{display:flex;flex-direction:column;gap:2px;padding:12px 16px;min-width:0}
+.rh-b>div+div{border-inline-start:1px solid rgba(255,255,255,.1)}
+.rh-b small{font-size:12.5px;line-height:1.4;color:var(--on-dark-mut)}
+.rh-b b{font:700 clamp(17px,1.6vw,21px)/1.3 var(--font-d);color:#fff}
+.rh-b b small{font-size:12px;font-weight:500}
+.rh-b [data-o="roi"]{color:var(--leaf-3)}
+.rh-b [data-o="roi"].neg{color:#ffb39a}
+
+
+/* the sums: what is paid (gray, as on the chart) and what the oil is worth (leaf) */
+.roi-sum{margin:0;padding:4px 20px;border-radius:22px;background:#fff;box-shadow:inset 0 0 0 1px var(--hair)}
+.roi-sum>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:11px 0}
+.roi-sum>div+div{border-top:1px solid var(--hair)}
+.roi-sum dt{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted)}
+.roi-sum dd{margin:0;font:700 18px/1.3 var(--font-d);color:var(--ink);white-space:nowrap}
+.roi-sum dd small{font-size:12.5px;font-weight:500;color:var(--muted)}
+.roi-sum .tot{border-top-color:var(--line)}
+.roi-sum :is(.tot,.val) dt{font-weight:600;color:var(--ink)}
+.roi-sum :is(.tot,.val) dt::before{content:"";width:16px;height:3px;border-radius:3px;background:var(--paid);flex:none}
+.roi-sum .val dt::before{background:var(--val)}
+.roi-sum .val dd{color:var(--val)}
+
+/* ───────── the chart ───────── */
+.roi-chart{grid-column:1/-1;margin:0;padding:clamp(16px,2vw,26px);border-radius:24px;background:#fff;box-shadow:inset 0 0 0 1px var(--hair)}
+.roi-chart figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin-bottom:10px}
+.roi-chart h3{font:600 16px/1.4 var(--font-d);color:var(--ink)}
+.roi-legend{display:flex;gap:18px;margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--muted)}
+.roi-legend li{display:flex;align-items:center;gap:8px}
+.roi i.k-val,.roi i.k-paid{width:18px;height:3px;border-radius:3px;background:var(--val);flex:none}
+.roi i.k-paid{background:var(--paid)}
+.roi-plot{position:relative;height:280px;touch-action:pan-y;border-radius:12px}
+.roi-plot:focus-visible{outline-offset:6px}
+.roi-plot svg{display:block;width:100%;height:100%;overflow:visible;direction:ltr}
+.roi-plot .grid{stroke:var(--hair);stroke-width:1}
+.roi-plot .base{stroke:#d6cebd;stroke-width:1}
+.roi-plot .tick{font:500 11.5px var(--font-b);fill:var(--muted)}
+.roi-plot .axis-t{font:500 11.5px var(--font-b);fill:var(--muted)}
+.roi-plot .ln{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.roi-plot .ln-val{stroke:var(--val)}
+.roi-plot .ln-paid{stroke:var(--paid);stroke-width:2}
+.roi-plot .area{fill:var(--val);opacity:.1}
+.roi-plot .dot{stroke:#fff;stroke-width:2}
+.roi-plot .end{font:600 12.5px var(--font-d);fill:var(--ink)}
+.roi-plot .end.paid{fill:var(--muted)}
+.roi-plot .xhair{stroke:var(--ink);stroke-opacity:.25;stroke-width:1}
+.roi-plot .meet{fill:#fff;stroke:var(--forest);stroke-width:2.5}
+.roi-pin{position:absolute;z-index:2;translate:-50% calc(-100% - 14px);padding:4px 11px;border-radius:999px;background:var(--forest);color:#fff;font:600 12px/1.6 var(--font-d);white-space:nowrap;pointer-events:none;box-shadow:0 8px 18px -10px rgba(11,40,24,.8)}
+.roi-pin::after{content:"";position:absolute;top:100%;left:calc(50% + var(--ax,0px));translate:-50% 0;border:5px solid transparent;border-top-color:var(--forest)}
+.roi-tip{position:absolute;z-index:3;top:0;left:0;min-width:180px;padding:10px 14px 11px;border-radius:14px;background:rgba(11,40,24,.94);color:#fff;font-size:12.5px;line-height:1.5;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:0 16px 30px -18px rgba(0,0,0,.6)}
+.roi-tip.on{opacity:1}
+.roi-plot.hov .roi-pin{opacity:0}
+.roi-pin{transition:opacity .15s}
+.roi-tip .tip-y{display:block;margin-bottom:4px;font:600 13px var(--font-d);color:var(--leaf-3)}
+.roi-tip p{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:8px}
+.roi-tip p b{font:700 14px var(--font-d)}
+.roi-tip p span{color:var(--on-dark-mut)}
+.roi-tip i.k-paid{background:#b9bcc2}
+.roi-tip .tip-bal{margin-top:4px;padding-top:5px;border-top:1px solid rgba(255,255,255,.14)}
+.roi-tip .tip-bal i{width:18px}
+
+/* ───────── the table ───────── */
+.roi-table{grid-column:1/-1;margin-top:-6px}
+.roi-table summary{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-radius:999px;cursor:pointer;list-style:none;font:600 14.5px var(--font-d);color:var(--forest);box-shadow:inset 0 0 0 1.5px var(--line);transition:background .25s}
+.roi-table summary::-webkit-details-marker{display:none}
+.roi-table summary::after{content:"";width:8px;height:8px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;rotate:45deg;translate:0 -2px;transition:rotate .3s var(--ease)}
+.roi-table[open] summary::after{rotate:225deg;translate:0 2px}
+.roi-table summary:hover{background:#fff}
+.roi-tw{margin-top:14px;overflow-x:auto;border-radius:18px;box-shadow:inset 0 0 0 1px var(--hair);background:#fff}
+.roi-table table{width:100%;min-width:620px;border-collapse:collapse;font-size:14px}
+.roi-table th,.roi-table td{padding:9px 14px;text-align:end;white-space:nowrap}
+.roi-table :is(th,td):first-child{text-align:start}
+.roi-table thead th{font:600 12.5px var(--font-d);color:var(--muted);border-bottom:1px solid var(--hair)}
+.roi-table tbody tr:nth-child(even){background:#faf8f2}
+.roi-table tbody tr.meet td{color:var(--forest);font-weight:600}
+.roi-table tfoot :is(th,td){font:700 14px var(--font-d);border-top:1px solid var(--hair)}
+.roi-table .neg{color:#b5502c}
+
+
+/* ───────── the care, and the study's reference numbers ───────── */
+.roi-more{--hair:#ebe5d8;display:grid;grid-template-columns:minmax(0,7fr) minmax(280px,5fr);gap:clamp(16px,2vw,24px);margin-top:clamp(28px,3vw,44px)}
+.roi-more article{padding:clamp(20px,2.4vw,32px);border-radius:var(--r);background:var(--card)}
+.roi-more h3{font:700 clamp(19px,1.7vw,22px)/1.4 var(--font-d);color:var(--forest)}
+.roi-more :is(span,b,dd)[translate="no"]{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.roi-incl{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 18px;padding:0;list-style:none}
+.roi-incl li{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#fff;font:500 14px/1.5 var(--font-d);color:var(--ink)}
+.roi-incl li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--leaf)}
+.roi-care>p{font-size:14.5px;line-height:1.85;color:var(--ink)}
+.roi-idx{margin-top:18px}
+.roi-idx table{width:100%;border-collapse:collapse;border-radius:16px;overflow:hidden;background:#fff;font-size:14px;font-variant-numeric:tabular-nums}
+.roi-idx caption{padding-bottom:8px;text-align:start;font-size:13.5px;color:var(--muted)}
+.roi-idx caption b{color:var(--forest)}
+[lang="fr"] .roi-idx caption b{margin-inline:.3em 0}
+.roi-idx :is(th,td){padding:8px 16px;text-align:end;white-space:nowrap}
+.roi-idx :is(th,td):first-child{text-align:start}
+.roi-idx thead th{font:600 12.5px/1.4 var(--font-d);color:var(--muted);white-space:normal;border-bottom:1px solid var(--hair)}
+.roi-idx tbody tr+tr td{border-top:1px solid #f1ede3}
+.roi-idx td bdi{direction:ltr;unicode-bidi:isolate}
+.roi-small{margin-top:8px;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.roi-ref dl{margin:12px 0 0}
+.roi-ref dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid rgba(16,35,26,.08)}
+.roi-ref dt{font-size:14px;color:var(--muted)}
+.roi-ref dd{margin:0;font:600 15px/1.4 var(--font-d);color:var(--ink);text-align:end}
+.roi-ref .tot{border-bottom:0;padding-top:12px}
+.roi-ref .tot dt{font-weight:600;color:var(--ink)}
+.roi-ref .tot dd{font-size:17px;color:var(--leaf)}
+.roi-ref .tot dd .neg{color:#b5502c}
+
+/* what the study assumes */
+.roi-notes{display:grid;gap:8px;max-width:960px;margin:22px auto 0;padding:0;list-style:none}
+.roi-notes li{position:relative;padding-inline-start:20px;font-size:13.5px;line-height:1.75;color:var(--muted)}
+.roi-notes li::before{content:"";position:absolute;top:.72em;inset-inline-start:4px;width:6px;height:6px;border-radius:50%;background:var(--leaf-2)}
+
+@media (max-width:980px){
+  .roi,.roi-more{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .roi{padding:14px;border-radius:26px}
+  .roi-ctl{gap:24px}
+  .roi-offers{grid-template-columns:1fr;gap:10px}
+  /* an offer on two lines: its name and years, its price on the other side; what one tree gives under them */
+  .roi-offer{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:14px;row-gap:0;padding:12px 16px}
+  .of-n{grid-area:1/1;justify-self:start}
+  .of-y{grid-area:2/1;font-size:14.5px}
+  .of-p{grid-area:1/2/3/3;margin:0}
+  .of-p b{font-size:28px}
+  .of-c{display:none}
+  .of-r{grid-column:1/-1;margin-top:8px;padding-top:8px}
+  .roi-pair{gap:14px}
+  .roi-pair .roi-lbl{flex-direction:column;align-items:flex-start;gap:2px}
+  .rh-b{grid-template-columns:1fr}
+  .rh-b>div{flex-direction:row;align-items:baseline;justify-content:space-between;padding:10px 14px}
+  .rh-b>div+div{border-inline-start:0;border-top:1px solid rgba(255,255,255,.1)}
+  .roi-sum{padding:2px 16px}
+  .roi-sum dd{font-size:16.5px}
+  .roi-plot{height:230px}
+  .roi-more article{padding:18px 16px;border-radius:26px}
+  .roi-idx :is(th,td){padding:8px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .roi-offer,.roi-offer:hover{transition:none;translate:none}
+}
