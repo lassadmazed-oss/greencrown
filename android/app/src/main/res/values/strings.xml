@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Green Crown</string>
+    <string name="wordmark" translatable="false">التاج الأخضر</string>
+    <string name="wordmark_latin" translatable="false">GREEN CROWN</string>
+    <string name="tagline">أرض خضراء، مستقبل خير</string>
+    <string name="offline_title">ما ثمّاش إنترنت</string>
+    <string name="offline_body">ثبّت في الويفي ولّا الـ4G، ومن بعد عاود جرّب.</string>
+    <string name="retry">عاود جرّب</string>
+</resources>

@@ -615,3 +615,16 @@ h2{font-weight:700;font-size:clamp(34px,4.2vw,58px);line-height:1.28;color:var(-
   .wn-prev{inset-inline-start:-6px}
   .wn-next{inset-inline-end:-6px}
 }
+
+/* Android visitors: the bar that offers the app (main.js adds it; never inside the app itself) */
+.app-bar{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:center;gap:12px;padding-block:10px;padding-inline:14px 10px;border-radius:20px;background:var(--ink);color:var(--cream);box-shadow:0 14px 40px rgba(16,35,26,.35);transform:translateY(140%);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.app-bar.on{transform:none;opacity:1}
+.menu-open .app-bar{opacity:0;pointer-events:none}
+.app-bar-mark{width:38px;height:27px;flex:none}
+.app-bar-text{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.app-bar-text b{font:700 15px/1.35 var(--font-d)}
+.app-bar-text small{font-size:12.5px;opacity:.75}
+.app-bar-get{flex:none;padding:10px 16px;border-radius:999px;background:var(--gold);color:var(--ink);font:700 14px/1 var(--font-d);text-decoration:none}
+.app-bar-x{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:inherit;display:grid;place-items:center;cursor:pointer}
+.app-bar-x svg{width:13px;height:13px}
+.foot-app{color:inherit;text-decoration:underline;text-underline-offset:3px}

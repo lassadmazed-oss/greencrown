@@ -200,4 +200,35 @@
   }, { passive: true });
   addEventListener('resize', onScrollLinked, { passive: true });
   onScrollHead(); onScrollLinked();
+
+  /* Android visitors in the browser: a small bar to get the app (app/greencrown.apk, built by android/build-apk.mjs)
+     and a link in the footer. Never inside the app itself: it adds «GreenCrownApp/» to its user agent. */
+  (() => {
+    const ua = navigator.userAgent;
+    if (!/Android/i.test(ua) || /GreenCrownApp\//.test(ua)) return;
+    const APK = 'app/greencrown.apk', KEY = 'gc-app-bar';
+    const foot = $('.foot-bottom');
+    if (foot) foot.insertAdjacentHTML('beforeend', `<a class="foot-app" href="${APK}" download>حمّل تطبيق أندرويد</a>`);
+
+    let closed = false;
+    try { closed = localStorage.getItem(KEY) === 'closed'; } catch (e) {}
+    if (closed) return;
+    const bar = document.createElement('div');
+    bar.className = 'app-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'تطبيق أندرويد');
+    bar.innerHTML = `<svg class="app-bar-mark" viewBox="0 0 100 70" aria-hidden="true"><use href="#logo"/></svg>
+      <span class="app-bar-text"><b>تطبيق التاج الأخضر</b><small>لأندرويد · خفيف ياسر</small></span>
+      <a class="app-bar-get" href="${APK}" download>حمّل</a>
+      <button class="app-bar-x" type="button" aria-label="سكّر"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
+    document.body.append(bar);
+    setTimeout(() => bar.classList.add('on'), 2500);
+    const hide = () => {
+      bar.classList.remove('on');
+      try { localStorage.setItem(KEY, 'closed'); } catch (e) {}
+      setTimeout(() => bar.remove(), 500);
+    };
+    bar.querySelector('.app-bar-x').addEventListener('click', hide);
+    bar.querySelector('.app-bar-get').addEventListener('click', () => setTimeout(hide, 800));
+  })();
 })();

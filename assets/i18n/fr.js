@@ -617,6 +617,13 @@
     'استمرار الغراسة فائقة الكثافة بنفس المردودية لمدّة 30 سنة يحتاج تحقّقاً فنياً خاصاً.':
       'Maintenir une plantation super-intensive au même rendement pendant 30 ans demande une vérification technique spécifique.',
     '3 – 4 سنين': '3 à 4 ans',
+
+    /* ───────── the Android app (main.js, Android visitors only) ───────── */
+    'تطبيق التاج الأخضر': 'L’application Green Crown',
+    'لأندرويد · خفيف ياسر': 'Pour Android · très légère',
+    'حمّل': 'Télécharger',
+    'حمّل تطبيق أندرويد': 'Télécharger l’application Android',
+    'تطبيق أندرويد': 'Application Android',
   };
 
   // French typography: a narrow no-break space before : ; ? ! % and inside « »

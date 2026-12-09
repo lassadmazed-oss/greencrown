@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the site's logo (assets/logo.svg): the centre diamond and two leaf blades, the right one a mirror of the left -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="100dp"
+    android:height="70dp"
+    android:viewportWidth="100"
+    android:viewportHeight="70">
+
+    <path android:pathData="M50,2 L60,24 L50,46 L40,24 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="50" android:startY="2" android:endX="50" android:endY="46"
+                android:startColor="#FF5FB548" android:endColor="#FF1F6B31" />
+        </aapt:attr>
+    </path>
+
+    <group android:name="blade_left">
+        <path android:pathData="M2,24 L37,31 Q45,46 50,66 Q30,60 18,46 Q8,35 2,24 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear"
+                    android:startX="2" android:startY="24" android:endX="50" android:endY="66"
+                    android:startColor="#FF9BD162" android:endColor="#FF3F9A3A" />
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#FF1F6B31" android:pathData="M18,46 Q30,60 50,66 L35,51 Q25,49 18,46 Z" />
+    </group>
+
+    <group android:name="blade_right" android:pivotX="50" android:scaleX="-1">
+        <path android:pathData="M2,24 L37,31 Q45,46 50,66 Q30,60 18,46 Q8,35 2,24 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear"
+                    android:startX="2" android:startY="24" android:endX="50" android:endY="66"
+                    android:startColor="#FF9BD162" android:endColor="#FF3F9A3A" />
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#FF1F6B31" android:pathData="M18,46 Q30,60 50,66 L35,51 Q25,49 18,46 Z" />
+    </group>
+</vector>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Green Crown for Android: one screen. The intro (logo, name, tagline) plays while the live site loads
+  behind it in Android's own WebView, then fades away. The content IS the site
+  (https://lassadmazed-oss.github.io/greencrown/): every push to main shows in the app at once, and a new APK
+  is needed only when the intro, the icon or the app's own behaviour changes.
+  A WebView and not Chrome (TWA): the site lives under /greencrown/ on github.io, where we cannot publish the
+  /.well-known/assetlinks.json a TWA needs, and without it Chrome shows an address bar over the site.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:allowBackup="false"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.GreenCrown"
+        android:usesCleartextTraffic="false">
+
+        <!-- turning the phone, the keyboard or the dark mode never reloads the site -->
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

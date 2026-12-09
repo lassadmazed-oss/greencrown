@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- cream from the very first frame, like the site: no white or black flash before the intro.
+         A light theme, so the site gets prefers-color-scheme: light, as in the browser. -->
+    <style name="Theme.GreenCrown" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cream</item>
+        <item name="android:colorBackground">@color/cream</item>
+        <item name="android:colorAccent">@color/green</item>
+        <item name="android:statusBarColor">@color/cream</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

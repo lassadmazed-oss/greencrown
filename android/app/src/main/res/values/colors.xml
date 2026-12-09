@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the site's own colours (assets/styles.css): cream paper, deep green ink, gold -->
+    <color name="cream">#F5F2EA</color>
+    <color name="ink">#10231A</color>
+    <color name="ink_soft">#B310231A</color>
+    <color name="green">#1F6B31</color>
+    <color name="gold">#F0B54A</color>
+    <color name="white">#FFFFFF</color>
+</resources>

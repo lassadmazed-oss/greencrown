@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">Une terre verte, un avenir meilleur</string>
+    <string name="offline_title">Pas de connexion</string>
+    <string name="offline_body">Vérifiez le Wi-Fi ou la 4G, puis réessayez.</string>
+    <string name="retry">Réessayer</string>
+</resources>

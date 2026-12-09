@@ -1,0 +1,11 @@
+# made by the build, never in git
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+# the signing key never goes in the project (it lives in Desktop\green-crown-android-cle)
+*.jks
+*.keystore
+cle.properties

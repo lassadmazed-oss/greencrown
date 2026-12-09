@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- phone -->
+    <dimen name="mark_w">132dp</dimen>
+    <dimen name="mark_h">92dp</dimen>
+    <dimen name="mark_gap">22dp</dimen>
+    <dimen name="name_size">34sp</dimen>
+    <dimen name="latin_size">13sp</dimen>
+    <dimen name="latin_gap">10dp</dimen>
+    <dimen name="tagline_size">16sp</dimen>
+    <dimen name="tagline_gap">18dp</dimen>
+</resources>

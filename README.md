@@ -19,9 +19,18 @@ python -m http.server 3450
 
 ## النشر
 
-موقع ثابت، على GitHub Pages: **https://lassadmazed-oss.github.io/greencrown/**. كل push لـ`main` يتنشر وحدو (`.github/workflows/pages.yml`، تبّعو في Actions). يخرج كان `index.html` و`assets/` و`account/` و`admin/` و`request/`: لا `supabase/`، لا `archive/`، لا `concepts/`، لا `dev/`، ولا حتّى `.env`. الصفحة ما تقرا حتّى مفتاح سرّي.
+موقع ثابت، على GitHub Pages: **https://lassadmazed-oss.github.io/greencrown/**. كل push لـ`main` يتنشر وحدو (`.github/workflows/pages.yml`، تبّعو في Actions). يخرج كان `index.html` و`assets/` و`account/` و`admin/` و`request/` و`app/` (الـ APK): لا `supabase/`، لا `archive/`، لا `concepts/`، لا `dev/`، ولا حتّى `.env`. الصفحة ما تقرا حتّى مفتاح سرّي.
 
 الـ Edge Functions ما تجاوب كان العناوين اللي في `ALLOWED_ORIGINS` (+ `localhost:3450`)، وروابط الـ SMS تاخو `SITE_URL`: الاثنين مركّزين على عنوان GitHub Pages. كي يتبدّل العنوان (دومين خاص مثلاً)، بدّلهم في Supabase مع بعض.
+
+## تطبيق أندرويد
+
+`android/` فيه التطبيق: شاشة وحدة، المدخل (الشعار، «التاج الأخضر»، «أرض خضراء، مستقبل خير») وفي نفس الوقت الموقع يتحلّ وراه في WebView متاع أندرويد. المحتوى هو الموقع نفسو: كل push لـ`main` يبان في التطبيق في الحين، والـ APK ما يتبدّل كان كي يتبدّل المدخل، الأيقونة ولّا تصرّف التطبيق.
+
+- الروابط متاع الموقع تقعد في التطبيق؛ أيّ موقع آخر، `tel:` و`mailto:` يتحلّو في التطبيقات متاعهم. زرّ الرجوع يرجع في الموقع، ويخرج من الصفحة الأولى. بلا إنترنت: شاشة «ما ثمّاش إنترنت» وزرّ «عاود جرّب».
+- التطبيق يزيد `GreenCrownApp/<نسخة>` للـ user agent: الموقع يعرف بيه وما يورّيش فيه بار «تطبيق التاج الأخضر» اللي يطلع لزوّار أندرويد في المتصفّح (`assets/main.js`).
+- **مفتاح الإمضاء** برّا الـ repo: `Desktop\green-crown-android-cle\` (ولّا الملف اللي يسمّيه `GREENCROWN_ANDROID_KEY`). خبّي منو نسخة: كان ضاع، نسخة جديدة ما تتركّبش فوق القديمة.
+- نسخة جديدة: زيد واحد لـ`versionCode` وبدّل `versionName` في `android/app/build.gradle.kts`، ومن بعد `node android/build-apk.mjs` (يبني، يثبّت الإمضاء، وينسخ لـ`app/greencrown.apk`)، ومن بعد push.
 
 ## المفاتيح (`.env`)
 

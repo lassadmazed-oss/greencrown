@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- tablet -->
+    <dimen name="mark_w">190dp</dimen>
+    <dimen name="mark_h">133dp</dimen>
+    <dimen name="mark_gap">30dp</dimen>
+    <dimen name="name_size">48sp</dimen>
+    <dimen name="latin_size">17sp</dimen>
+    <dimen name="latin_gap">14dp</dimen>
+    <dimen name="tagline_size">21sp</dimen>
+    <dimen name="tagline_gap">24dp</dimen>
+</resources>
