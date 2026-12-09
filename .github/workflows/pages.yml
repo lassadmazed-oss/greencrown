@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -42,4 +42,15 @@ jobs:
           path: _site
 
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      # Right after the upload, GitHub sometimes cannot find the files yet («No artifacts named "github-pages"»,
+      # three times on 09/12 while GitHub's status was green). Wait a little and try once more; a second failure fails the run.
+      - name: Wait before a second try
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
