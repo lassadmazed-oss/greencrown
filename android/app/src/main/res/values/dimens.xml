@@ -9,4 +9,6 @@
     <dimen name="latin_gap">10dp</dimen>
     <dimen name="tagline_size">16sp</dimen>
     <dimen name="tagline_gap">18dp</dimen>
+    <dimen name="progress_w">140dp</dimen>
+    <dimen name="progress_gap">34dp</dimen>
 </resources>

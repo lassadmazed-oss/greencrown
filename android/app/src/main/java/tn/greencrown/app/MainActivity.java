@@ -27,6 +27,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.ProgressBar;
 
 import java.net.URISyntaxException;
 
@@ -39,13 +40,15 @@ public final class MainActivity extends Activity {
     /** The site. Every page under this address stays inside the app. */
     static final String HOME = "https://lassadmazed-oss.github.io/greencrown/";
 
-    /** The intro shows at least this long (so it can be read), and never longer than the second number. */
-    private static final long INTRO_MIN_MS = 1900, INTRO_MAX_MS = 7000;
+    /** The intro shows at least this long (so it can be read), and never longer than the second number.
+     *  Past PROGRESS_AFTER_MS a thin loading line appears under the name, so a slow line never looks frozen. */
+    private static final long INTRO_MIN_MS = 1900, INTRO_MAX_MS = 12000, PROGRESS_AFTER_MS = 2500;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private FrameLayout root;
     private WebView web;
     private View intro, offline;
+    private ProgressBar progress;
     private long introStart;
     private boolean introGone, pageReady, failed;
 
@@ -61,6 +64,7 @@ public final class MainActivity extends Activity {
         web = findViewById(R.id.web);
         intro = findViewById(R.id.intro);
         offline = findViewById(R.id.offline);
+        progress = findViewById(R.id.progress);
         findViewById(R.id.retry).setOnClickListener(v -> retry());
 
         drawUnderBars();
@@ -96,6 +100,9 @@ public final class MainActivity extends Activity {
         s.setSupportMultipleWindows(false);           // target=_blank comes back through shouldOverrideUrlLoading
         // the site can tell it runs in the app (to hide its «download the app» bar): «GreenCrownApp/1.0.0» at the end
         s.setUserAgentString(s.getUserAgentString() + " GreenCrownApp/" + versionName());
+
+        // cream until the page paints its own background (the WebView's own default is white)
+        web.setBackgroundColor(getColor(R.color.cream));
 
         CookieManager.getInstance().setAcceptCookie(true);
 
@@ -135,6 +142,11 @@ public final class MainActivity extends Activity {
         });
 
         web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                progress.setProgress(newProgress, true);
+            }
+
             @Override
             public void onShowCustomView(View view, CustomViewCallback done) {
                 enterFullscreen(view, done);
@@ -220,6 +232,9 @@ public final class MainActivity extends Activity {
                 .setStartDelay(520).setDuration(600).setInterpolator(new DecelerateInterpolator());
 
         ui.postDelayed(this::maybeEndIntro, INTRO_MIN_MS);
+        ui.postDelayed(() -> {
+            if (!introGone) progress.animate().alpha(1f).setDuration(300);
+        }, PROGRESS_AFTER_MS);
         ui.postDelayed(this::endIntro, INTRO_MAX_MS);   // a slow line never keeps the intro on screen
     }
 

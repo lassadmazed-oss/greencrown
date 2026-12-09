@@ -133,6 +133,21 @@
                     android:textColor="@color/green"
                     android:textSize="@dimen/tagline_size" />
             </LinearLayout>
+
+            <!-- the loading line: shows only when the site takes longer than 2.5 s -->
+            <ProgressBar
+                android:id="@+id/progress"
+                style="@android:style/Widget.Material.ProgressBar.Horizontal"
+                android:layout_width="@dimen/progress_w"
+                android:layout_height="3dp"
+                android:layout_marginTop="@dimen/progress_gap"
+                android:alpha="0"
+                android:importantForAccessibility="no"
+                android:max="100"
+                android:maxHeight="3dp"
+                android:minHeight="3dp"
+                android:progressBackgroundTint="@color/green_faint"
+                android:progressTint="@color/green" />
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>
